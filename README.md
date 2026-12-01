@@ -307,12 +307,9 @@ python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 �
 - [ ] **API 키 만료: 2026-12-31 (30일 키)** → 새 키 발급 후 `npx.cmd supabase@3.2.0 secrets set ANTHROPIC_API_KEY=새키 --project-ref fgumzabhyzajbzorvpia` (재배포 불필요)
 - [x] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
 - [ ] 폰에서 확인 (로그인, 플레이어, 문장 이동, 반복, ★, 단어 뜻, 구간 추가)
-- [ ] **기본 단어 세트 마무리 (2026-12-01 작업 중)** — 코드는 커밋됨. 남은 순서:
-  1. Supabase SQL Editor에서 `supabase/migrations/2026-12-01-decks.sql` 실행 (decks·deck_words·deck_progress 표, jobs 종류에 build_deck 추가)
-  2. `python tools/agent.py deck --register` → 5개 세트 등록
-  3. 이미 만든 카드 올리기 (캐시 재사용, Claude 안 부름): `python tools/agent.py deck phave` · `python tools/agent.py deck phrase --days 1-3`
-  4. 집 PC 에이전트 재시작 (새 작업 종류 build_deck 을 알게) → 폰에서 단어장 → 카드 세트 → ‘단어 공부’ 확인
-  5. 나머지 Day는 세트 화면을 열 때 1~2일치씩 자동으로 만들어진다. 지금 만들어 둔 것: phave Day 1–3, phrase Day 1–3
+- [x] 기본 단어 세트: SQL 실행, 5개 세트 등록, phave Day 1–3·phrase Day 1–3 업로드 (2026-12-01). 나머지 Day는 세트를 열 때 1~2일치씩 자동 생성
+- [ ] 폰에서 단어 세트 확인 (단어장 → 카드 세트 → ‘단어 공부’, 홈 ‘오늘의 단어’)
+- [ ] 집 PC 에이전트 자동 실행 등록: `python tools/setup.py` (지금은 손으로 켜 둠 → 재부팅하면 꺼짐, 그동안 새 Day·레슨이 안 만들어짐)
 - [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인
 - [ ] 공개 저장소 정리: 예전 커밋에 구간 대본이 남아 있음 → 저장소 새로 만들기
 - [ ] Notion을 claude.ai 커넥터로 연결 (직접) — https://claude.ai/customize/connectors
