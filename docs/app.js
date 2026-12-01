@@ -71,8 +71,8 @@
   };
 
   /**
-   * 구간 선택기: 타이핑 없이 슬라이더·버튼으로 시작/끝을 고른다.
-   * host = { now(): 현재 재생 시각 | null, duration(): 영상 길이(초), seek(t), playRange(a, b) }
+   * 구간 선택기: 타이핑 없이 시간 휠을 굴려서 시작/끝을 고른다.
+   * host = { duration(): 영상 길이(초), seek(t) }
    * 반환: { el, value(): {start, end} }
    */
   ES.rangePicker = (host, { start = 0, end = null, maxLen = 600, minLen = 15, label = "" } = {}) => {
@@ -92,19 +92,15 @@
         if (seek) host.seek(which === "a" ? a : b);
       };
       const wheel = timeWheel((v) => set(v), which === "a" ? "시작" : "끝");
-      const now = h("button", { class: "rp-now", type: "button", onclick: () => {
-        const t = host.now(); if (t == null) return ES.toast("플레이어 준비 중이에요"); set(Math.floor(t), false);
-      } }, "⏱ 지금");
-      const el = h("div", { class: "rp-side" }, h("div", { class: "rp-label" }, which === "a" ? "시작" : "끝"), wheel.el, now);
+      const el = h("div", { class: "rp-side" }, h("div", { class: "rp-label" }, which === "a" ? "시작" : "끝"), wheel.el);
       return { el, paint: (smooth) => wheel.show(which === "a" ? a : b, dur(), smooth) };
     };
     const ra = side("a"), rb = side("b");
     const len = h("span", { class: "rp-len" });
-    const play = h("button", { class: "pill", type: "button", onclick: () => host.playRange(a, b) }, "▶ 이 구간 재생");
-    function paint(smooth = true) { ra.paint(smooth); rb.paint(smooth); const L = b - a; len.textContent = `${Math.floor(L / 60)}분 ${L % 60}초`; }
+    function paint(smooth = true) { ra.paint(smooth); rb.paint(smooth); const L = b - a; len.textContent = `구간 길이 ${Math.floor(L / 60)}분 ${L % 60}초 (최대 ${Math.floor(maxLen / 60)}분)`; }
     clamp(); paint(false);
     const el = h("div", { class: "rp" }, label ? h("div", { class: "rp-title" }, label) : null,
-      h("div", { class: "rp-pair" }, ra.el, rb.el), h("div", { class: "rp-foot" }, len, play));
+      h("div", { class: "rp-pair" }, ra.el, rb.el), h("div", { class: "rp-foot" }, len));
     return { el, value: () => ({ start: a, end: b }), refresh: () => { clamp(); paint(false); } };
   };
 

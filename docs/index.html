@@ -51,6 +51,7 @@ form.add .url-row input { flex: 1; min-width: 0; }
 .pick { display: grid; gap: 8px; justify-items: start; }
 .pick .rp { width: 100%; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill.wide { width: 100%; min-height: 48px; font-size: 16px; }
 .lessons { display: grid; gap: 8px; }
 a.lesson { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
 a.lesson:hover, a.lesson:focus-visible { border-color: var(--accent); }
@@ -112,12 +113,12 @@ async function loadVideo() {
   const autoChip = h("button", { class: "pill", type: "button", "aria-pressed": "true", onclick: () => setMode("auto") }, "자동으로 골라 줘");
   const mineChip = h("button", { class: "pill", type: "button", "aria-pressed": "false", onclick: () => setMode("mine") }, "내가 정할게");
   const hint = h("div", { class: "small muted" });
-  const submit = h("button", { class: "pill primary", type: "submit" }, "레슨 만들기");
+  const submit = h("button", { class: "pill primary wide", type: "submit" }, "학습 만들기");
   stage.replaceChildren(
     h("div", { class: "preview" }, holder),
     h("div", { class: "field" }, "공부할 구간", h("div", { class: "seg-choice" }, autoChip, mineChip)),
     hint, custom,
-    h("div", { class: "acts" }, submit, h("button", { class: "pill", type: "button", onclick: resetAdd }, "취소")));
+    submit, h("button", { class: "link-btn", type: "button", onclick: resetAdd }, "취소"));
   stage.hidden = false;
   add = { vid, player: null, pickers: [], mode: "auto", loopEnd: null };
   const host = {
@@ -141,7 +142,7 @@ async function loadVideo() {
     custom.hidden = m !== "mine";
     hint.textContent = m === "auto"
       ? "Claude가 영상 전체에서 면접에 쓸 만한 구간 3~5개를 골라요."
-      : "숫자를 위아래로 굴려서 시작과 끝을 고르세요. 멈추면 영상이 그 시점으로 가요. ⏱ 지금 = 지금 재생 위치. 이 구간들로만 레슨을 만들어요 (구간당 최대 10분).";
+      : "숫자를 굴려서 시작과 끝을 고르세요. 멈추면 영상이 그 시점으로 가요. 이 구간들로만 학습을 만들어요.";
     if (m === "mine" && !add.pickers.length) addPicker();
   }
   setMode("auto");

@@ -72,6 +72,7 @@ header.lesson { padding-block: 22px 8px; display: grid; gap: 8px; }
 .star-btn.on { color: var(--star); }
 .panel { display: grid; gap: 10px; padding: 4px 10px 12px 62px; }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill.wide { width: 100%; min-height: 48px; font-size: 16px; }
 .acts .pill { min-height: 34px; font-size: 13px; padding: 0 10px; }
 .ko { margin: 0; font-size: 15px; }
 .fix { margin: 0; font-size: 13px; color: var(--muted); }
@@ -534,14 +535,14 @@ function openAddSegment() {
   };
   const t0 = Math.floor(curTime() ?? (seg ? seg.end : 0));
   const picker = ES.rangePicker(host, { start: t0, end: t0 + 180 });
-  const go = h("button", { class: "pill primary", type: "submit" }, "구간 만들기");
+  const go = h("button", { class: "pill primary wide", type: "submit" }, "이 구간 학습하기");
   const form = h("form", { class: "sheet-in" },
     h("div", { class: "kind" }, "구간 직접 추가"),
     h("h3", {}, "공부할 구간"),
-    h("div", { class: "hint-word" }, "숫자를 위아래로 굴려서 고르세요. 멈추면 위 영상이 그 시점으로 가요. ⏱ 지금 = 지금 재생 위치. 최대 10분."),
+    h("div", { class: "hint-word" }, "숫자를 굴려서 시작과 끝을 고르세요. 멈추면 위 영상이 그 시점으로 가요."),
     picker.el,
-    h("div", { class: "hint-word" }, "만들면 AI가 핵심 문장·해석·발음·표현 카드를 달아 줘요."),
-    h("div", { class: "acts" }, go, h("button", { class: "pill", type: "button", onclick: closeSheet }, "취소")));
+    h("div", { class: "hint-word" }, "AI가 핵심 문장·해석·발음·표현 카드를 달아 줘요 (30초~1분)."),
+    go, h("button", { class: "link-btn", type: "button", onclick: closeSheet }, "취소"));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const { start: a, end: b } = picker.value();
@@ -565,7 +566,7 @@ function openAddSegment() {
     } catch (ex) {
       L.segments = before;
       toast("만들지 못했어요: " + ex.message);
-      go.disabled = false; go.textContent = "구간 만들기";
+      go.disabled = false; go.textContent = "이 구간 학습하기";
     }
   });
   openSheet(form);
