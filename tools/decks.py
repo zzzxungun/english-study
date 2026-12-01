@@ -8,7 +8,7 @@
   python tools/agent.py deck phave --local       DB 없이 카드만 만들어 .cache/decks/cards/ 에 저장 (나중에 올리면 재사용)
 
 목록 파일
-  tools/decks/*.json     CC BY-SA 목록 (TSL·BSL·NAWL, 출처 표기 필요)
+  tools/decks/*.json     CC BY-SA 목록 (BSL·NAWL, 출처 표기 필요)
   .cache/decks/*.json    라이선스가 명시되지 않은 연구용 목록 (PHaVE·PHRASE). 공개 저장소에 올리지 않는다
 """
 import json
@@ -40,12 +40,6 @@ DECKS = {
         "description": "업무·면접 영어에 자주 나오는 단어. 기초 2,800단어(NGSL)를 안다고 보고 그 위의 단어들.",
         "hint": "비즈니스 영어 빈출 단어. 업무·회의·면접 상황의 뜻과 예문 위주로",
         "source": "Business Service List 1.20 — Browne & Culligan", "license": NGSL,
-    },
-    "tsl": {
-        "name": "토익 단어", "sort": 4, "file": "tools/decks/tsl.json",
-        "description": "토익에 자주 나오는 단어. 비즈니스 단어와 절반쯤 겹쳐요.",
-        "hint": "토익 빈출 단어. 사무실·출장·고객 응대 상황의 뜻과 예문 위주로",
-        "source": "TOEIC Service List 1.2 — Browne & Culligan", "license": NGSL,
     },
     "nawl": {
         "name": "학술·토플 단어", "sort": 5, "file": "tools/decks/nawl.json",

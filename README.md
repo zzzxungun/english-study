@@ -109,7 +109,6 @@ Supabase (무료 플랜)
 | phave | 자주 쓰는 구동사 | 150 | 3 | PHaVE List (Garnier & Schmitt 2015) · 라이선스 명시 없음 → 개인 학습용 | `.cache/decks/phave.json` (저장소에 안 올림) |
 | phrase | 관용 표현 | 506 | 11 | PHRASE List (Martinez & Schmitt 2012) · 위와 같음 | `.cache/decks/phrase.json` (저장소에 안 올림) |
 | bsl | 비즈니스 단어 | 1,744 | 35 | Business Service List 1.20 · CC BY-SA 4.0 | `tools/decks/bsl.json` |
-| tsl | 토익 단어 | 1,250 | 25 | TOEIC Service List 1.2 · CC BY-SA 4.0 | `tools/decks/tsl.json` |
 | nawl | 학술·토플 단어 | 957 | 20 | New Academic Word List 1.2 · CC BY-SA 4.0 | `tools/decks/nawl.json` |
 
 - 카드 내용(한글 뜻·영어 뜻·품사·발음기호·예문+번역·비슷한 말·쓰임 메모)은 에이전트가 Claude Code(Max)로 **Day 하나씩** 만든다 (Day당 약 1~2분). 프롬프트: `tools/prompts/deck.md`
@@ -117,6 +116,7 @@ Supabase (무료 플랜)
 - 만든 카드는 `.cache/decks/cards/<id>/dayNN.json`에도 남아서 다시 올릴 때 Claude를 또 부르지 않는다
 - 외운 기록은 사람마다 `deck_progress`(알아요/모르겠어요, 횟수). Day 완료 = 그 Day 단어를 한 번씩 다 봄. 끝나면 [모르는 것만 다시]·[다음: Day N]
 - PHaVE·PHRASE 원본: 저자 사이트 norbertschmitt.co.uk(자동 다운로드 막힘, 브라우저로 받기). NGSL 계열: newgeneralservicelist.com 의 `*_stats.csv`(순위 열로 정렬)
+- 토익 단어(TSL)는 2026-12-01에 뺐다 (비즈니스 단어와 절반쯤 겹침). 다시 넣으려면 newgeneralservicelist.com 의 TSL_12_stats.csv
 - 명령: `python tools/agent.py deck --list` · `deck --register`(세트 정보만 등록) · `deck phave --days 1-3`(직접 만들기) · `--local`(DB 없이 캐시에만)
 
 ### 에이전트가 레슨을 만드는 방법 (tools/agent.py)
