@@ -283,9 +283,10 @@ python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 �
 
 ## 10. 할 일
 
-- [ ] Supabase 프로젝트 만들기 + 9절 설치 → `docs/config.js` 채우기
-- [ ] Anthropic API 키 발급 → Edge Function secret 등록
-- [ ] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
+- [x] Supabase 프로젝트 만들기 + 9절 설치 → `docs/config.js` 채우기
+- [x] Anthropic API 키 발급 → Edge Function secret 등록, `word`·`annotate` 배포 (2026-12-01)
+- [ ] **API 키 만료: 2026-12-31 (30일 키)** → 새 키 발급 후 `npx.cmd supabase@3.2.0 secrets set ANTHROPIC_API_KEY=새키 --project-ref fgumzabhyzajbzorvpia` (재배포 불필요)
+- [x] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
 - [ ] 폰에서 확인 (로그인, 플레이어, 문장 이동, 반복, ★, 단어 뜻, 구간 추가)
 - [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인
 - [ ] 공개 저장소 정리: 예전 커밋에 구간 대본이 남아 있음 → 저장소 새로 만들기
