@@ -8,6 +8,23 @@
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "implicit" } })
     : null;
 
+  /* 로그인이 풀리면(다른 곳에서 로그아웃, 계정 삭제, 토큰 갱신 실패) 지금 화면을 그대로 두지 말고 다시 열어 로그인 화면을 보인다 */
+  if (ES.sb) {
+    ES.sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && ES.uid) location.reload(); });
+    // 뒤로 가기로 저장된 화면이 다시 보일 때: 로그인이 아직 있는지 확인
+    addEventListener("pageshow", async (e) => {
+      if (!e.persisted || !ES.uid) return;
+      const { data } = await ES.sb.auth.getSession();
+      if (!data.session || data.session.user.id !== ES.uid) location.reload();
+    });
+    // 오래 열어 둔 탭으로 돌아왔을 때도 같은 확인 (토큰이 만료됐으면 갱신을 시도하고, 실패하면 위 SIGNED_OUT 으로 다시 열림)
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden || !ES.uid) return;
+      const { data } = await ES.sb.auth.getSession();
+      if (!data.session || data.session.user.id !== ES.uid) location.reload();
+    });
+  }
+
   ES.h = (tag, attrs = {}, ...kids) => {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
