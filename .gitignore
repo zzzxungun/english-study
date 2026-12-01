@@ -5,3 +5,4 @@
 subs/
 __pycache__/
 .impeccable/
+supabase/.temp/
