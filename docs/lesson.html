@@ -501,7 +501,7 @@ async function openWord(raw, s) {
     if (openWord.current !== sheetToken) return;
     const k = (c.word || word).toLowerCase();
     starSlot.replaceChildren(wordStarBtn(k, { phrase: c.word || word, kind: "단어", ko: c.ko, en: c.en, syn: (c.syn || []).join(", "), ex: c.ex, t: s.t, seg: seg.id, ctx: s.text }));
-    body.replaceChildren(h("dl", {},
+    body.replaceChildren(...[h("dl", {},
       h("dt", {}, "이 문장에서"), h("dd", {}, c.in_context),
       h("dt", {}, "한글 뜻"), h("dd", {}, c.ko),
       h("dt", {}, "영어 뜻"), h("dd", {}, c.en),
@@ -509,7 +509,7 @@ async function openWord(raw, s) {
       c.syn?.length ? [h("dt", {}, "유의어"), h("dd", {}, c.syn.join(", "))] : null,
       h("dt", {}, "예문"), h("dd", {}, c.ex, " ", h("button", { class: "x", "aria-label": "예문 듣기", onclick: () => speak(c.ex) }, "🔊"),
         c.ex_ko ? h("div", { class: "small muted" }, c.ex_ko) : null)),
-      c.note ? h("div", { class: "warn" }, c.note) : null);
+      c.note ? h("div", { class: "warn" }, c.note) : null].filter(Boolean)); // null을 넘기면 "null" 글자가 찍힘
   } catch (e) {
     if (openWord.current !== sheetToken) return;
     body.replaceChildren(h("div", { class: "warn" }, e.message),
