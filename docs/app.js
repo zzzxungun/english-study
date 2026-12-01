@@ -138,6 +138,17 @@
     if (f) f();
   };
 
+  /** 브라우저 내장 읽어주기 (미국 영어) */
+  ES.speak = (text, r = 0.9) => {
+    if (!("speechSynthesis" in window)) return ES.toast("이 브라우저는 읽어주기를 지원하지 않아요");
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = r;
+    const v = speechSynthesis.getVoices().find((x) => x.lang === "en-US");
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  };
+
   /** 레슨 학습 완료 표시 (meta.done_at). 성공하면 새 meta를 돌려준다 */
   ES.setLessonDone = async (id, meta, done) => {
     const next = { ...(meta || {}) };

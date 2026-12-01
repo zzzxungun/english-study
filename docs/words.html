@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<title>단어장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+/* 단어장: 모든 레슨의 ★를 한곳에. 위 = 단어/문장 전환 + 뜻 가리기(복습), 아래 = 목록 (누르면 펼침) */
+main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; }
+.topbar { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.topbar h1 { font-size: 26px; }
+.topbar .count { font-size: 16px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+
+.tools { position: sticky; top: 0; z-index: 10; display: grid; gap: 10px; padding-block: 8px 10px; margin-inline: -16px; padding-inline: 16px; background: var(--bg); border-bottom: 1px solid transparent; }
+.tools.stuck { border-bottom-color: var(--line); }
+.seg-ctl { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.seg-ctl button { min-height: 40px; border: 0; border-radius: 10px; background: none; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg-ctl button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.filter { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.filter input { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 16px; width: 100%; min-width: 0; }
+.filter input::placeholder { color: var(--muted); }
+
+.list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.wi { border-top: 1px solid var(--line); }
+.wi:first-child { border-top: 0; }
+.wi-main { width: 100%; display: grid; grid-template-columns: 1fr 24px; gap: 4px 10px; align-items: center; text-align: left; padding: 14px 12px 14px 16px; border: 0; background: none; cursor: pointer; min-height: 64px; }
+.wi-main b { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.wi-main .kind { font-size: 12px; font-weight: 700; color: var(--accent); margin-left: 6px; vertical-align: 1px; }
+.wi-main .mean { grid-column: 1; font-size: 15px; color: var(--ink-2); }
+.wi-main .ic { grid-row: 1 / span 2; grid-column: 2; color: var(--muted); transition: transform .2s; }
+.wi.open .wi-main .ic { transform: rotate(90deg); }
+.wi.sent .wi-main b { font-weight: 500; font-size: 16px; line-height: 1.5; }
+/* 뜻 가리기: 누르기 전엔 뜻 자리에 가림막 */
+.hide .wi:not(.open) .mean { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
+.hide .wi:not(.open) .mean::after { content: "눌러서 뜻 보기"; color: var(--muted); font-size: 13px; position: absolute; }
+.hide .wi:not(.open) .mean { position: relative; }
+.hide .wi:not(.open) .mean::after { left: 8px; top: 50%; transform: translateY(-50%); }
+
+.wi-detail { display: grid; gap: 12px; padding: 0 16px 16px; }
+.wi-detail dl { display: grid; grid-template-columns: 64px 1fr; gap: 8px 10px; margin: 0; font-size: 15px; }
+.wi-detail dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+.wi-detail dd { margin: 0; min-width: 0; }
+.wi-detail .ctx { font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.wi-detail .src { font-size: 13px; color: var(--muted); }
+.wi-detail .acts .pill { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.wi-detail .acts .del { margin-left: auto; color: var(--muted); }
+.say { display: inline-flex; vertical-align: middle; width: 36px; height: 36px; margin: -6px 0 -6px 2px; }
+
+.empty { padding: 24px 20px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--muted); font-size: 15px; display: grid; gap: 12px; justify-items: start; }
+.foot { display: grid; gap: 8px; }
+.foot textarea { width: 100%; font: 13px/1.5 var(--f-mono); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+@media (prefers-reduced-motion: reduce) { .wi-main .ic { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"><main class="wrap"><p class="muted">불러오는 중…</p></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(async () => {
+"use strict";
+const { h, fmt, toast, icon } = ES;
+const app = document.getElementById("app");
+try { await ES.requireOwner(app); } catch (e) { return; }
+const sb = ES.sb;
+
+let rows = [], titles = {}, tab = "w", query = "", openKey = null;
+let hide = false;
+try { hide = localStorage.getItem("es-words-hide") === "1"; } catch (e) { /* 저장소 없음 */ }
+
+const countEl = h("span", { class: "count" });
+const tabW = h("button", { type: "button", role: "tab", onclick: () => setTab("w") });
+const tabS = h("button", { type: "button", role: "tab", onclick: () => setTab("s") });
+const search = h("input", { type: "search", placeholder: "찾기 (영어·한글)", autocomplete: "off", "aria-label": "찾기" });
+const hideBtn = h("button", { class: "pill", type: "button", "aria-pressed": String(hide), onclick: () => setHide(!hide) }, "뜻 가리기");
+const tools = h("div", { class: "tools" },
+  h("div", { class: "seg-ctl", role: "tablist", "aria-label": "종류" }, tabW, tabS),
+  h("div", { class: "filter" }, search, hideBtn));
+const listEl = h("div", {});
+const copyBtn = h("button", { class: "pill wide", type: "button" }, "Claude용으로 복사");
+const ta = h("textarea", { hidden: true, rows: 8, readonly: true });
+const foot = h("div", { class: "foot" }, copyBtn, ta,
+  h("div", { class: "small muted" }, "지금 보이는 목록을 복사해요. Claude 앱에 붙여넣고 “오늘 공부 저장해줘”라고 하면 Notion에 저장돼요."));
+
+app.replaceChildren(h("main", { class: "wrap" },
+  h("div", { class: "topbar" }, h("a", { class: "icon-btn", href: "./", "aria-label": "홈으로" }, icon("back")), h("h1", {}, "단어장"), countEl),
+  tools, listEl, foot));
+
+new IntersectionObserver(([e]) => tools.classList.toggle("stuck", e.intersectionRatio < 1), { threshold: [1], rootMargin: "-1px 0px 0px 0px" }).observe(tools);
+search.addEventListener("input", () => { query = search.value.trim().toLowerCase(); render(); });
+
+function setTab(t) { tab = t; openKey = null; render(); }
+function setHide(v) {
+  hide = v; hideBtn.setAttribute("aria-pressed", String(v)); openKey = null;
+  try { localStorage.setItem("es-words-hide", v ? "1" : "0"); } catch (e) { /* 무시 */ }
+  render();
+}
+const lessonLink = (r) => `lesson.html?id=${encodeURIComponent(r.lesson_id)}&t=${Math.floor(r.data.t || 0)}${r.data.seg ? "#" + r.data.seg : ""}`;
+const rid = (r) => `${r.lesson_id}|${r.kind}|${r.key}`;
+
+function visible() {
+  return rows.filter((r) => r.kind === tab).filter((r) => {
+    if (!query) return true;
+    const d = r.data || {};
+    return [d.phrase, d.text, d.ko, d.en, d.syn, d.ex].some((x) => x && String(x).toLowerCase().includes(query));
+  });
+}
+
+function render() {
+  const nW = rows.filter((r) => r.kind === "w").length, nS = rows.length - nW;
+  countEl.textContent = rows.length ? String(rows.length) : "";
+  tabW.textContent = `단어·표현 ${nW}`; tabS.textContent = `문장 ${nS}`;
+  tabW.setAttribute("aria-selected", String(tab === "w")); tabS.setAttribute("aria-selected", String(tab === "s"));
+  const items = visible();
+  copyBtn.disabled = !items.length || null;
+  if (!rows.length) {
+    listEl.replaceChildren(h("div", { class: "empty" },
+      "아직 저장한 게 없어요. 레슨에서 표현 카드나 단어를 열고 [단어장에 저장], 문장 옆 ☆를 누르면 여기에 모여요.",
+      h("a", { class: "pill", href: "./" }, "레슨 고르러 가기")));
+    foot.hidden = true; return;
+  }
+  foot.hidden = false;
+  if (!items.length) {
+    listEl.replaceChildren(h("div", { class: "empty" }, query ? `“${search.value}”에 맞는 항목이 없어요.` : tab === "w" ? "저장한 단어·표현이 없어요." : "저장한 문장이 없어요."));
+    return;
+  }
+  listEl.replaceChildren(h("div", { class: "list" + (hide ? " hide" : "") }, items.map(item)));
+}
+
+function item(r) {
+  const d = r.data || {}, k = rid(r), open = openKey === k, isW = r.kind === "w";
+  const el = h("div", { class: "wi" + (isW ? "" : " sent") + (open ? " open" : "") });
+  const main = h("button", { class: "wi-main", type: "button", "aria-expanded": String(open), onclick: () => { openKey = open ? null : k; render(); } },
+    h("div", {}, h("b", {}, isW ? d.phrase : d.text), isW && d.kind ? h("span", { class: "kind" }, d.kind) : null),
+    h("div", { class: "mean" }, d.ko || (isW ? "(뜻 없음)" : "(해석 없음)")),
+    icon("chevron"));
+  el.append(main);
+  if (open) el.append(detail(r));
+  return el;
+}
+
+function detail(r) {
+  const d = r.data || {}, isW = r.kind === "w";
+  const say = (text) => h("button", { class: "icon-btn say", type: "button", "aria-label": "듣기", onclick: () => ES.speak(text) }, icon("sound", { size: 18 }));
+  const del = h("button", { class: "pill del", type: "button", "aria-label": "단어장에서 지우기", onclick: () => remove(r) }, icon("trash", { size: 16 }), "지우기");
+  return h("div", { class: "wi-detail" },
+    isW ? h("dl", {},
+      d.en ? [h("dt", {}, "영어 뜻"), h("dd", {}, d.en)] : null,
+      d.syn ? [h("dt", {}, "유의어"), h("dd", {}, d.syn)] : null,
+      d.ex ? [h("dt", {}, "예문"), h("dd", {}, d.ex, " ", say(d.ex))] : null) : null,
+    !isW && d.pron ? h("div", { class: "small mono" }, d.pron) : null,
+    isW && d.ctx ? h("div", { class: "ctx" }, "영상 속 문장: " + d.ctx) : null,
+    h("div", { class: "src" }, [titles[r.lesson_id] || r.lesson_id, d.t != null ? fmt(d.t) : null, d.spk || null].filter(Boolean).join(" · ")),
+    h("div", { class: "acts" },
+      h("button", { class: "pill", type: "button", onclick: () => ES.speak(isW ? d.phrase : d.text, isW ? 0.8 : 0.85) }, icon("sound", { size: 16 }), isW ? "발음" : "또박또박"),
+      h("a", { class: "pill", href: lessonLink(r) }, icon("play", { fill: true, size: 14 }), "영상에서"),
+      del));
+}
+
+async function remove(r) {
+  const before = rows;
+  rows = rows.filter((x) => x !== r); openKey = null; render();
+  const { error } = await sb.from("stars").delete().match({ lesson_id: r.lesson_id, kind: r.kind, key: r.key });
+  if (error) { rows = before; render(); return toast("지우지 못했어요: " + error.message); }
+  toast("지웠어요", { label: "되돌리기", fn: async () => {
+    const { error: e2 } = await sb.from("stars").upsert({ lesson_id: r.lesson_id, kind: r.kind, key: r.key, data: r.data }, { onConflict: "lesson_id,kind,key" });
+    if (e2) return toast("되돌리지 못했어요: " + e2.message);
+    rows = [...rows, r].sort(byNew); render();
+  } });
+}
+
+function exportText() {
+  const items = visible(), page = location.href.split("#")[0].replace(/words\.html.*$/, "");
+  const lines = [`[영어공부 단어장] ${ES.todayKST()}`, ""];
+  const yt = (r) => `https://youtu.be/${r.lesson_id}?t=${Math.floor(r.data.t || 0)}`;
+  if (tab === "w") {
+    lines.push(`## 단어·표현 ${items.length}개`);
+    items.forEach(({ data: w, ...r }) => lines.push(`- ${w.phrase} | 종류: ${w.kind || "-"} | 뜻: ${w.ko || "(채워 주세요)"} | 영어 뜻: ${w.en || "(채워 주세요)"} | 유의어: ${w.syn || "-"} | 예문: ${w.ex || "-"} | 영상 속 문장: ${w.ctx || "-"} | 영상: ${titles[r.lesson_id] || r.lesson_id} | 링크: ${yt({ ...r, data: w })}`));
+  } else {
+    lines.push(`## 문장 ${items.length}개`);
+    items.forEach(({ data: s, ...r }) => lines.push(`- ${s.text} | 해석: ${s.ko || "(채워 주세요)"} | 발음: ${s.pron || "-"} | 화자: ${s.spk || "-"} | 영상: ${titles[r.lesson_id] || r.lesson_id} | 링크: ${yt({ ...r, data: s })}`));
+  }
+  lines.push("", `학습 페이지: ${page}`);
+  return lines.join("\n");
+}
+copyBtn.addEventListener("click", async () => {
+  const text = exportText();
+  try { await navigator.clipboard.writeText(text); toast("복사했어요. Claude 앱에 붙여넣고 “오늘 공부 저장해줘”"); }
+  catch (e) { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); toast("자동 복사가 막혀서 텍스트를 선택해 뒀어요"); }
+});
+
+const byNew = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+const [st, ls] = await Promise.all([
+  sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(2000),
+  sb.from("lessons").select("id,title"),
+]);
+if (st.error) { listEl.replaceChildren(h("div", { class: "empty" }, "불러오지 못했어요: " + st.error.message)); return; }
+rows = (st.data || []).sort(byNew);
+for (const l of ls.data || []) titles[l.id] = l.title;
+if (!rows.some((r) => r.kind === "w") && rows.some((r) => r.kind === "s")) tab = "s";
+render();
+})();
+</script>
+</body>
+</html>

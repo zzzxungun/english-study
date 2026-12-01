@@ -13,7 +13,10 @@
 <style>
 /* Home: 위에서부터 ① 하던 레슨 ② 진행 중 작업(있을 때만) ③ 새 레슨(추천·링크) ④ 학습 완료(접힘) */
 main.wrap { padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 32px; }
+header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 header.top h1 { font-size: 30px; }
+header.top .words { flex: none; margin-top: 2px; color: var(--star); border-color: var(--star); }
+header.top .words .ic { width: 18px; height: 18px; }
 header.top .date { font-size: 15px; color: var(--muted); margin-top: 2px; }
 section { display: grid; gap: 12px; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -197,7 +200,8 @@ const recBtn = h("button", { class: "pill", type: "button", onclick: requestRecs
 const linkBtn = h("button", { class: "pill", type: "button", onclick: () => (addForm.hidden ? openAdd() : closeAdd()) }, icon("link"), "링크로 만들기");
 
 main.append(
-  h("header", { class: "top" }, h("h1", {}, "Speaking"), h("div", { class: "date" }, dayName)),
+  h("header", { class: "top" }, h("div", {}, h("h1", {}, "Speaking"), h("div", { class: "date" }, dayName)),
+    h("a", { class: "pill words", href: "words.html" }, icon("star", { fill: true }), "단어장")),
   h("section", {}, h("div", { class: "sec-head" }, h("h2", {}, "학습 중", activeCount)), activeEl),
   jobsSec,
   h("section", {},

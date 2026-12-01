@@ -156,6 +156,7 @@ let L = null, seg = null, player = null, ready = false, rate = 1, follow = true;
 let loopEnd = null, nowKey = null, activeKey = null, transcript = null;
 let stars = { s: {}, w: {} };
 let metaRaw = {};
+let startAt = null;
 
 function fail(msg) {
   $("#top").hidden = true; $("#bar").hidden = true; document.body.style.paddingBottom = "0";
@@ -203,7 +204,7 @@ function loadPlayer() {
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player("player", {
       videoId: L.videoId,
-      playerVars: { playsinline: 1, rel: 0, start: Math.floor(seg ? seg.start : 0) },
+      playerVars: { playsinline: 1, rel: 0, start: Math.floor(startAt ?? (seg ? seg.start : 0)) },
       events: {
         onReady: () => { ready = true; player.setPlaybackRate(rate); },
         onError: () => toast("영상을 불러오지 못했어요"),
@@ -639,8 +640,19 @@ L.videoId = L.videoId || row.id;
 await loadStars();
 const fromHash = L.segments.findIndex((s) => "#" + s.id === location.hash);
 seg = L.segments[Math.max(0, fromHash)] || null;
+// 단어장의 [영상에서] → ?t=초: 그 시점이 들어 있는 구간을 열고, 그 문장으로 스크롤
+const qt = parseFloat(new URLSearchParams(location.search).get("t"));
+if (!isNaN(qt)) {
+  startAt = qt;
+  if (!seg || qt < seg.start - 1 || qt > seg.end + 1) seg = L.segments.find((s) => qt >= s.start - 1 && qt <= s.end + 1) || seg;
+}
 render();
 loadPlayer();
+if (startAt != null && seg) {
+  let k = 0; seg.sentences.forEach((s, i) => { if (Math.abs(s.t - startAt) < Math.abs(seg.sentences[k].t - startAt)) k = i; });
+  const row = document.getElementById("r" + k);
+  if (row) requestAnimationFrame(() => { row.scrollIntoView({ block: "center" }); openActive(row, k); });
+}
 })();
 </script>
 </body>
