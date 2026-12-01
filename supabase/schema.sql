@@ -52,7 +52,8 @@ create policy "agent updates lessons" on public.lessons for update using (public
 create policy "owner updates lessons" on public.lessons for update using (public.has_role('owner'));
 create policy "owner deletes lessons" on public.lessons for delete using (public.has_role('owner'));
 
--- ───────── 오늘의 추천 ─────────
+-- ───────── 추천 후보 ─────────
+-- status: new(고를 수 있음) → chosen(레슨으로 만듦) / skipped(별로예요). new가 3개보다 적으면 에이전트가 채운다
 create table if not exists public.recommendations (
   id bigint generated always as identity primary key,
   for_date date not null,
@@ -85,7 +86,7 @@ create policy "owner deletes recs" on public.recommendations for delete using (p
 
 -- ───────── 작업 대기열 ─────────
 -- build_lesson : {url, video_id, start?, end?, rec_id?}  → 레슨 생성
--- recommend    : {date}                                    → 추천 3개 생성
+-- recommend    : {need, auto?}                             → 추천 후보 채우기 (후보는 내가 보고 골라야 레슨이 됨)
 create table if not exists public.jobs (
   id bigint generated always as identity primary key,
   kind text not null check (kind in ('build_lesson', 'recommend')),
@@ -102,10 +103,11 @@ create table if not exists public.jobs (
   finished_at timestamptz
 );
 create index if not exists jobs_status on public.jobs (status, created_at);
--- 기기가 자동으로 만드는 추천 작업은 하루 하나만 (여러 기기가 동시에 만들지 않게). 직접 요청은 제한 없음
+-- 기기가 자동으로 만드는 "추천 후보 채우기" 작업은 동시에 하나만 (여러 기기가 겹쳐 만들지 않게)
 drop index if exists public.jobs_one_recommend_per_day;
-create unique index if not exists jobs_one_auto_recommend_per_day on public.jobs ((payload->>'date'))
-  where kind = 'recommend' and payload->>'auto' = 'true' and status in ('queued', 'running', 'done');
+drop index if exists public.jobs_one_auto_recommend_per_day;
+create unique index if not exists jobs_one_active_auto_recommend on public.jobs (kind)
+  where kind = 'recommend' and payload->>'auto' = 'true' and status in ('queued', 'running');
 alter table public.jobs enable row level security;
 drop policy if exists "members read jobs" on public.jobs;
 drop policy if exists "members queue jobs" on public.jobs;

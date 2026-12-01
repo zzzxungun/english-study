@@ -33,6 +33,8 @@ h2 { font: 800 20px/1.2 var(--f-display); margin: 0; display: flex; justify-cont
 .rec dt { color: var(--muted); }
 .rec dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .rec .acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.preview { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border-radius: 10px; overflow: hidden; background: #000; }
+.preview iframe { width: 100%; height: 100%; border: 0; display: block; }
 .empty { padding: 18px; border-radius: 14px; border: 1px dashed var(--line); display: grid; gap: 10px; justify-items: start; color: var(--muted); }
 .jobs { display: grid; gap: 8px; }
 .job { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
@@ -72,7 +74,7 @@ const devicesEl = h("div", { class: "devices" });
 const recsEl = h("div", { class: "cards" });
 const jobsEl = h("div", { class: "jobs" });
 const lessonsEl = h("div", { class: "lessons" });
-const recTitle = h("span", {}, "오늘의 추천");
+const recTitle = h("span", {}, "추천 후보");
 const today = ES.todayKST();
 const dayName = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" }).format(new Date());
 
@@ -100,7 +102,9 @@ main.append(
   h("header", { class: "top" },
     h("div", { class: "top-row" }, h("div", {}, h("div", { class: "eyebrow" }, dayName), h("h1", {}, "Speaking"))),
     devicesEl),
-  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "추천 더 받기")), recsEl),
+  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "후보 더 받기")),
+    h("div", { class: "small muted" }, "미리 보고 마음에 드는 걸 고르면 레슨을 만들어요 (5~15분). 후보가 3개보다 적으면 켜진 기기가 채워요."),
+    recsEl),
   h("section", {}, h("h2", {}, "작업"), jobsEl),
   h("section", {}, h("h2", {}, "영상 직접 추가"), addForm),
   h("section", {}, h("h2", {}, "내 레슨"), lessonsEl),
@@ -128,24 +132,34 @@ async function loadLessons() {
     : [h("div", { class: "empty" }, "아직 레슨이 없어요. 추천에서 [학습]을 누르거나 영상을 직접 추가해 보세요.")]));
 }
 
+let openPreview = null; // 새로고침해도 보던 미리 보기는 유지
 async function loadRecs() {
-  let { data } = await sb.from("recommendations").select("*").eq("for_date", today).order("id");
-  let label = "오늘의 추천";
+  const { data } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(12);
+  recTitle.textContent = `추천 후보${data?.length ? ` ${data.length}개` : ""}`;
   if (!data?.length) {
-    const last = await sb.from("recommendations").select("*").order("for_date", { ascending: false }).order("id").limit(3);
-    if (last.data?.length) { data = last.data; label = `최근 추천 (${data[0].for_date})`; }
-  }
-  recTitle.textContent = label;
-  if (!data?.length) {
+    const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
     recsEl.replaceChildren(h("div", { class: "empty" },
-      "아직 추천이 없어요. 평일 아침 6시 이후 켜진 기기가 자동으로 만들어요.",
-      h("button", { class: "pill primary", onclick: requestRecs }, "지금 추천 받기")));
+      finding ? "후보를 찾고 있어요. 몇 분 걸려요." : onlineDevices().length ? "후보가 없어요. 곧 켜진 기기가 3개를 채워요." : "후보가 없어요. 집 PC나 맥북이 켜지면 3개를 채워요.",
+      finding ? null : h("button", { class: "pill primary", onclick: requestRecs }, "지금 후보 받기")));
     return;
   }
+  const recKey = data.map((r) => r.id).join(",") + "|" + lessons.length;
+  if (openPreview != null && recKey === loadRecs.lastKey) return; // 미리 보기 재생 중엔 같은 목록을 다시 그리지 않음
+  loadRecs.lastKey = recKey;
   const have = new Set(lessons.map((l) => l.id));
   recsEl.replaceChildren(...data.map((r) => {
     const ready = have.has(r.video_id);
-    return h("article", { class: "rec " + r.status },
+    const box = h("div", { class: "preview", hidden: openPreview !== r.id });
+    const showPreview = () => {
+      if (!box.firstChild) box.append(h("iframe", {
+        src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`,
+        title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, loading: "lazy" }));
+      box.hidden = !box.hidden; openPreview = box.hidden ? null : r.id;
+      pv.textContent = box.hidden ? "▶ 미리 보기" : "미리 보기 닫기";
+    };
+    const pv = h("button", { class: "pill", onclick: showPreview }, openPreview === r.id ? "미리 보기 닫기" : "▶ 미리 보기");
+    if (openPreview === r.id) { box.hidden = true; showPreview(); }
+    return h("article", { class: "rec" },
       h("div", { class: "meta" }, h("span", { class: "cat" }, r.category || ""), r.level, r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"),
       h("h3", {}, r.title), h("div", { class: "show" }, r.show || ""),
       h("p", { class: "reason" }, r.reason || ""),
@@ -153,16 +167,25 @@ async function loadRecs() {
         h("dt", {}, "구간"), h("dd", {}, `${fmt(r.seg_start)}–${fmt(r.seg_end)} (${Math.round((r.seg_end - r.seg_start) / 60)}분)`),
         r.preview ? [h("dt", {}, "미리 볼 표현"), h("dd", {}, r.preview)] : null,
         r.mission ? [h("dt", {}, "말하기 미션"), h("dd", {}, r.mission)] : null),
+      box,
       h("div", { class: "acts" },
+        pv,
         ready
           ? h("a", { class: "pill primary", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
-          : h("button", { class: "pill primary", onclick: () => queueBuild({ url: r.url, video_id: r.video_id, start: r.seg_start, end: r.seg_end, rec_id: r.id }) }, "학습"),
-        h("a", { class: "pill", href: `https://youtu.be/${r.video_id}?t=${r.seg_start}`, target: "_blank", rel: "noopener" }, "YouTube"),
-        r.status === "new" ? h("button", { class: "pill", onclick: async () => { await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id); loadRecs(); } }, "건너뛰기") : null));
+          : h("button", { class: "pill primary", onclick: () => choose(r) }, "이걸로 학습"),
+        h("button", { class: "pill", onclick: async () => {
+          await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id);
+          if (openPreview === r.id) openPreview = null;
+          toast("뺐어요. 비슷한 영상은 덜 추천할게요."); refresh();
+        } }, "별로예요")));
   }));
 }
+async function choose(r) {
+  const ok = await queueBuild({ url: r.url, video_id: r.video_id, start: r.seg_start, end: r.seg_end, rec_id: r.id });
+  if (ok) { await sb.from("recommendations").update({ status: "chosen" }).eq("id", r.id); if (openPreview === r.id) openPreview = null; refresh(); }
+}
 
-const KIND = { build_lesson: "레슨 만들기", recommend: "추천 받기" };
+const KIND = { build_lesson: "레슨 만들기", recommend: "추천 후보 찾기" };
 async function loadJobs() {
   const since = new Date(Date.now() - 36 * 3600e3).toISOString();
   const { data } = await sb.from("jobs").select("*").or(`status.in.(queued,running),created_at.gte.${since}`).order("created_at", { ascending: false }).limit(15);
@@ -171,7 +194,7 @@ async function loadJobs() {
   if (!jobs.length) { jobsEl.replaceChildren(h("div", { class: "small muted" }, "최근 작업이 없어요.")); return; }
   jobsEl.replaceChildren(...jobs.map((j) => {
     const p = j.payload || {};
-    const label = j.kind === "recommend" ? `${p.date} 추천` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
+    const label = j.kind === "recommend" ? `${p.need || 3}개${p.auto ? " (자동)" : ""}` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
     let sub = "";
     if (j.status === "queued") sub = anyOn ? "곧 시작해요" : "켜진 기기가 없어요. 집 PC나 맥북을 켜면 시작돼요.";
     else if (j.status === "running") sub = `${j.device} · ${j.progress || "처리 중"}`;
@@ -197,10 +220,10 @@ async function queueBuild(payload) {
   return true;
 }
 async function requestRecs() {
-  if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("추천을 이미 찾는 중이에요");
-  const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { date: today } });
+  if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("후보를 이미 찾는 중이에요");
+  const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { need: 3 } });
   if (error) toast("요청 실패: " + error.message);
-  else { toast("추천을 요청했어요. 몇 분 걸려요."); refresh(); }
+  else { toast("후보 3개를 더 찾아 달라고 했어요. 몇 분 걸려요."); refresh(); }
 }
 async function retry(j) {
   const { auto, ...payload } = j.payload || {};

@@ -344,32 +344,43 @@ def sanitize(plan, tr):
     return plan
 
 
-# ───────── 작업: 오늘의 추천 ─────────
-WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
+# ───────── 작업: 추천 후보 채우기 ─────────
+POOL_SIZE = 3  # 고를 수 있는 추천 후보를 이만큼 유지한다
 
 
-def make_recommendations(env, db, date_str, progress=print):
-    d = dt.date.fromisoformat(date_str)
-    wd = d.weekday()
-    cat = {0: "Tech 또는 Business (면접)", 2: "Tech 또는 Business (면접)", 4: "Tech 또는 Business (면접)",
-           1: "일상 (재미있는 대화)", 3: "일상 (재미있는 대화)"}.get(wd, "자유. 가볍고 재미있는 짧은 클립 위주 (주말)")
-    lessons = db.rest("GET", "lessons", "select=id,title,meta->>category&order=created_at.desc&limit=60") or []
-    recs = db.rest("GET", "recommendations", f"select=video_id,title&for_date=gte.{(d - dt.timedelta(days=45)).isoformat()}") or []
+def make_recommendations(env, db, need=POOL_SIZE, progress=print):
+    """추천 후보를 need개 찾아 recommendations 표에 넣는다 (status=new)."""
+    need = max(1, min(int(need or POOL_SIZE), 5))
+    lessons = db.rest("GET", "lessons", "select=id,title,meta&order=created_at.desc&limit=60") or []
+    recs = db.rest("GET", "recommendations", "select=video_id,title,show,category,status&order=id.desc&limit=200") or []
+    pool = [r for r in recs if r["status"] == "new"]
+    skipped = [r for r in recs if r["status"] == "skipped"][:20]
+
+    # 면접(Tech/Business)과 일상이 섞이도록: 지금 후보에 적은 쪽을 우선
+    interview = sum(1 for r in pool if r.get("category") in ("Tech", "Business"))
+    daily = sum(1 for r in pool if r.get("category") == "일상")
+    if interview <= daily:
+        mix = f"{need}개 중 면접(Tech/Business) {need - need // 2}개, 일상 {need // 2}개"
+    else:
+        mix = f"{need}개 중 일상 {need - need // 2}개, 면접(Tech/Business) {need // 2}개"
     level = "⭐⭐ 위주, 가끔 ⭐⭐⭐" if len(lessons) < 20 else "⭐⭐⭐ 위주, 가끔 ⭐⭐⭐⭐"
     past_ids = {x["id"] for x in lessons} | {x["video_id"] for x in recs}
     past = "; ".join(f"{x['title']} ({x['id']})" for x in lessons[:40]) or "아직 없음"
-    count = 5
+    pool_txt = "; ".join(f"{r['title']} [{r.get('show')}]" for r in pool) or "없음"
+    skip_txt = "; ".join(f"{r['title']} [{r.get('show')}, {r.get('category')}]" for r in skipped) or "없음"
+    ask = need + 2  # 확인에서 떨어질 것을 대비해 조금 더
     prompt = ((PROMPTS / "recommend.md").read_text(encoding="utf-8")
-              .replace("{{DATE}}", date_str).replace("{{WEEKDAY}}", WEEKDAYS[wd] + "요일")
-              .replace("{{COUNT}}", str(count)).replace("{{CATEGORY_RULE}}", cat)
-              .replace("{{LEVEL_RULE}}", level).replace("{{PAST}}", past))
+              .replace("{{COUNT}}", str(ask)).replace("{{MIX_RULE}}", mix)
+              .replace("{{LEVEL_RULE}}", level).replace("{{PAST}}", past)
+              .replace("{{POOL}}", pool_txt).replace("{{SKIPPED}}", skip_txt))
     progress("Claude가 영상 찾는 중 (웹 검색)")
-    out = run_claude(env, prompt, "오늘의 추천 후보를 찾아 주세요.", LL.RECOMMEND_SCHEMA, tools="WebSearch,WebFetch", timeout=1800)
+    out = run_claude(env, prompt, "추천 후보를 찾아 주세요.", LL.RECOMMEND_SCHEMA, tools="WebSearch,WebFetch", timeout=1800)
+    today = dt.datetime.now(KST).date().isoformat()
     rows = []
     for c in out.get("candidates", []):
-        if len(rows) >= 3:
+        if len(rows) >= need:
             break
-        progress(f"후보 확인 중 ({len(rows)}/3)")
+        progress(f"후보 확인 중 ({len(rows)}/{need})")
         try:
             info = video_info(c["url"])
         except Exception as e:  # noqa: BLE001
@@ -381,7 +392,7 @@ def make_recommendations(env, db, date_str, progress=print):
             log("  후보 탈락(자막/중복/구간):", info.get("title"))
             continue
         rows.append({
-            "for_date": date_str, "video_id": info["id"], "url": f"https://www.youtube.com/watch?v={info['id']}",
+            "for_date": today, "video_id": info["id"], "url": f"https://www.youtube.com/watch?v={info['id']}",
             "title": c["title"] or info.get("title"), "show": c.get("show") or info.get("channel"),
             "category": c.get("category"), "level": c.get("level"), "accent": c.get("accent"),
             "seg_start": int(c["seg_start"]), "seg_end": int(c["seg_end"]),
@@ -404,8 +415,7 @@ class Agent:
         self.job = None
         self.progress_text = None
         self.last_update_check = 0
-        self.last_daily_check = 0
-        self.daily_done = None  # 오늘 추천 확인을 끝낸 날짜 (KST)
+        self.last_pool_check = 0
 
     def beat(self):
         self.db.rest("POST", "devices?on_conflict=name", body={
@@ -447,7 +457,7 @@ class Agent:
                     self.db.rest("PATCH", "recommendations", f"id=eq.{int(p['rec_id'])}", {"status": "chosen"}, "return=minimal")
                 result = {"lesson_id": lesson["id"], "segments": len(lesson["segments"])}
             elif job["kind"] == "recommend":
-                result = make_recommendations(self.env, self.db, p["date"], self.set_progress)
+                result = make_recommendations(self.env, self.db, p.get("need"), self.set_progress)
             else:
                 raise RuntimeError(f"모르는 작업 종류: {job['kind']}")
             self.db.rest("PATCH", "jobs", f"id=eq.{job['id']}",
@@ -465,23 +475,18 @@ class Agent:
             self.job = None
             self.progress_text = None
 
-    def daily_check(self):
-        """KST 06시 이후, 평일이면 오늘 추천이 있는지 보고 없으면 작업을 만든다."""
-        now = dt.datetime.now(KST)
-        today = now.date().isoformat()
-        if self.daily_done == today or now.hour < 6 or now.weekday() >= 5:
-            return  # 오늘 이미 처리했거나, 06시 전이거나, 주말이면 DB에 묻지도 않음
-        if self.db.rest("GET", "recommendations", f"select=id&for_date=eq.{today}&limit=1"):
-            self.daily_done = today
+    def pool_check(self):
+        """고를 수 있는 추천 후보가 POOL_SIZE개보다 적으면 채우는 작업을 만든다 (한 번에 하나만)."""
+        pool = self.db.rest("GET", "recommendations", "select=id&status=eq.new") or []
+        if len(pool) >= POOL_SIZE:
             return
         try:
-            self.db.rest("POST", "jobs", body={"kind": "recommend", "payload": {"date": today, "auto": True}}, prefer="return=minimal")
-            log("오늘 추천 작업을 만들었어요")
+            self.db.rest("POST", "jobs", body={"kind": "recommend", "payload": {"need": POOL_SIZE - len(pool), "auto": True}},
+                         prefer="return=minimal")
+            log(f"추천 후보가 {len(pool)}개라서 채우는 작업을 만들었어요")
         except SupaError as e:
-            if e.status != 409:  # 409 = 다른 기기가 이미 만듦
+            if e.status != 409:  # 409 = 이미 채우는 중 (다른 기기 포함)
                 raise
-        # 작업을 만들었거나 다른 기기가 이미 만들었으면 오늘은 끝. (실패하면 Home에서 직접 다시 요청)
-        self.daily_done = today
 
     def maybe_update(self):
         """저장소가 깨끗하고 원격에 새 커밋이 있으면 pull 후 재시작."""
@@ -508,9 +513,9 @@ class Agent:
                     self.last_update_check = time.time()
                     self.maybe_update()
                 self.beat()
-                if time.time() - self.last_daily_check > 600:
-                    self.last_daily_check = time.time()
-                    self.daily_check()
+                if time.time() - self.last_pool_check > 600:
+                    self.last_pool_check = time.time()
+                    self.pool_check()
                 jobs = self.db.rpc("claim_job", {"p_device": self.device}) or []
                 if jobs:
                     self.run_job(jobs[0])
