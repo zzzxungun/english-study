@@ -8,6 +8,7 @@
 
 ## 규칙
 - 분야 섞기: {{MIX_RULE}}
+- **유명인**: {{FAMOUS_RULE}} 유명인 = 한국 사람도 이름을 들어 봤을 배우·가수·운동선수·코미디언·유명 CEO·정치인 등. 그 사람이 직접 길게 말하는 영상(게스트 인터뷰, 팟캐스트, 토크쇼)이어야 한다. `famous`에 그 사람 이름을 쓰고, 아니면 빈 문자열
 - 영상 전체가 아니라 **5~10분 구간**을 고른다 (`seg_start`, `seg_end` 초 단위). 경험 이야기·의견 설명처럼 면접 답변에 가까운 부분
 - 난이도: {{LEVEL_RULE}}
 - **영어 자막이 있는 영상만** (공식 채널 업로드 우선, 사람이 단 자막이 있으면 더 좋음). 한국어 요약·리액션 영상 X
@@ -23,3 +24,4 @@
 Tech: Lenny's Podcast, Big Technology Podcast, Lex Fridman, Decoder, Hard Fork, Acquired
 Business: How I Built This, HBR IdeaCast, Planet Money, The Diary of a CEO, Masters of Scale, The Tim Ferriss Show
 일상: Hidden Brain, Armchair Expert, Conan O'Brien Needs a Friend, Hot Ones, 심야 토크쇼 클립
+유명인 게스트가 많은 곳: The Diary of a CEO, Hot Ones, Conan O'Brien Needs a Friend, Armchair Expert, New Heights, SmartLess, Jay Shetty Podcast

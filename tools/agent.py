@@ -370,6 +370,8 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
     else:
         mix = f"{need}개 중 일상 {need - need // 2}개, 면접(Tech/Business) {need // 2}개"
     level = "⭐⭐ 위주, 가끔 ⭐⭐⭐" if len(lessons) < 20 else "⭐⭐⭐ 위주, 가끔 ⭐⭐⭐⭐"
+    # 유명인 영상: 한 번에 받는 후보 중 최소 1개 (확인에서 떨어질 것을 대비해 2개 이상 찾게 한다)
+    famous_rule = f"후보 중 최소 2개는 유명인이 나오는 영상으로 (최종 {need}개 중 1개 이상이 유명인이 되도록). 나머지는 유명인이 아니어도 된다."
     past_ids = {x["id"] for x in lessons} | {x["video_id"] for x in recs}
     past = "; ".join(f"{x['title']} ({x['id']})" for x in lessons[:40]) or "아직 없음"
     pool_txt = "; ".join(f"{r['title']} [{r.get('show')}]" for r in pool) or "없음"
@@ -378,33 +380,55 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
     prompt = ((PROMPTS / "recommend.md").read_text(encoding="utf-8")
               .replace("{{COUNT}}", str(ask)).replace("{{MIX_RULE}}", mix)
               .replace("{{LEVEL_RULE}}", level).replace("{{PAST}}", past)
-              .replace("{{POOL}}", pool_txt).replace("{{SKIPPED}}", skip_txt))
+              .replace("{{POOL}}", pool_txt).replace("{{SKIPPED}}", skip_txt).replace("{{FAMOUS_RULE}}", famous_rule))
     progress("Claude가 영상 찾는 중 (웹 검색)")
     out = run_claude(env, prompt, "추천 후보를 찾아 주세요.", LL.RECOMMEND_SCHEMA, tools="WebSearch,WebFetch", timeout=1800)
     today = dt.datetime.now(KST).date().isoformat()
-    rows = []
-    for c in out.get("candidates", []):
-        if len(rows) >= need:
-            break
-        progress(f"후보 확인 중 ({len(rows)}/{need})")
+    cands = out.get("candidates", [])
+    is_famous = lambda c: bool((c.get("famous") or "").strip())  # noqa: E731
+
+    def check(c):
+        """실제로 있고, 자막이 있고, 겹치지 않고, 구간이 맞는 후보만 표 한 줄로 바꾼다."""
         try:
             info = video_info(c["url"])
         except Exception as e:  # noqa: BLE001
             log("  후보 탈락(영상 없음):", c.get("url"), str(e)[:120])
-            continue
+            return None
         kind, _ = sub_choice(info)
         dur = info.get("duration") or 0
         if not kind or info["id"] in past_ids or c["seg_end"] > dur + 5 or c["seg_end"] <= c["seg_start"]:
             log("  후보 탈락(자막/중복/구간):", info.get("title"))
-            continue
-        rows.append({
+            return None
+        past_ids.add(info["id"])
+        return {
             "for_date": today, "video_id": info["id"], "url": f"https://www.youtube.com/watch?v={info['id']}",
             "title": c["title"] or info.get("title"), "show": c.get("show") or info.get("channel"),
             "category": c.get("category"), "level": c.get("level"), "accent": c.get("accent"),
             "seg_start": int(c["seg_start"]), "seg_end": int(c["seg_end"]),
             "reason": c.get("reason"), "preview": c.get("preview"), "subs": kind,
-        })
-        past_ids.add(info["id"])
+        }
+
+    # 1) 유명인 후보 하나를 먼저 확보 → 2) 나머지는 원래 순서대로 채운다 (유명인이 다 떨어지면 일반 후보만)
+    rows, used, famous_ok = [], set(), False
+    for k, c in enumerate(cands):
+        if is_famous(c):
+            progress(f"유명인 후보 확인 중 ({c['famous']})")
+            row = check(c)
+            used.add(k)
+            if row:
+                rows.append(row)
+                famous_ok = True
+                break
+    for k, c in enumerate(cands):
+        if len(rows) >= need:
+            break
+        if k in used:
+            continue
+        progress(f"후보 확인 중 ({len(rows)}/{need})")
+        row = check(c)
+        if row:
+            rows.append(row)
+    log(f"  유명인 후보 포함: {'예' if famous_ok else '아니오 (확인된 유명인 영상이 없었음)'}")
     if not rows:
         raise RuntimeError("확인된 후보가 없어요")
     db.rest("POST", "recommendations", body=rows, prefer="return=minimal")

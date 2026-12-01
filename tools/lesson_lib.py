@@ -226,7 +226,7 @@ RECOMMEND_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["url", "title", "show", "category", "level", "accent", "seg_start", "seg_end", "reason", "preview"],
+                "required": ["url", "title", "show", "category", "level", "accent", "seg_start", "seg_end", "reason", "preview", "famous"],
                 "properties": {
                     "url": {"type": "string"},
                     "title": {"type": "string"},
@@ -238,6 +238,7 @@ RECOMMEND_SCHEMA = {
                     "seg_end": {"type": "integer", "description": "추천 구간 끝(초)"},
                     "reason": {"type": "string"},
                     "preview": {"type": "string"},
+                    "famous": {"type": "string", "description": "널리 알려진 유명인이 주인공·게스트면 그 사람 이름, 아니면 빈 문자열"},
                 },
             },
         }
