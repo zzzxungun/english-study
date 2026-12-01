@@ -113,7 +113,7 @@ Supabase (무료 플랜)
 | nawl | 학술·토플 단어 | 957 | 20 | New Academic Word List 1.2 · CC BY-SA 4.0 | `tools/decks/nawl.json` |
 
 - 카드 내용(한글 뜻·영어 뜻·품사·발음기호·예문+번역·비슷한 말·쓰임 메모)은 에이전트가 Claude Code(Max)로 **Day 하나씩** 만든다 (Day당 약 1~2분). 프롬프트: `tools/prompts/deck.md`
-- **필요할 때 조금씩**: 세트 화면을 열면 오늘 할 Day와 다음 Day 카드가 없을 때 `build_deck` 작업을 넣고, 에이전트가 만들어 `deck_words`에 올린 뒤 `decks.ready`에 Day 번호를 추가한다. 다른 Day는 Day 시트의 [이 Day 카드 만들기]
+- **버튼으로 하나씩**: 카드가 없는 Day는 [Day N 카드 만들기] 버튼(오늘 할 Day 칸, Day 시트, ‘다음 Day 미리 만들기’)을 눌러야 만든다. 버튼 → `build_deck` 작업 → 에이전트가 그 Day만 만들어 `deck_words`에 올리고 `decks.ready`에 Day 번호 추가
 - 만든 카드는 `.cache/decks/cards/<id>/dayNN.json`에도 남아서 다시 올릴 때 Claude를 또 부르지 않는다
 - 외운 기록은 사람마다 `deck_progress`(알아요/모르겠어요, 횟수). Day 완료 = 그 Day 단어를 한 번씩 다 봄. 끝나면 [모르는 것만 다시]·[다음: Day N]
 - PHaVE·PHRASE 원본: 저자 사이트 norbertschmitt.co.uk(자동 다운로드 막힘, 브라우저로 받기). NGSL 계열: newgeneralservicelist.com 의 `*_stats.csv`(순위 열로 정렬)
@@ -307,7 +307,7 @@ python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 �
 - [ ] **API 키 만료: 2026-12-31 (30일 키)** → 새 키 발급 후 `npx.cmd supabase@3.2.0 secrets set ANTHROPIC_API_KEY=새키 --project-ref fgumzabhyzajbzorvpia` (재배포 불필요)
 - [x] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
 - [ ] 폰에서 확인 (로그인, 플레이어, 문장 이동, 반복, ★, 단어 뜻, 구간 추가)
-- [x] 기본 단어 세트: SQL 실행, 5개 세트 등록, phave Day 1–3·phrase Day 1–3 업로드 (2026-12-01). 나머지 Day는 세트를 열 때 1~2일치씩 자동 생성
+- [x] 기본 단어 세트: SQL 실행, 5개 세트 등록, phave Day 1–3·phrase Day 1–3 업로드 (2026-12-01). 나머지 Day는 화면의 [Day N 카드 만들기] 버튼으로 하나씩
 - [ ] 폰에서 단어 세트 확인 (단어장 → 카드 세트 → ‘단어 공부’, 홈 ‘오늘의 단어’)
 - [ ] 집 PC 에이전트 자동 실행 등록: `python tools/setup.py` (지금은 손으로 켜 둠 → 재부팅하면 꺼짐, 그동안 새 Day·레슨이 안 만들어짐)
 - [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인

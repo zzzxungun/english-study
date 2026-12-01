@@ -113,7 +113,7 @@ function todayCard() {
     h("div", { class: "big" }, `Day ${d.day}`),
     h("div", { class: "sub", role: "status" }, building
       ? `카드를 만드는 중이에요 (${building.status === "running" ? "집 PC에서 작업 중" : "켜진 기기를 기다리는 중"}). 보통 2분쯤 걸려요. 이 화면은 저절로 바뀌어요.`
-      : "카드가 아직 없어요."),
+      : "이 Day 카드가 아직 없어요. 버튼을 누르면 집 PC가 만들어요 (1~2분)."),
     stats, meter,
     building ? null : h("div", { class: "acts" }, h("button", { class: "pill primary wide", type: "button", onclick: () => queue(d.day) }, `Day ${d.day} 카드 만들기`)));
   return h("section", { class: "today" },
@@ -121,7 +121,10 @@ function todayCard() {
     h("div", { class: "big" }, `Day ${d.day}`),
     h("div", { class: "sub" }, started ? `${d.n}개 중 ${d.seen}개 봤어요` : `단어 ${d.n}개 · 10~15분`),
     stats, meter,
-    h("div", { class: "acts" }, h("button", { class: "pill primary wide", type: "button", onclick: () => daySheet(d) }, started ? `Day ${d.day} 이어서` : `Day ${d.day} 시작`)));
+    h("div", { class: "acts" }, h("button", { class: "pill primary wide", type: "button", onclick: () => daySheet(d) }, started ? `Day ${d.day} 이어서` : `Day ${d.day} 시작`),
+      d.day < deck.days && !isReady(d.day + 1)
+        ? (building ? h("div", { class: "sub", role: "status" }, `Day ${building.days} 카드를 만드는 중이에요…`)
+          : h("button", { class: "link-btn", type: "button", onclick: () => queue(d.day + 1) }, `다음 Day ${d.day + 1} 카드 미리 만들기`)) : null));
 }
 
 function dayRow(d) {
@@ -174,17 +177,16 @@ function daySheet(d) {
   ]);
 }
 
-/* 카드는 필요할 때 조금씩: 오늘 할 Day와 그다음 Day가 없으면 에이전트에게 만들어 달라고 한다 */
+/* 카드는 버튼을 눌렀을 때 그 Day만 만든다 (에이전트가 Claude Code로, Day당 1~2분) */
 async function checkJob() {
   const { data } = await sb.from("jobs").select("id,status,payload").eq("kind", "build_deck").in("status", ["queued", "running"]).eq("payload->>deck", id).limit(1);
   building = data?.[0] ? { days: data[0].payload?.days, status: data[0].status } : null;
 }
 async function queue(from) {
-  const want = [from, from + 1].filter((x) => x <= deck.days && !isReady(x));
-  if (!want.length) return;
+  if (from > deck.days || isReady(from)) return;
   await checkJob();
   if (!building) {
-    const days = want.length > 1 ? `${want[0]}-${want[want.length - 1]}` : String(want[0]);
+    const days = String(from);
     const { error } = await sb.from("jobs").insert({ kind: "build_deck", payload: { deck: id, name: deck.name, days } });
     if (error) { toast("요청하지 못했어요: " + ES.errText(error)); return; }
     building = { days, status: "queued" };
@@ -219,7 +221,6 @@ app.replaceChildren(h("main", { class: "wrap" },
 await checkJob();
 render();
 if (building) poll();
-else if (S.next) queue(S.next.day); // 오늘 할 Day·다음 Day가 없으면 미리 만들어 둔다
 })();
 </script>
 </body>
