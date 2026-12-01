@@ -416,6 +416,17 @@
     return data.session;
   };
 
+  /** 메일 발송 제한 안내. 같은 주소 연속 요청(초 단위)과 프로젝트 전체 시간당 한도를 구분한다 */
+  function mailLimitText(ex) {
+    const m = String(ex?.message || ""), code = String(ex?.code || "");
+    const sec = m.match(/after (\d+) seconds?/i);
+    if (sec) return `${sec[1]}초 뒤에 다시 눌러 주세요 (같은 이메일은 1분에 한 번)`;
+    if (/email rate limit|over_email_send_rate_limit/i.test(m + code))
+      return "이번 시간에 보낼 수 있는 로그인 메일을 다 썼어요. 1시간쯤 뒤에 다시 시도해 주세요. (여러 번 누르면 더 늦어질 수 있어요)";
+    if (/rate|too many/i.test(m)) return "요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.";
+    return "";
+  }
+
   /* 로그인: 이메일 → 로그인 링크 메일 → 링크를 누르면 이 페이지로 돌아와 로그인 (코드 입력 없음) */
   function renderLogin(mount) {
     let email = "";
@@ -445,7 +456,7 @@
       again.addEventListener("click", async () => {
         err2.textContent = ""; again.disabled = true;
         try { await send(em); left = 60; clearInterval(timer); timer = setInterval(tick, 1000); tick(); ES.toast("다시 보냈어요"); }
-        catch (ex) { err2.textContent = /rate|seconds/i.test(ex.message) ? "잠시 후 다시 시도해 주세요 (메일은 1분에 한 번)" : `보내지 못했어요: ${ES.errText(ex)}`; again.disabled = false; }
+        catch (ex) { err2.textContent = mailLimitText(ex) || `보내지 못했어요: ${ES.errText(ex)}`; again.disabled = false; }
       });
       box.replaceChildren(
         ES.h("h1", {}, "메일을 확인해 주세요"),
@@ -467,7 +478,7 @@
         sentView(em);
       } catch (ex) {
         err.textContent = /signups not allowed|not found|otp_disabled/i.test(ex.message) ? "등록되지 않은 이메일이에요."
-          : /rate|seconds/i.test(ex.message) ? "잠시 후 다시 시도해 주세요 (메일은 1분에 한 번)" : `보내지 못했어요: ${ES.errText(ex)}`;
+          : mailLimitText(ex) || `보내지 못했어요: ${ES.errText(ex)}`;
       } finally { btn.disabled = false; btn.textContent = "로그인 링크 받기"; }
     });
     box.replaceChildren(...intro, form);
