@@ -254,7 +254,7 @@ def hms(sec):
 
 
 # ───────── 작업: 레슨 만들기 ─────────
-def make_lesson(env, url, req_start=None, req_end=None, progress=print):
+def make_lesson(env, url, req_start=None, req_end=None, progress=print, ranges=None):
     progress("영상 정보 확인")
     info = video_info(url)
     progress("자막 받는 중")
@@ -267,7 +267,11 @@ def make_lesson(env, url, req_start=None, req_end=None, progress=print):
         raise RuntimeError(f"자막이 너무 짧아요 ({len(tr)}문장)")
     log(f"  자막 {kind}, 문장 {len(tr)}개, 화자 {speakers}")
 
-    if req_start is not None and req_end is not None:
+    if ranges:
+        lst = ", ".join(f"{k + 1}) {hms(r['start'])}~{hms(r['end'])}" for k, r in enumerate(ranges))
+        rng = (f"**학습자가 정한 구간만 만든다: {lst}.** 다른 구간을 더 고르지 말 것. 순서도 이대로. "
+               "first/last는 이 시간에 가장 가까운 문장 경계로 (시작 문장이 중간에서 잘렸으면 그 문장부터)")
+    elif req_start is not None and req_end is not None:
         rng = f"학습자가 고른 추천 구간 {hms(req_start)}~{hms(req_end)} 를 **첫 번째 구간**으로 넣고(경계는 문장 단위로 다듬기), 나머지는 영상 전체에서 고른다"
     else:
         rng = "구간 순서는 영상 시간 순서대로"
@@ -285,14 +289,15 @@ def make_lesson(env, url, req_start=None, req_end=None, progress=print):
 
     progress("Claude가 구간과 주석을 만드는 중 (5~15분)")
     plan = run_claude(env, prompt, stdin_text, LL.PLAN_SCHEMA)
-    errs = LL.validate_plan(plan, tr, kind == "auto")
+    user = bool(ranges)
+    errs = LL.validate_plan(plan, tr, kind == "auto", user)
     if errs:
         log("  검사 문제:", errs[:6])
         progress("주석 다듬는 중")
         fix_prompt = (prompt + "\n\n## 이전 답의 문제 (고쳐서 전체를 다시 답할 것)\n- " + "\n- ".join(errs[:30])
                       + "\n\n## 이전 답\n" + json.dumps(plan, ensure_ascii=False))
         plan = run_claude(env, fix_prompt, stdin_text, LL.PLAN_SCHEMA)
-        errs = LL.validate_plan(plan, tr, kind == "auto")
+        errs = LL.validate_plan(plan, tr, kind == "auto", user)
         if errs:
             log("  남은 문제(해당 항목은 버림):", errs[:6])
     plan = sanitize(plan, tr)
@@ -344,8 +349,8 @@ def sanitize(plan, tr):
     return plan
 
 
-# ───────── 작업: 추천 후보 채우기 ─────────
-POOL_SIZE = 3  # 고를 수 있는 추천 후보를 이만큼 유지한다
+# ───────── 작업: 추천 후보 찾기 (Home의 [추천 받기] 버튼으로만) ─────────
+POOL_SIZE = 3  # 한 번에 찾는 후보 수
 
 
 def make_recommendations(env, db, need=POOL_SIZE, progress=print):
@@ -415,7 +420,6 @@ class Agent:
         self.job = None
         self.progress_text = None
         self.last_update_check = 0
-        self.last_pool_check = 0
 
     def beat(self):
         self.db.rest("POST", "devices?on_conflict=name", body={
@@ -449,7 +453,7 @@ class Agent:
             p = job["payload"] or {}
             if job["kind"] == "build_lesson":
                 url = p.get("url") or f"https://www.youtube.com/watch?v={p['video_id']}"
-                lesson = make_lesson(self.env, url, p.get("start"), p.get("end"), self.set_progress)
+                lesson = make_lesson(self.env, url, p.get("start"), p.get("end"), self.set_progress, p.get("segments"))
                 self.set_progress("저장 중")
                 self.db.rest("POST", "lessons?on_conflict=id", body={**lesson, "updated_at": now_iso()},
                              prefer="resolution=merge-duplicates,return=minimal")
@@ -474,19 +478,6 @@ class Agent:
             stop.set()
             self.job = None
             self.progress_text = None
-
-    def pool_check(self):
-        """고를 수 있는 추천 후보가 POOL_SIZE개보다 적으면 채우는 작업을 만든다 (한 번에 하나만)."""
-        pool = self.db.rest("GET", "recommendations", "select=id&status=eq.new") or []
-        if len(pool) >= POOL_SIZE:
-            return
-        try:
-            self.db.rest("POST", "jobs", body={"kind": "recommend", "payload": {"need": POOL_SIZE - len(pool), "auto": True}},
-                         prefer="return=minimal")
-            log(f"추천 후보가 {len(pool)}개라서 채우는 작업을 만들었어요")
-        except SupaError as e:
-            if e.status != 409:  # 409 = 이미 채우는 중 (다른 기기 포함)
-                raise
 
     def maybe_update(self):
         """저장소가 깨끗하고 원격에 새 커밋이 있으면 pull 후 재시작."""
@@ -513,9 +504,6 @@ class Agent:
                     self.last_update_check = time.time()
                     self.maybe_update()
                 self.beat()
-                if time.time() - self.last_pool_check > 600:
-                    self.last_pool_check = time.time()
-                    self.pool_check()
                 jobs = self.db.rpc("claim_job", {"p_device": self.device}) or []
                 if jobs:
                     self.run_job(jobs[0])

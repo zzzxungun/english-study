@@ -72,21 +72,22 @@ def transcript_for_prompt(transcript):
 
 
 # ───────── plan 검사와 조립 ─────────
-def validate_plan(plan, transcript, auto):
+def validate_plan(plan, transcript, auto, user_ranges=False):
     """문제가 있으면 사람이 읽을 수 있는 문장 목록으로 돌려준다 (Claude에게 다시 보낼 때 씀)."""
     errs = []
     n = len(transcript)
     segs = plan.get("segments") or []
-    if not 2 <= len(segs) <= 6:
-        errs.append(f"segments 개수가 {len(segs)}개. 3~5개여야 함")
+    lo, max_len = (1, 640) if user_ranges else (2, 420)
+    if not lo <= len(segs) <= 6:
+        errs.append(f"segments 개수가 {len(segs)}개. {'학습자가 정한 개수' if user_ranges else '3~5개'}여야 함")
     for k, sg in enumerate(segs):
         a, b = sg.get("first", -1), sg.get("last", -1)
         if not (0 <= a <= b < n):
             errs.append(f"구간 {k + 1}: first/last 범위 오류 ({a}, {b}), 문장 번호는 0~{n - 1}")
             continue
         dur = (transcript[b + 1][0] if b + 1 < n else transcript[b][0] + 5) - transcript[a][0]
-        if not 50 <= dur <= 420:
-            errs.append(f"구간 {k + 1}: 길이 {int(dur)}초. 1~6분 사이여야 함")
+        if not 10 <= dur <= max_len:
+            errs.append(f"구간 {k + 1}: 길이 {int(dur)}초. {max_len // 60}분 이하여야 함")
         idx = {s.get("i") for s in sg.get("sentences", [])}
         bad = [i for i in idx if i is None or not a <= i <= b]
         if bad:

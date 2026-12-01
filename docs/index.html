@@ -45,7 +45,12 @@ h2 { font: 800 20px/1.2 var(--f-display); margin: 0; display: flex; justify-cont
 .badge.done { color: var(--ok); }
 .badge.error { color: var(--danger); }
 form.add { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
-form.add .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+form.add .url-row { display: flex; gap: 8px; }
+form.add .url-row input { flex: 1; min-width: 0; }
+.add-stage, .custom, .pick-list { display: grid; gap: 12px; }
+.pick { display: grid; gap: 8px; justify-items: start; }
+.pick .rp { width: 100%; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .lessons { display: grid; gap: 8px; }
 a.lesson { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
 a.lesson:hover, a.lesson:focus-visible { border-color: var(--accent); }
@@ -81,32 +86,93 @@ const dayName = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric"
 let lessons = [], devices = [], jobs = [];
 
 /* ── 직접 추가 폼 ── */
-const urlIn = h("input", { id: "add-url", type: "url", placeholder: "https://www.youtube.com/watch?v=…", required: true });
-const sIn = h("input", { id: "add-start", placeholder: "12:30 (선택)" });
-const eIn = h("input", { id: "add-end", placeholder: "18:10 (선택)" });
+// 1) 링크 붙여넣기 → 2) 플레이어로 영상 확인 → 3) 구간: 자동 / 내가 정하기(슬라이더·버튼) → 4) 레슨 만들기
+const urlIn = h("input", { id: "add-url", type: "url", inputmode: "url", placeholder: "YouTube 링크 붙여넣기", required: true });
+const loadBtn = h("button", { class: "pill", type: "button" }, "불러오기");
+const stage = h("div", { class: "add-stage", hidden: true });
 const addForm = h("form", { class: "add" },
-  h("label", { class: "field" }, "YouTube 주소", urlIn),
-  h("div", { class: "row" }, h("label", { class: "field" }, "공부할 구간 시작", sIn), h("label", { class: "field" }, "끝", eIn)),
-  h("div", { class: "small muted" }, "구간을 비워 두면 Claude가 영상 전체에서 3~5개를 골라요."),
-  h("div", {}, h("button", { class: "pill primary", type: "submit" }, "레슨 만들기")));
+  h("label", { class: "field" }, "YouTube 링크", h("div", { class: "url-row" }, urlIn, loadBtn)),
+  stage);
+let add = null; // { vid, player, pickers: [], mode, loopEnd }
+
+function resetAdd() {
+  if (add?.player) try { add.player.destroy(); } catch (e) { /* 무시 */ }
+  add = null; stage.hidden = true; stage.replaceChildren(); addForm.reset();
+}
+async function loadVideo() {
+  const vid = ES.videoIdFrom(urlIn.value);
+  if (!vid) return toast("YouTube 링크를 확인해 주세요");
+  if (add?.vid === vid) return;
+  if (lessons.some((l) => l.id === vid)) { toast("이미 있는 레슨이에요. 열게요."); location.href = `lesson.html?id=${vid}`; return; }
+  resetAdd(); urlIn.value = `https://www.youtube.com/watch?v=${vid}`;
+  const holder = h("div", {});
+  const pickList = h("div", { class: "pick-list" });
+  const moreBtn = h("button", { class: "pill", type: "button", onclick: () => addPicker() }, "+ 구간 하나 더");
+  const custom = h("div", { class: "custom", hidden: true }, pickList, moreBtn);
+  const autoChip = h("button", { class: "pill", type: "button", "aria-pressed": "true", onclick: () => setMode("auto") }, "자동으로 골라 줘");
+  const mineChip = h("button", { class: "pill", type: "button", "aria-pressed": "false", onclick: () => setMode("mine") }, "내가 정할게");
+  const hint = h("div", { class: "small muted" });
+  const submit = h("button", { class: "pill primary", type: "submit" }, "레슨 만들기");
+  stage.replaceChildren(
+    h("div", { class: "preview" }, holder),
+    h("div", { class: "field" }, "공부할 구간", h("div", { class: "seg-choice" }, autoChip, mineChip)),
+    hint, custom,
+    h("div", { class: "acts" }, submit, h("button", { class: "pill", type: "button", onclick: resetAdd }, "취소")));
+  stage.hidden = false;
+  add = { vid, player: null, pickers: [], mode: "auto", loopEnd: null };
+  const host = {
+    now: () => (add?.player ? add.player.getCurrentTime() : null),
+    duration: () => (add?.player ? add.player.getDuration() : 0),
+    seek: (t) => { if (add?.player) { add.player.seekTo(t, true); add.player.pauseVideo(); } },
+    playRange: (a, b) => { if (!add?.player) return; add.player.seekTo(a, true); add.player.playVideo(); add.loopEnd = b; },
+  };
+  function addPicker() {
+    if (add.pickers.length >= 3) return toast("구간은 3개까지예요");
+    const t = Math.floor(host.now() || 0);
+    const p = ES.rangePicker(host, { start: t, end: t + 180, label: `구간 ${add.pickers.length + 1}` });
+    const wrap = h("div", { class: "pick" }, p.el,
+      add.pickers.length ? h("button", { class: "pill danger", type: "button", onclick: () => { add.pickers = add.pickers.filter((x) => x !== p); wrap.remove(); moreBtn.hidden = false; } }, "이 구간 빼기") : null);
+    add.pickers.push(p); pickList.append(wrap);
+    moreBtn.hidden = add.pickers.length >= 3;
+  }
+  function setMode(m) {
+    add.mode = m;
+    autoChip.setAttribute("aria-pressed", String(m === "auto")); mineChip.setAttribute("aria-pressed", String(m === "mine"));
+    custom.hidden = m !== "mine";
+    hint.textContent = m === "auto"
+      ? "Claude가 영상 전체에서 면접에 쓸 만한 구간 3~5개를 골라요."
+      : "영상을 보면서 슬라이더를 끌거나 버튼으로 맞추세요. ⏱ 지금 = 지금 재생 위치. 이 구간들로만 레슨을 만들어요 (구간당 최대 10분).";
+    if (m === "mine" && !add.pickers.length) addPicker();
+  }
+  setMode("auto");
+  try {
+    add.player = await ES.ytPlayer(holder, vid);
+    add.pickers.forEach((p) => p.refresh());
+  } catch (e) { toast(e.message); }
+}
+loadBtn.addEventListener("click", loadVideo);
+urlIn.addEventListener("paste", () => setTimeout(loadVideo, 0));
+urlIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadVideo(); } });
+setInterval(() => { // "이 구간 재생"이 끝나면 멈춤
+  if (add?.player && add.loopEnd != null && add.player.getCurrentTime() >= add.loopEnd) { add.player.pauseVideo(); add.loopEnd = null; }
+}, 250);
 addForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const vid = ES.videoIdFrom(urlIn.value);
-  if (!vid) return toast("YouTube 주소를 확인해 주세요");
-  const s = ES.parseTime(sIn.value), en = ES.parseTime(eIn.value);
-  if ((s == null) !== (en == null) || (s != null && en <= s)) return toast("구간은 시작과 끝을 둘 다, 끝이 더 뒤로 넣어 주세요");
-  if (await queueBuild({ url: `https://www.youtube.com/watch?v=${vid}`, video_id: vid, start: s, end: en })) addForm.reset();
+  if (!add) return loadVideo();
+  const payload = { url: `https://www.youtube.com/watch?v=${add.vid}`, video_id: add.vid };
+  if (add.mode === "mine") payload.segments = add.pickers.map((p) => p.value()).sort((x, y) => x.start - y.start);
+  if (await queueBuild(payload)) resetAdd();
 });
 
 main.append(
   h("header", { class: "top" },
     h("div", { class: "top-row" }, h("div", {}, h("div", { class: "eyebrow" }, dayName), h("h1", {}, "Speaking"))),
     devicesEl),
-  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "후보 더 받기")),
-    h("div", { class: "small muted" }, "미리 보고 마음에 드는 걸 고르면 레슨을 만들어요 (5~15분). 후보가 3개보다 적으면 켜진 기기가 채워요."),
+  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "추천 받기")),
+    h("div", { class: "small muted" }, "[추천 받기]를 누르면 영상 3개를 찾아 와요. 미리 보고 고르면 레슨을 만들어요 (5~15분)."),
     recsEl),
   h("section", {}, h("h2", {}, "작업"), jobsEl),
-  h("section", {}, h("h2", {}, "영상 직접 추가"), addForm),
+  h("section", {}, h("h2", {}, "링크로 레슨 만들기"), addForm),
   h("section", {}, h("h2", {}, "내 레슨"), lessonsEl),
   h("footer", {}, h("span", {}, session.user.email), h("button", { class: "pill", onclick: async () => { await sb.auth.signOut(); location.reload(); } }, "로그아웃")));
 
@@ -139,8 +205,9 @@ async function loadRecs() {
   if (!data?.length) {
     const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
     recsEl.replaceChildren(h("div", { class: "empty" },
-      finding ? "후보를 찾고 있어요. 몇 분 걸려요." : onlineDevices().length ? "후보가 없어요. 곧 켜진 기기가 3개를 채워요." : "후보가 없어요. 집 PC나 맥북이 켜지면 3개를 채워요.",
-      finding ? null : h("button", { class: "pill primary", onclick: requestRecs }, "지금 후보 받기")));
+      finding ? (onlineDevices().length ? "후보를 찾고 있어요. 몇 분 걸려요." : "요청했어요. 집 PC나 맥북이 켜지면 찾기 시작해요.")
+        : "추천 후보가 없어요. 버튼을 누르면 Claude가 영상 3개를 찾아 와요.",
+      finding ? null : h("button", { class: "pill primary", onclick: requestRecs }, "추천 받기")));
     return;
   }
   const recKey = data.map((r) => r.id).join(",") + "|" + lessons.length;
@@ -223,7 +290,7 @@ async function requestRecs() {
   if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("후보를 이미 찾는 중이에요");
   const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { need: 3 } });
   if (error) toast("요청 실패: " + error.message);
-  else { toast("후보 3개를 더 찾아 달라고 했어요. 몇 분 걸려요."); refresh(); }
+  else { toast(onlineDevices().length ? "추천을 찾고 있어요. 몇 분 걸려요." : "요청했어요. 기기가 켜지면 찾기 시작해요."); refresh(); }
 }
 async function retry(j) {
   const { auto, ...payload } = j.payload || {};

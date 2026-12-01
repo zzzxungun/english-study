@@ -63,6 +63,22 @@ h1 { font: 800 clamp(26px, 6vw, 36px)/1.1 var(--f-display); margin: 0; text-wrap
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
+/* 구간 선택기 */
+.rp { display: grid; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+.rp-title { font: 700 14px var(--f-body); }
+.rp-row { display: grid; gap: 6px; }
+.rp-head { display: flex; align-items: baseline; gap: 10px; }
+.rp-label { font-size: 13px; color: var(--muted); width: 2.5em; }
+.rp-time { font: 500 24px/1 var(--f-mono); font-variant-numeric: tabular-nums; border: 0; background: none; color: var(--ink); padding: 0; cursor: pointer; }
+.rp-slider { width: 100%; accent-color: var(--accent); height: 32px; }
+.rp-btns { display: grid; grid-template-columns: repeat(4, 1fr) 1.3fr; gap: 6px; }
+.rp-nudge, .rp-now { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 14px var(--f-mono); cursor: pointer; }
+.rp-now { font-family: var(--f-body); color: var(--accent); border-color: var(--accent); }
+.rp-nudge:active, .rp-now:active { background: var(--accent-soft); }
+.rp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rp-len { font: 13px var(--f-mono); color: var(--muted); }
+.seg-choice { display: flex; gap: 6px; flex-wrap: wrap; }
+
 /* 로그인 */
 .login { max-width: 420px; margin: 0 auto; padding-block: calc(48px + env(safe-area-inset-top, 0px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
 .login p { margin: 0; color: var(--muted); }

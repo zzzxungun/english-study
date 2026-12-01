@@ -52,6 +52,69 @@
   };
   ES.todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
+  /** YouTube IFrame API 플레이어. 처음 한 번만 API를 불러온다. */
+  let ytApi = null;
+  ES.ytPlayer = (el, videoId, opts = {}) => {
+    ytApi = ytApi || new Promise((resolve) => {
+      if (window.YT && window.YT.Player) return resolve();
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+      document.head.append(ES.h("script", { src: "https://www.youtube.com/iframe_api" }));
+    });
+    return ytApi.then(() => new Promise((resolve, reject) => {
+      const p = new YT.Player(el, {
+        videoId,
+        playerVars: { playsinline: 1, rel: 0, start: Math.floor(opts.start || 0) },
+        events: { onReady: () => resolve(p), onError: (e) => reject(new Error("영상을 불러오지 못했어요 (" + e.data + ")")) },
+      });
+    }));
+  };
+
+  /**
+   * 구간 선택기: 타이핑 없이 슬라이더·버튼으로 시작/끝을 고른다.
+   * host = { now(): 현재 재생 시각 | null, duration(): 영상 길이(초), seek(t), playRange(a, b) }
+   * 반환: { el, value(): {start, end} }
+   */
+  ES.rangePicker = (host, { start = 0, end = null, maxLen = 600, minLen = 15, label = "" } = {}) => {
+    const { h, fmt } = ES;
+    const dur = () => { const d = Math.floor(host.duration() || 0); return d > 0 ? d : 3600; }; // 영상 로딩 전엔 1시간으로 가정
+    let a = Math.floor(start), b = Math.floor(end ?? start + 180);
+    const clamp = () => {
+      const D = dur();
+      a = Math.max(0, Math.min(a, D - minLen));
+      b = Math.max(a + minLen, Math.min(b, D, a + maxLen));
+    };
+    const row = (which) => {
+      const time = h("button", { class: "rp-time", type: "button", title: "이 시점으로 이동" });
+      const slider = h("input", { type: "range", min: "0", step: "1", class: "rp-slider", "aria-label": which === "a" ? "시작" : "끝" });
+      const set = (v, seek = true) => {
+        if (which === "a") { a = v; if (b - a > maxLen) b = a + maxLen; if (b < a + minLen) b = a + minLen; }
+        else { b = v; if (b - a > maxLen) a = b - maxLen; if (b < a + minLen) a = b - minLen; }
+        clamp(); paint();
+        if (seek) host.seek(which === "a" ? a : b);
+      };
+      const nudge = (d) => h("button", { class: "rp-nudge", type: "button", onclick: () => set((which === "a" ? a : b) + d) }, (d > 0 ? "+" : "−") + Math.abs(d));
+      slider.addEventListener("input", () => set(+slider.value, false));
+      slider.addEventListener("change", () => host.seek(+slider.value));
+      time.addEventListener("click", () => host.seek(which === "a" ? a : b));
+      const now = h("button", { class: "rp-now", type: "button", onclick: () => {
+        const t = host.now(); if (t == null) return ES.toast("플레이어 준비 중이에요"); set(Math.floor(t), false);
+      } }, "⏱ 지금");
+      const el = h("div", { class: "rp-row" },
+        h("div", { class: "rp-head" }, h("span", { class: "rp-label" }, which === "a" ? "시작" : "끝"), time),
+        slider,
+        h("div", { class: "rp-btns" }, nudge(-30), nudge(-5), nudge(5), nudge(30), now));
+      return { el, paint: () => { slider.max = String(dur()); const v = which === "a" ? a : b; slider.value = String(v); time.textContent = fmt(v); } };
+    };
+    const ra = row("a"), rb = row("b");
+    const len = h("span", { class: "rp-len" });
+    const play = h("button", { class: "pill", type: "button", onclick: () => host.playRange(a, b) }, "▶ 이 구간 재생");
+    function paint() { ra.paint(); rb.paint(); const L = b - a; len.textContent = `${Math.floor(L / 60)}분 ${L % 60}초`; }
+    clamp(); paint();
+    const el = h("div", { class: "rp" }, label ? h("div", { class: "rp-title" }, label) : null, ra.el, rb.el, h("div", { class: "rp-foot" }, len, play));
+    return { el, value: () => ({ start: a, end: b }), refresh: () => { clamp(); paint(); } };
+  };
+
   /** Edge Function 호출. 실패하면 사람이 읽을 수 있는 메시지로 throw */
   ES.callFn = async (name, body) => {
     const { data, error } = await ES.sb.functions.invoke(name, { body });
