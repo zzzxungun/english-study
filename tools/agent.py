@@ -493,7 +493,8 @@ class Agent:
             elif job["kind"] == "build_deck":
                 import decks
                 self.set_progress(f"Day {p.get('days')} 카드 만드는 중")
-                result = decks.build(self.env, self.db, run_claude, p["deck"], str(p.get("days") or "1"), log=log, workers=2)
+                result = decks.build(self.env, self.db, run_claude, p["deck"], str(p.get("days") or "1"),
+                                     log=lambda t: self.set_progress(t.strip()) if "저장" in t else log(t), workers=2)
                 if result.get("failed"):
                     raise RuntimeError(f"Day {result['failed']} 카드를 만들지 못함")
             else:
