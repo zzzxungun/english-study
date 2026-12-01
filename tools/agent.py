@@ -394,6 +394,9 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
         except Exception as e:  # noqa: BLE001
             log("  후보 탈락(영상 없음):", c.get("url"), str(e)[:120])
             return None
+        if "🇮🇳" in (c.get("accent") or "") or "인도" in (c.get("accent") or ""):
+            log("  후보 탈락(인도 억양):", c.get("title"))
+            return None
         kind, _ = sub_choice(info)
         dur = info.get("duration") or 0
         if not kind or info["id"] in past_ids or c["seg_end"] > dur + 5 or c["seg_end"] <= c["seg_start"]:
