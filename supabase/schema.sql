@@ -188,6 +188,20 @@ drop policy if exists "owner manages word cache" on public.word_cache;
 create policy "owner manages word cache" on public.word_cache for all
   using (public.has_role('owner')) with check (public.has_role('owner'));
 
+-- ───────── 카드 세트 (단어장) ─────────
+-- items: ["lesson_id|kind|key", ...]  (stars 한 줄을 가리킴)
+create table if not exists public.study_sets (
+  id bigint generated always as identity primary key,
+  name text not null,
+  items jsonb not null default '[]',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.study_sets enable row level security;
+drop policy if exists "owner manages sets" on public.study_sets;
+create policy "owner manages sets" on public.study_sets for all
+  using (public.has_role('owner')) with check (public.has_role('owner'));
+
 -- ───────── 표 권한 (GRANT) ─────────
 -- 프로젝트에서 "새 표 자동 노출"이 꺼져 있으면 표 권한이 아예 없다.
 -- 로그인한 사용자(authenticated)에게만 표 권한을 주고, 누가 무엇을 볼지는 위의 RLS 규칙이 거른다.
@@ -195,11 +209,11 @@ create policy "owner manages word cache" on public.word_cache for all
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on
   public.app_users, public.lessons, public.recommendations, public.jobs,
-  public.devices, public.stars, public.word_cache
+  public.devices, public.stars, public.word_cache, public.study_sets
   to authenticated;
 revoke all on
   public.app_users, public.lessons, public.recommendations, public.jobs,
-  public.devices, public.stars, public.word_cache
+  public.devices, public.stars, public.word_cache, public.study_sets
   from anon;
 
 -- ───────── 역할 등록 (계정을 만든 뒤 한 번 실행) ─────────

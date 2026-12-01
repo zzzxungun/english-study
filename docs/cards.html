@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<title>카드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+/* 카드 화면: 위 = 닫기·진행, 가운데 = 카드 한 장(누르면 뒤집힘, 좌우로 넘김), 아래 = 엄지 버튼 */
+html, body { height: 100%; }
+body { overflow: hidden; overscroll-behavior: none; }
+#app { height: 100%; }
+.cs { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; max-width: 560px; margin: 0 auto;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.cs-top { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; margin-left: -10px; }
+.cs-top .name { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-top .pos { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin: 2px 0 0 10px; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .25s ease-out; }
+.tally { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-left: 10px; font-variant-numeric: tabular-nums; }
+.tally .no { color: var(--warn); }
+.tally .yes { color: var(--ok); }
+
+.stage { position: relative; display: grid; place-items: center; padding-block: 14px; min-height: 0; }
+.card { position: relative; width: 100%; height: 100%; max-height: 520px; perspective: 1400px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.card-in { position: absolute; inset: 0; transition: transform .38s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
+.card.flipped .card-in { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgb(20 28 36 / .10); display: grid; grid-template-rows: auto 1fr auto; padding: 18px 20px 16px; overflow: hidden; }
+.face.back { transform: rotateY(180deg); }
+.face .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -6px -8px 0 0; }
+.face .label { font-size: 13px; font-weight: 700; color: var(--accent); }
+.face .body { display: grid; align-content: center; gap: 14px; text-align: center; min-height: 0; overflow-y: auto; padding-block: 8px; }
+.face .big { font-size: 34px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.face .big.sent { font-size: 23px; font-weight: 600; line-height: 1.45; letter-spacing: -.01em; }
+.face .mean { font-size: 26px; font-weight: 700; line-height: 1.35; }
+.face .en { font-size: 16px; color: var(--muted); }
+.face .ex { font-size: 15px; color: var(--ink-2); padding: 10px 12px; border-radius: 12px; background: var(--surface-2); text-align: left; }
+.face .ex small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.face .hint { font-size: 13px; color: var(--muted); text-align: center; }
+/* 넘길 때 색 */
+.card .tint { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; opacity: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; z-index: 2; }
+.card .tint.yes { background: color-mix(in srgb, var(--ok-soft) 88%, transparent); color: var(--ok); border: 2px solid var(--ok); }
+.card .tint.no { background: color-mix(in srgb, var(--star-soft) 88%, transparent); color: var(--warn); border: 2px solid var(--warn); }
+.card.fly { transition: transform .26s ease-in, opacity .26s ease-in; }
+
+.cs-act { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 10px; }
+.cs-act .pill { min-height: 58px; font-size: 17px; border-radius: 16px; }
+.cs-act .no { color: var(--warn); border-color: var(--warn); }
+.cs-act .yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+:root[data-theme="dark"] .cs-act .yes { color: #0b1a10; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cs-act .yes { color: #0b1a10; } }
+.cs-act .undo { padding: 0; color: var(--muted); }
+
+/* 끝 화면 */
+.done { align-self: stretch; justify-self: stretch; width: 100%; display: grid; align-content: start; gap: 16px; padding-top: 20px; overflow-y: auto; }
+.done h1 { font-size: 28px; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.score div { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.score b { display: block; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.score .y b { color: var(--ok); }
+.score .n b { color: var(--warn); }
+.score span { font-size: 14px; color: var(--muted); }
+.miss { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.miss div { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; }
+.miss div:first-child { border-top: 0; }
+.miss small { display: block; color: var(--muted); font-size: 14px; }
+.done-acts { display: grid; gap: 8px; padding-bottom: 8px; }
+.msg { align-self: center; text-align: center; color: var(--muted); display: grid; gap: 14px; justify-items: center; }
+@media (prefers-reduced-motion: reduce) { .card-in, .card.fly, .bar > i { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="cs"><div></div><p class="msg">불러오는 중…</p><div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(async () => {
+"use strict";
+const { h, toast, icon } = ES;
+const app = document.getElementById("app");
+try { await ES.requireOwner(app); } catch (e) { document.body.style.overflow = "auto"; return; }
+const sb = ES.sb;
+const P = new URLSearchParams(location.search);
+const setId = P.get("set") || "w", frontKo = P.get("front") === "ko", shuffle = P.get("shuffle") !== "0";
+const back = "words.html#sets";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ── 데이터 ── */
+const rid = (r) => `${r.lesson_id}|${r.kind}|${r.key}`;
+const st = await sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(3000);
+if (st.error) return message("불러오지 못했어요: " + st.error.message);
+const rows = st.data || [];
+let name = "카드", picked = [];
+if (setId === "w") { name = "단어·표현 전체"; picked = rows.filter((r) => r.kind === "w"); }
+else if (setId === "s") { name = "문장 전체"; picked = rows.filter((r) => r.kind === "s"); }
+else if (setId.startsWith("l:")) {
+  const lid = setId.slice(2);
+  picked = rows.filter((r) => r.lesson_id === lid);
+  const { data } = await sb.from("lessons").select("title").eq("id", lid).maybeSingle();
+  name = data?.title || lid;
+} else {
+  const { data, error } = await sb.from("study_sets").select("name,items").eq("id", setId).maybeSingle();
+  if (error || !data) return message("세트를 찾지 못했어요.");
+  name = data.name;
+  const map = new Map(rows.map((r) => [rid(r), r]));
+  picked = (data.items || []).map((k) => map.get(k)).filter(Boolean);
+}
+document.title = name + " · 카드";
+if (!picked.length) return message("이 세트에 카드가 없어요.");
+
+const toCard = (r) => {
+  const d = r.data || {}, w = r.kind === "w";
+  return { id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? d.kind || "표현" : "문장",
+    ex: w ? d.ex || "" : "", ctx: w ? d.ctx || "" : "", pron: w ? "" : d.pron || "" };
+};
+const all = picked.map(toCard);
+const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ── 화면 ── */
+const posEl = h("span", { class: "pos" });
+const fill = h("i");
+const noCnt = h("span", { class: "no" }), yesCnt = h("span", { class: "yes" });
+const stage = h("div", { class: "stage" });
+const undoBtn = h("button", { class: "pill undo", type: "button", "aria-label": "되돌리기", onclick: () => undo() }, icon("restart"));
+const noBtn = h("button", { class: "pill no", type: "button", onclick: () => answer(false) }, "모르겠어요");
+const yesBtn = h("button", { class: "pill yes", type: "button", onclick: () => answer(true) }, "알아요");
+const acts = h("div", { class: "cs-act" }, undoBtn, noBtn, yesBtn);
+const top = h("div", { class: "cs-top" },
+  h("a", { class: "icon-btn", href: back, "aria-label": "닫기" }, icon("x")),
+  h("span", { class: "name" }, name), posEl,
+  h("div", { class: "bar" }, fill),
+  h("div", { class: "tally" }, noCnt, yesCnt));
+app.replaceChildren(h("div", { class: "cs" }, top, stage, acts));
+
+let deck = [], i = 0, past = [], known = new Set(), unknown = new Set(), round = 1, cardEl = null, flipped = false;
+
+function start(cards) {
+  deck = shuffle ? mix(cards) : cards.slice();
+  i = 0; past = []; known = new Set(); unknown = new Set();
+  acts.hidden = false; top.querySelector(".tally").hidden = false;
+  show();
+}
+function paintTop() {
+  posEl.textContent = `${Math.min(i + 1, deck.length)} / ${deck.length}`;
+  fill.style.width = `${(i / deck.length) * 100}%`;
+  noCnt.textContent = `모르겠어요 ${unknown.size}`; yesCnt.textContent = `알아요 ${known.size}`;
+  undoBtn.disabled = !past.length || null;
+}
+
+function face(side, c) {
+  const say = h("button", { class: "icon-btn", type: "button", "aria-label": "듣기", onclick: (e) => { e.stopPropagation(); ES.speak(c.en, c.w ? 0.8 : 0.85); } }, icon("sound"));
+  const enSide = side === (frontKo ? "back" : "front");
+  let body;
+  if (enSide) {
+    body = [h("div", { class: "big" + (c.w ? "" : " sent") }, c.en)];
+    if (frontKo) { // 뒷면(답): 영어 + 영어 뜻 + 예문
+      if (c.def) body.push(h("div", { class: "en" }, c.def));
+      if (c.ex) body.push(h("div", { class: "ex" }, h("small", {}, "예문"), c.ex));
+      if (c.pron) body.push(h("div", { class: "en mono" }, c.pron));
+    }
+  } else {
+    body = [h("div", { class: c.ko ? "mean" : "en" }, c.ko || "(한글 뜻이 아직 없어요)")];
+    if (!frontKo) { // 뒷면(답): 뜻 + 영어 뜻 + 예문
+      if (c.def) body.push(h("div", { class: "en" }, c.def));
+      if (c.ex) body.push(h("div", { class: "ex" }, h("small", {}, "예문"), c.ex));
+      else if (c.ctx) body.push(h("div", { class: "ex" }, h("small", {}, "영상 속 문장"), c.ctx));
+      if (c.pron) body.push(h("div", { class: "en mono" }, c.pron));
+    }
+  }
+  const isFront = side === "front";
+  return h("div", { class: "face " + side },
+    h("div", { class: "top" }, h("span", { class: "label" }, isFront ? c.kind : "뜻"), enSide ? say : h("span")),
+    h("div", { class: "body" }, body),
+    h("div", { class: "hint" }, isFront ? "눌러서 뒤집기" : "알면 → 오른쪽 · 모르면 ← 왼쪽"));
+}
+
+function show() {
+  paintTop();
+  if (i >= deck.length) return finish();
+  const c = deck[i];
+  flipped = false;
+  const tintY = h("div", { class: "tint yes" }, "알아요"), tintN = h("div", { class: "tint no" }, "모르겠어요");
+  cardEl = h("div", { class: "card", role: "button", tabindex: "0", "aria-label": "카드. 누르면 뒤집힘" },
+    h("div", { class: "card-in" }, face("front", c), face("back", c)), tintY, tintN);
+  swipe(cardEl, tintY, tintN);
+  stage.replaceChildren(cardEl);
+  cardEl.focus({ preventScroll: true });
+}
+function flip() { if (!cardEl) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped); }
+
+function answer(ok, dir) {
+  if (i >= deck.length || !cardEl) return;
+  const c = deck[i], el = cardEl;
+  past.push({ i, id: c.id, ok });
+  (ok ? known : unknown).add(c.id); (ok ? unknown : known).delete(c.id);
+  cardEl = null; i++;
+  if (reduce) { show(); return; }
+  const x = (dir ?? (ok ? 1 : -1)) * (window.innerWidth + 80);
+  el.classList.add("fly");
+  el.style.transform = `translateX(${x}px) rotate(${ok ? 12 : -12}deg)`; el.style.opacity = "0";
+  setTimeout(show, 200);
+}
+function undo() {
+  const last = past.pop(); if (!last) return;
+  known.delete(last.id); unknown.delete(last.id);
+  i = last.i; acts.hidden = false; top.querySelector(".tally").hidden = false;
+  show();
+}
+
+/* 좌우로 끌어 넘기기, 살짝 누르면 뒤집기 */
+function swipe(el, tY, tN) {
+  let x0 = null, y0 = 0, dx = 0, moved = false;
+  el.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; moved = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove", (e) => {
+    if (x0 == null) return;
+    dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) < 8 && Math.abs(e.clientY - y0) < 8) return;
+    moved = true;
+    el.style.transition = "none";
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    const k = Math.min(1, Math.abs(dx) / 110);
+    tY.style.opacity = dx > 0 ? k : 0; tN.style.opacity = dx < 0 ? k : 0;
+  });
+  const end = () => {
+    if (x0 == null) return; x0 = null;
+    if (!moved) return flip();
+    if (Math.abs(dx) > 100) return answer(dx > 0, Math.sign(dx));
+    el.style.transition = "transform .2s ease-out"; el.style.transform = ""; tY.style.opacity = tN.style.opacity = 0;
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", () => { x0 = null; el.style.transform = ""; tY.style.opacity = tN.style.opacity = 0; });
+  el.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") answer(true);
+  else if (e.key === "ArrowLeft") answer(false);
+  else if (e.key === "Backspace" || e.key === "z") undo();
+});
+
+function finish() {
+  fill.style.width = "100%";
+  acts.hidden = true; top.querySelector(".tally").hidden = true;
+  posEl.textContent = `${deck.length} / ${deck.length}`;
+  const miss = deck.filter((c) => unknown.has(c.id));
+  const allKnown = !miss.length;
+  stage.replaceChildren(h("div", { class: "done" },
+    h("h1", {}, allKnown ? "전부 알아요!" : `${round}회차 끝`),
+    h("div", { class: "score" },
+      h("div", { class: "y" }, h("b", {}, String(known.size)), h("span", {}, "알아요")),
+      h("div", { class: "n" }, h("b", {}, String(miss.length)), h("span", {}, "모르겠어요"))),
+    miss.length ? h("div", { class: "miss" }, miss.map((c) => h("div", {}, c.en, h("small", {}, c.ko || c.def)))) : null,
+    h("div", { class: "done-acts" },
+      miss.length ? h("button", { class: "pill primary wide", type: "button", onclick: () => { round++; start(miss); } }, `모르는 것만 다시 (${miss.length}장)`) : null,
+      h("button", { class: "pill wide" + (miss.length ? "" : " primary"), type: "button", onclick: () => { round = 1; start(all); } }, "처음부터 다시"),
+      h("a", { class: "link-btn", href: back }, "단어장으로"))));
+}
+
+function message(text) {
+  document.body.style.overflow = "auto";
+  app.replaceChildren(h("div", { class: "cs" }, h("div"), h("div", { class: "msg" }, h("p", {}, text), h("a", { class: "pill", href: back }, "단어장으로")), h("div")));
+}
+
+start(all);
+})();
+</script>
+</body>
+</html>
