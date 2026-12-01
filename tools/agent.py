@@ -405,6 +405,7 @@ class Agent:
         self.progress_text = None
         self.last_update_check = 0
         self.last_daily_check = 0
+        self.daily_done = None  # 오늘 추천 확인을 끝낸 날짜 (KST)
 
     def beat(self):
         self.db.rest("POST", "devices?on_conflict=name", body={
@@ -467,10 +468,11 @@ class Agent:
     def daily_check(self):
         """KST 06시 이후, 평일이면 오늘 추천이 있는지 보고 없으면 작업을 만든다."""
         now = dt.datetime.now(KST)
-        if now.hour < 6 or now.weekday() >= 5:
-            return
         today = now.date().isoformat()
+        if self.daily_done == today or now.hour < 6 or now.weekday() >= 5:
+            return  # 오늘 이미 처리했거나, 06시 전이거나, 주말이면 DB에 묻지도 않음
         if self.db.rest("GET", "recommendations", f"select=id&for_date=eq.{today}&limit=1"):
+            self.daily_done = today
             return
         try:
             self.db.rest("POST", "jobs", body={"kind": "recommend", "payload": {"date": today, "auto": True}}, prefer="return=minimal")
@@ -478,6 +480,8 @@ class Agent:
         except SupaError as e:
             if e.status != 409:  # 409 = 다른 기기가 이미 만듦
                 raise
+        # 작업을 만들었거나 다른 기기가 이미 만들었으면 오늘은 끝. (실패하면 Home에서 직접 다시 요청)
+        self.daily_done = today
 
     def maybe_update(self):
         """저장소가 깨끗하고 원격에 새 커밋이 있으면 pull 후 재시작."""
