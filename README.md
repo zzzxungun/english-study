@@ -248,7 +248,7 @@ Supabase (무료 플랜)
    - 내 이메일 (Auto Confirm 체크)
    - 에이전트 계정: 아무 이메일(예: `agent@english-study.local`) + 긴 비밀번호 (Auto Confirm 체크)
 5. SQL Editor에서 `schema.sql` 맨 아래 "역할 등록" 두 줄을 이메일만 바꿔서 실행
-6. **Authentication → Emails → Magic Link 템플릿** 본문에 `{{ .Token }}` 추가 (폰에서 6자리 코드로 로그인)
+6. 메일 템플릿은 무료 플랜에선 SMTP 없이 수정 불가 → 기본 메일의 **링크로 로그인**
    **Authentication → URL Configuration**: Site URL = `https://zzzxungun.github.io/english-study/`, Redirect URLs에 `http://127.0.0.1:8765/**` 추가
 7. **Project Settings → API**: Project URL, anon key → `docs/config.js`에 넣고 커밋 (공개돼도 되는 값)
 8. Edge Functions 배포 (PC, Node 필요):

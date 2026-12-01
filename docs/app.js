@@ -207,8 +207,8 @@
     const err = ES.h("div", { class: "err", role: "alert" });
     const emailIn = ES.h("input", { id: "login-email", type: "email", autocomplete: "email", required: true, value: email, placeholder: "me@example.com" });
     const codeIn = ES.h("input", { id: "login-code", inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]*", maxlength: "8", placeholder: "123456" });
-    const codeBox = ES.h("label", { class: "field", hidden: true }, "메일로 받은 코드", codeIn);
-    const btn = ES.h("button", { class: "pill primary", type: "submit" }, "코드 받기");
+    const codeBox = ES.h("label", { class: "field", hidden: true }, "메일에 코드가 있으면 입력 (없으면 메일의 링크를 누르세요)", codeIn);
+    const btn = ES.h("button", { class: "pill primary", type: "submit" }, "로그인 메일 받기");
     let sent = false;
     const form = ES.h("form", {}, ES.h("label", { class: "field" }, "이메일", emailIn), codeBox, btn, err);
     form.addEventListener("submit", async (e) => {
@@ -219,8 +219,8 @@
           try { localStorage.setItem("es-email", em); } catch (e2) { /* 무시 */ }
           const { error } = await ES.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href.split("#")[0] } });
           if (error) throw error;
-          sent = true; codeBox.hidden = false; emailIn.readOnly = true; btn.textContent = "로그인"; codeIn.focus();
-          ES.toast("메일을 확인하세요. 코드를 넣거나 메일의 링크를 눌러도 돼요.");
+          sent = true; codeBox.hidden = false; emailIn.readOnly = true; btn.textContent = "코드로 로그인";
+          ES.toast("메일을 보냈어요. 메일의 링크를 누르면 로그인돼요.");
         } else {
           const { error } = await ES.sb.auth.verifyOtp({ email: emailIn.value.trim(), token: codeIn.value.trim(), type: "email" });
           if (error) throw error;
@@ -233,7 +233,7 @@
     mount.replaceChildren(ES.h("div", { class: "login" },
       ES.h("div", { class: "eyebrow" }, "English Study"),
       ES.h("h1", {}, "로그인"),
-      ES.h("p", {}, "등록된 이메일로 코드를 보내 드려요. 나만 쓰는 공부방이에요."),
+      ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 메일의 링크를 누르면 이 페이지로 돌아와 로그인돼요. 한 번 로그인하면 그 브라우저에 계속 유지돼요."),
       form));
   }
 })();
