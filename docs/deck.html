@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<title>단어 세트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+/* 기본 단어 세트 하나: 위 = 오늘 할 Day (큰 버튼), 아래 = 단계별 Day 목록 (하루 50개 이하) */
+main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 18px; }
+.topbar { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.topbar h1 { font-size: 24px; line-height: 1.25; }
+.desc { color: var(--ink-2); font-size: 15px; margin: -6px 0 0; }
+.today { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.today .k { font-size: 13px; font-weight: 700; color: var(--accent); }
+.today .big { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.today .sub { font-size: 14px; color: var(--muted); }
+.meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-weight: 700; }
+.today .acts { display: grid; gap: 8px; }
+.stage { display: grid; gap: 10px; }
+.stage h2 { font-size: 17px; display: flex; align-items: baseline; gap: 8px; }
+.stage h2 small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.day { width: 100%; display: grid; grid-template-columns: 96px 1fr auto 20px; gap: 10px; align-items: center; text-align: left; padding: 12px 12px 12px 16px; border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer; min-height: 58px; color: var(--ink); font-size: 16px; }
+.day:first-child { border-top: 0; }
+.day b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.day .n { font-size: 14px; color: var(--muted); }
+.day .st { font-size: 13px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.day.done .st { color: var(--ok); }
+.day.part .st { color: var(--accent); }
+.day.next { background: var(--accent-soft, var(--surface-2)); }
+.day.next b::after { content: "오늘"; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 6px; padding: 2px 5px; vertical-align: 2px; }
+.day .ic { color: var(--muted); }
+.day:active { background: var(--surface-2); }
+.src { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.opt { display: grid; gap: 6px; }
+.opt > span { font-size: 14px; color: var(--muted); }
+.wl { display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-height: 46dvh; overflow-y: auto; }
+.wl div { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 15px; display: grid; gap: 2px; }
+.wl div:first-child { border-top: 0; }
+.wl b { font-weight: 650; }
+.wl small { color: var(--muted); font-size: 14px; }
+.wl .x { color: var(--warn); font-size: 12px; font-weight: 700; margin-left: 6px; }
+.msg { color: var(--muted); padding: 40px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app"><main class="wrap"><p class="msg">불러오는 중…</p></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(async () => {
+"use strict";
+const { h, toast, icon } = ES;
+const app = document.getElementById("app");
+try { await ES.requireOwner(app); } catch (e) { return; }
+const sb = ES.sb;
+const id = new URLSearchParams(location.search).get("id") || "";
+const STAGE = 10; // 단계 = Day 10개
+
+let prefs = { front: "en", shuffle: true };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("es-cards") || "{}")); } catch (e) { /* 무시 */ }
+const savePrefs = () => { try { localStorage.setItem("es-cards", JSON.stringify(prefs)); } catch (e) { /* 무시 */ } };
+const cardsUrl = (day, miss) => `cards.html?deck=${encodeURIComponent(id)}&day=${day}&front=${prefs.front}&shuffle=${prefs.shuffle ? 1 : 0}${miss ? "&only=miss" : ""}`;
+const fail = (t) => app.replaceChildren(h("main", { class: "wrap" },
+  h("div", { class: "topbar" }, h("a", { class: "icon-btn", href: "words.html#sets", "aria-label": "단어장으로" }, icon("back")), h("h1", {}, "단어 세트")),
+  h("p", { class: "msg" }, t)));
+
+const [dk, pr] = await Promise.all([
+  sb.from("decks").select("*").eq("id", id).maybeSingle(),
+  ES.fetchAll(() => sb.from("deck_progress").select("idx,ok,at").eq("deck_id", id).order("idx")).catch((e) => e),
+]);
+if (dk.error) return fail("불러오지 못했어요: " + ES.errText(dk.error));
+if (!dk.data) return fail("세트를 찾지 못했어요.");
+if (pr instanceof Error) return fail("불러오지 못했어요: " + ES.errText(pr));
+let deck = dk.data;
+const prog = new Map(pr.map((r) => [r.idx, r]));
+document.title = deck.name;
+try { localStorage.setItem("es-deck-last", id); } catch (e) { /* 무시 */ }
+
+let S = ES.deckSummary(deck, prog);
+const isReady = (day) => (deck.ready || []).includes(day);
+let building = null; // 진행 중인 카드 만들기 작업 {days, status}
+const today = ES.todayKST();
+const kst = (iso) => iso ? new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : "";
+const doneToday = S.days.filter((d) => d.done && kst(d.last) === today);
+
+function todayCard() {
+  const pct = deck.total ? Math.round((S.seen / deck.total) * 100) : 0;
+  const stats = h("div", { class: "stats" },
+    h("span", {}, "Day ", h("b", {}, `${S.doneDays}/${deck.days}`), " 완료"),
+    h("span", {}, "본 단어 ", h("b", {}, `${S.seen}/${deck.total}`)),
+    h("span", {}, "알아요 ", h("b", {}, String(S.known))));
+  const meter = h("div", { class: "meter", role: "img", "aria-label": `${pct}% 진행` }, h("i", { style: `width:${pct}%` }));
+  if (!S.next) {
+    const miss = S.days.reduce((a, d) => a + d.miss, 0);
+    return h("section", { class: "today" }, h("div", { class: "k" }, "모두 끝났어요"),
+      h("div", { class: "big" }, `${deck.days}일 완주`), stats, meter,
+      h("div", { class: "sub" }, miss ? `아직 모르는 단어 ${miss}개. 아래 Day에서 [모르는 것만]으로 복습해요.` : "모든 단어를 알아요!"));
+  }
+  const d = S.next, started = d.seen > 0;
+  if (!isReady(d.day)) return h("section", { class: "today" },
+    h("div", { class: "k" }, "오늘 할 Day"),
+    h("div", { class: "big" }, `Day ${d.day}`),
+    h("div", { class: "sub", role: "status" }, building
+      ? `카드를 만드는 중이에요 (${building.status === "running" ? "집 PC에서 작업 중" : "켜진 기기를 기다리는 중"}). 보통 2분쯤 걸려요. 이 화면은 저절로 바뀌어요.`
+      : "카드가 아직 없어요."),
+    stats, meter,
+    building ? null : h("div", { class: "acts" }, h("button", { class: "pill primary wide", type: "button", onclick: () => queue(d.day) }, `Day ${d.day} 카드 만들기`)));
+  return h("section", { class: "today" },
+    h("div", { class: "k" }, doneToday.length ? `오늘 Day ${doneToday.map((x) => x.day).join(", ")} 끝! 더 하려면` : "오늘 할 Day"),
+    h("div", { class: "big" }, `Day ${d.day}`),
+    h("div", { class: "sub" }, started ? `${d.n}개 중 ${d.seen}개 봤어요` : `단어 ${d.n}개 · 10~15분`),
+    stats, meter,
+    h("div", { class: "acts" }, h("button", { class: "pill primary wide", type: "button", onclick: () => daySheet(d) }, started ? `Day ${d.day} 이어서` : `Day ${d.day} 시작`)));
+}
+
+function dayRow(d) {
+  const cls = "day" + (d.done ? " done" : d.seen ? " part" : "") + (S.next && S.next.day === d.day ? " next" : "");
+  const st = d.done ? (d.miss ? `완료 · 모름 ${d.miss}` : "완료 ✓") : d.seen ? `${d.seen}/${d.n}` : isReady(d.day) ? "" : "카드 준비 전";
+  return h("button", { class: cls, type: "button", onclick: () => daySheet(d) },
+    h("b", {}, `Day ${d.day}`), h("span", { class: "n" }, `${d.n}개`), h("span", { class: "st" }, st), icon("chevron"));
+}
+
+function daySheet(d) {
+  if (!isReady(d.day)) {
+    return ES.openSheet([
+      h("div", { class: "kind" }, deck.name),
+      h("h3", { style: "font-size:24px" }, `Day ${d.day}`),
+      h("div", { class: "small muted" }, building ? `Day ${building.days} 카드를 만드는 중이에요. 끝나면 이어서 요청해 주세요.` : `단어 ${d.n}개 · 카드가 아직 없어요. 집 PC의 에이전트가 2분쯤이면 만들어요.`),
+      building ? null : h("button", { class: "pill primary wide", type: "button", onclick: () => { ES.closeSheet(); queue(d.day); } }, `Day ${d.day} 카드 만들기`),
+      h("button", { class: "link-btn", type: "button", onclick: ES.closeSheet }, "닫기"),
+    ]);
+  }
+  const chip = (label, on, fn) => h("button", { class: "pill", type: "button", "aria-pressed": String(on), onclick: fn }, label);
+  const frontRow = h("div", { class: "seg-choice" }), orderRow = h("div", { class: "seg-choice" });
+  const go = h("a", { class: "pill primary wide" }, d.done ? "다시 보기" : d.seen ? "이어서 · 처음부터" : "카드 시작");
+  const missBtn = d.miss ? h("a", { class: "pill wide" }, `모르는 것만 (${d.miss}개)`) : null;
+  const paint = () => {
+    frontRow.replaceChildren(chip("영어", prefs.front === "en", () => { prefs.front = "en"; savePrefs(); paint(); }), chip("한글 뜻", prefs.front === "ko", () => { prefs.front = "ko"; savePrefs(); paint(); }));
+    orderRow.replaceChildren(chip("섞어서", prefs.shuffle, () => { prefs.shuffle = true; savePrefs(); paint(); }), chip("순서대로", !prefs.shuffle, () => { prefs.shuffle = false; savePrefs(); paint(); }));
+    go.href = cardsUrl(d.day); if (missBtn) missBtn.href = cardsUrl(d.day, true);
+  };
+  paint();
+  const wl = h("div", { class: "wl", hidden: true });
+  const listBtn = h("button", { class: "link-btn", type: "button" }, "단어 목록 보기");
+  listBtn.addEventListener("click", async () => {
+    if (!wl.hidden) { wl.hidden = true; listBtn.textContent = "단어 목록 보기"; return; }
+    listBtn.disabled = true;
+    const { data, error } = await sb.from("deck_words").select("idx,word,data").eq("deck_id", id).eq("day", d.day).order("idx");
+    listBtn.disabled = false;
+    if (error) return toast("불러오지 못했어요: " + ES.errText(error));
+    wl.replaceChildren(...(data?.length ? data.map((r) => h("div", {},
+      h("span", {}, h("b", {}, r.data?.w || r.word), prog.get(r.idx)?.ok === false ? h("span", { class: "x" }, "모름") : null),
+      h("small", {}, r.data?.ko || ""))) : [h("div", {}, h("small", {}, "이 Day의 카드를 아직 만드는 중이에요."))]));
+    wl.hidden = false; listBtn.textContent = "목록 접기";
+  });
+  ES.openSheet([
+    h("div", { class: "kind" }, deck.name),
+    h("h3", { style: "font-size:24px" }, `Day ${d.day}`),
+    h("div", { class: "small muted" }, `단어 ${d.n}개` + (d.seen ? ` · 본 단어 ${d.seen} · 모름 ${d.miss}` : "") + " · 누르면 뒤집혀요. 알면 오른쪽, 모르면 왼쪽."),
+    h("div", { class: "opt" }, h("span", {}, "앞면"), frontRow),
+    h("div", { class: "opt" }, h("span", {}, "순서"), orderRow),
+    go, missBtn, listBtn, wl,
+  ]);
+}
+
+/* 카드는 필요할 때 조금씩: 오늘 할 Day와 그다음 Day가 없으면 에이전트에게 만들어 달라고 한다 */
+async function checkJob() {
+  const { data } = await sb.from("jobs").select("id,status,payload").eq("kind", "build_deck").in("status", ["queued", "running"]).eq("payload->>deck", id).limit(1);
+  building = data?.[0] ? { days: data[0].payload?.days, status: data[0].status } : null;
+}
+async function queue(from) {
+  const want = [from, from + 1].filter((x) => x <= deck.days && !isReady(x));
+  if (!want.length) return;
+  await checkJob();
+  if (!building) {
+    const days = want.length > 1 ? `${want[0]}-${want[want.length - 1]}` : String(want[0]);
+    const { error } = await sb.from("jobs").insert({ kind: "build_deck", payload: { deck: id, name: deck.name, days } });
+    if (error) { toast("요청하지 못했어요: " + ES.errText(error)); return; }
+    building = { days, status: "queued" };
+  }
+  render(); poll();
+}
+function poll() {
+  clearTimeout(poll._t);
+  poll._t = setTimeout(async () => {
+    const { data } = await sb.from("decks").select("ready").eq("id", id).maybeSingle();
+    if (data) deck = { ...deck, ready: data.ready || [] };
+    await checkJob();
+    render();
+    if (building) poll();
+    else if (S.next && !isReady(S.next.day)) toast("카드를 만들지 못했어요. 홈의 ‘진행 중’에서 확인해 주세요.");
+  }, 15000);
+}
+
+function render() {
+S = ES.deckSummary(deck, prog);
+const stages = [];
+for (let i = 0; i < S.days.length; i += STAGE) stages.push(S.days.slice(i, i + STAGE));
+app.replaceChildren(h("main", { class: "wrap" },
+  h("div", { class: "topbar" }, h("a", { class: "icon-btn", href: "words.html#sets", "aria-label": "단어장으로" }, icon("back")), h("h1", {}, deck.name)),
+  deck.description ? h("p", { class: "desc" }, deck.description) : null,
+  todayCard(),
+  stages.map((g, k) => h("section", { class: "stage" },
+    stages.length > 1 ? h("h2", {}, `${k + 1}단계`, h("small", {}, `Day ${g[0].day}–${g[g.length - 1].day}` + (k === 0 ? " · 가장 자주 쓰는 단어" : ""))) : h("h2", {}, "Day 목록", h("small", {}, "자주 쓰는 순")),
+    h("div", { class: "list" }, g.map(dayRow)))),
+  h("p", { class: "src" }, `출처: ${deck.source || "-"}` + (deck.license ? ` · ${deck.license}` : "") + ". 뜻·예문은 Claude가 만들었어요.")));
+}
+await checkJob();
+render();
+if (building) poll();
+else if (S.next) queue(S.next.day); // 오늘 할 Day·다음 Day가 없으면 미리 만들어 둔다
+})();
+</script>
+</body>
+</html>

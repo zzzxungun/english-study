@@ -225,6 +225,36 @@
     if (!r2.data?.length) throw new Error("삭제되지 않았어요 (권한 확인 필요)");
   };
 
+  /** 기본 단어 세트: total개를 days일로 고르게 나눈 범위 (tools/decks.py split_days 와 같은 규칙). idx는 1부터 */
+  ES.deckDays = (total, days) => {
+    const base = Math.floor(total / days), extra = total % days, out = [];
+    let s = 1;
+    for (let d = 1; d <= days; d++) { const n = base + (d <= extra ? 1 : 0); out.push({ day: d, from: s, to: s + n - 1, n }); s += n; }
+    return out;
+  };
+  /** 1000줄 넘게 받아야 할 때 (Supabase 기본 상한) 나눠서 모두 받는다. q = () => 새 쿼리 */
+  ES.fetchAll = async (q, page = 1000) => {
+    const all = [];
+    for (let from = 0; ; from += page) {
+      const { data, error } = await q().range(from, from + page - 1);
+      if (error) throw new Error(error.message);
+      all.push(...(data || []));
+      if (!data || data.length < page) return all;
+    }
+  };
+  /** 기본 단어 세트 진행: 오늘 할 Day = 아직 다 못 본 첫 Day */
+  ES.deckSummary = (deck, prog) => {
+    const days = ES.deckDays(deck.total, deck.days || 1);
+    const per = days.map((d) => {
+      let seen = 0, miss = 0, last = "";
+      for (let i = d.from; i <= d.to; i++) { const p = prog.get(i); if (p) { seen++; if (!p.ok) miss++; if (p.at > last) last = p.at; } }
+      return { ...d, seen, miss, last, done: seen >= d.n };
+    });
+    const next = per.find((d) => !d.done) || null;
+    const seen = per.reduce((a, d) => a + d.seen, 0), known = per.reduce((a, d) => a + d.seen - d.miss, 0);
+    return { days: per, next, seen, known, doneDays: per.filter((d) => d.done).length };
+  };
+
   ES.ago = (iso) => {
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
     if (s < 60) return "방금";

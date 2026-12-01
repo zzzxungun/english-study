@@ -6,6 +6,7 @@
   python tools/agent.py --check         설정 점검 (로그인, Claude Code, yt-dlp)
   python tools/agent.py local <URL>     DB 없이 레슨 하나 만들어 .cache/lessons/ 에 저장 (테스트용)
   python tools/agent.py import <레슨.json> <자막.json3>   기존 레슨 파일을 DB에 올리기
+  python tools/agent.py deck --list|<세트> [--days 1-3] [--force]   기본 단어 세트 만들기 (tools/decks.py)
 
 설정: 저장소 루트의 .env (tools/setup.py 가 만들어 줌, 커밋 금지)
   SUPABASE_URL, SUPABASE_ANON_KEY, AGENT_EMAIL, AGENT_PASSWORD, DEVICE_NAME, (선택) CLAUDE_BIN
@@ -462,6 +463,12 @@ class Agent:
                 result = {"lesson_id": lesson["id"], "segments": len(lesson["segments"])}
             elif job["kind"] == "recommend":
                 result = make_recommendations(self.env, self.db, p.get("need"), self.set_progress)
+            elif job["kind"] == "build_deck":
+                import decks
+                self.set_progress(f"Day {p.get('days')} 카드 만드는 중")
+                result = decks.build(self.env, self.db, run_claude, p["deck"], str(p.get("days") or "1"), log=log, workers=2)
+                if result.get("failed"):
+                    raise RuntimeError(f"Day {result['failed']} 카드를 만들지 못함")
             else:
                 raise RuntimeError(f"모르는 작업 종류: {job['kind']}")
             self.db.rest("PATCH", "jobs", f"id=eq.{job['id']}",
@@ -584,6 +591,17 @@ def main():
         return cmd_local(env, a[1])
     if a[:1] == ["import"] and len(a) == 3:
         return cmd_import(env, a[1], a[2])
+    if a[:1] == ["deck"]:
+        import decks
+        if a[1:2] == ["--register"]:
+            return decks.register_all(Supa(env), log=log)
+        if len(a) < 2 or a[1] == "--list":
+            for k, d in decks.DECKS.items():
+                n = len(decks.load_items(k)) if (ROOT / d["file"]).exists() else 0
+                print(f"{k:7} {d['name']}  ({n}개, {len(decks.split_days(n)) if n else 0}일)  {d['source']}")
+            return
+        days = a[a.index("--days") + 1] if "--days" in a else None
+        return decks.build(env, None if "--local" in a else Supa(env), run_claude, a[1], days, force="--force" in a, log=log)
     if a and a[0] not in ("--once",):
         print(__doc__)
         return

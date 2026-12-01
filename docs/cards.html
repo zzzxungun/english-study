@@ -44,6 +44,8 @@ body { overflow: hidden; overscroll-behavior: none; }
 .face .en { font-size: 16px; color: var(--muted); }
 .face .ex { font-size: 15px; color: var(--ink-2); padding: 10px 12px; border-radius: 12px; background: var(--surface-2); text-align: left; }
 .face .ex small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.face .ex .ex-ko { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.face .note { font-size: 14px; color: var(--ink-2); text-align: left; padding-left: 10px; border-left: 3px solid var(--accent); }
 .face .hint { font-size: 13px; color: var(--muted); text-align: center; }
 /* 넘길 때 색 */
 .card .tint { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; opacity: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; z-index: 2; }
@@ -90,18 +92,39 @@ const app = document.getElementById("app");
 try { await ES.requireOwner(app); } catch (e) { document.body.style.overflow = "auto"; return; }
 const sb = ES.sb;
 const P = new URLSearchParams(location.search);
-const setId = P.get("set") || "w", frontKo = P.get("front") === "ko", shuffle = P.get("shuffle") !== "0";
-const back = "words.html#sets";
+const deckId = P.get("deck"), day = parseInt(P.get("day") || "1", 10), onlyMiss = P.get("only") === "miss";
+const setId = deckId ? `deck:${deckId}:${day}${onlyMiss ? ":miss" : ""}` : P.get("set") || "w";
+const frontKo = P.get("front") === "ko", shuffle = P.get("shuffle") !== "0";
+const back = deckId ? `deck.html?id=${encodeURIComponent(deckId)}` : "words.html#sets";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ── 데이터 ── */
+let name = "카드", picked = [], deckInfo = null;
+const progress = new Map(); // 기본 단어 세트: idx → 내 기록
 const rid = (r) => `${r.lesson_id}|${r.kind}|${r.key}`;
+if (deckId) {
+  // 기본 단어 세트의 하루치 (50개 이하)
+  const [dk, ws] = await Promise.all([
+    sb.from("decks").select("name,days").eq("id", deckId).maybeSingle(),
+    sb.from("deck_words").select("idx,word,data").eq("deck_id", deckId).eq("day", day).order("idx"),
+  ]);
+  if (dk.error || ws.error) return message("불러오지 못했어요: " + ES.errText(dk.error || ws.error));
+  if (!dk.data) return message("세트를 찾지 못했어요.");
+  deckInfo = dk.data;
+  const words = ws.data || [];
+  if (words.length) {
+    const pr = await sb.from("deck_progress").select("idx,ok,hits,misses").eq("deck_id", deckId)
+      .gte("idx", words[0].idx).lte("idx", words[words.length - 1].idx);
+    for (const r of pr.data || []) progress.set(r.idx, r);
+  }
+  name = `${deckInfo.name} · Day ${day}`;
+  picked = onlyMiss ? words.filter((r) => progress.get(r.idx)?.ok === false) : words;
+} else {
 // stars 에는 내 것 + 공유받은 세트에 든 남의 것이 같이 온다(RLS). 자동 세트는 내 것만 쓴다.
 const st = await sb.from("stars").select("user_id,lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(5000);
 if (st.error) return message("불러오지 못했어요: " + ES.errText(st.error));
 const allRows = st.data || [];
 const rows = allRows.filter((r) => r.user_id === ES.uid);
-let name = "카드", picked = [];
 if (setId === "w") { name = "단어·표현 전체"; picked = rows.filter((r) => r.kind === "w"); }
 else if (setId === "s") { name = "문장 전체"; picked = rows.filter((r) => r.kind === "s"); }
 else if (setId === "miss") { name = "최근 모르겠어요"; picked = rows.filter((r) => r.data?.review?.ok === false).sort((a, b) => b.data.review.at.localeCompare(a.data.review.at)); }
@@ -117,10 +140,15 @@ else if (setId.startsWith("l:")) {
   const map = new Map(allRows.filter((r) => r.user_id === data.user_id).map((r) => [rid(r), r]));
   picked = (data.items || []).map((k) => map.get(k)).filter(Boolean);
 }
+}
 document.title = name + " · 카드";
-if (!picked.length) return message("이 세트에 카드가 없어요.");
+if (!picked.length) return message(deckId ? (onlyMiss ? "이 Day에 모르는 단어가 없어요." : "이 Day의 카드를 아직 만드는 중이에요. 잠시 뒤 다시 열어 주세요.") : "이 세트에 카드가 없어요.");
 
-const toCard = (r) => {
+const toCard = deckId ? (r) => {
+  const d = r.data || {};
+  return { r, id: "d" + r.idx, w: true, en: d.w || r.word, ko: d.ko || "", def: d.en || "", kind: d.pos || "단어",
+    ex: d.ex || "", exKo: d.ex_ko || "", ctx: "", pron: d.ipa || "", note: d.note || "", syn: d.syn || "" };
+} : (r) => {
   const d = r.data || {}, w = r.kind === "w";
   return { r, id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? ES.kindText(d.kind) || "표현" : "문장",
     ex: w ? d.ex || "" : "", ctx: w ? d.ctx || "" : "", pron: w ? "" : d.pron || "" };
@@ -178,6 +206,7 @@ function paintTop() {
   saveRun();
 }
 
+const exBox = (c) => h("div", { class: "ex" }, h("small", {}, "예문"), c.ex, c.exKo ? h("span", { class: "ex-ko" }, c.exKo) : null);
 function face(side, c) {
   const enSide = side === (frontKo ? "back" : "front");
   let body;
@@ -185,16 +214,19 @@ function face(side, c) {
     body = [h("div", { class: "big" + (c.w ? "" : " sent") }, c.en)];
     if (frontKo) { // 뒷면(답): 영어 + 영어 뜻 + 예문
       if (c.def) body.push(h("div", { class: "en" }, c.def));
-      if (c.ex) body.push(h("div", { class: "ex" }, h("small", {}, "예문"), c.ex));
       if (c.pron) body.push(h("div", { class: "en mono" }, c.pron));
+      if (c.ex) body.push(exBox(c));
+      if (c.note) body.push(h("div", { class: "note" }, c.note));
     }
   } else {
     body = [h("div", { class: c.ko ? "mean" : "en" }, c.ko || "(한글 뜻이 아직 없어요)")];
     if (!frontKo) { // 뒷면(답): 뜻 + 영어 뜻 + 예문
       if (c.def) body.push(h("div", { class: "en" }, c.def));
-      if (c.ex) body.push(h("div", { class: "ex" }, h("small", {}, "예문"), c.ex));
-      else if (c.ctx) body.push(h("div", { class: "ex" }, h("small", {}, "영상 속 문장"), c.ctx));
       if (c.pron) body.push(h("div", { class: "en mono" }, c.pron));
+      if (c.ex) body.push(exBox(c));
+      else if (c.ctx) body.push(h("div", { class: "ex" }, h("small", {}, "영상 속 문장"), c.ctx));
+      if (c.syn) body.push(h("div", { class: "en" }, "비슷한 말 · " + c.syn));
+      if (c.note) body.push(h("div", { class: "note" }, c.note));
     }
   }
   const isFront = side === "front";
@@ -241,6 +273,14 @@ function answer(ok, dir) {
 }
 /* 카드마다 마지막 결과를 ★ 줄에 남긴다 → 단어장 "최근 모르겠어요" 세트, 목록의 '모름' 표시 */
 function saveReview(c, ok) {
+  if (deckId) {
+    const p = progress.get(c.r.idx) || { hits: 0, misses: 0 };
+    const row = { user_id: ES.uid, deck_id: deckId, idx: c.r.idx, ok, hits: p.hits + (ok ? 1 : 0), misses: p.misses + (ok ? 0 : 1), at: new Date().toISOString() };
+    progress.set(c.r.idx, row);
+    sb.from("deck_progress").upsert(row, { onConflict: "user_id,deck_id,idx" })
+      .then(({ error }) => { if (error && !saveReview.warned) { saveReview.warned = true; toast("결과를 저장하지 못했어요: " + ES.errText(error)); } });
+    return;
+  }
   const prev = c.r.data?.review || {};
   const review = { ok, at: new Date().toISOString(), misses: (prev.misses || 0) + (ok ? 0 : 1), hits: (prev.hits || 0) + (ok ? 1 : 0) };
   c.r.data = { ...(c.r.data || {}), review };
@@ -299,12 +339,14 @@ function finish() {
     h("div", { class: "done-acts" },
       miss.length ? h("button", { class: "pill primary wide", type: "button", onclick: () => { round++; start(miss); } }, `모르는 것만 다시 (${miss.length}장)`) : null,
       h("button", { class: "pill wide" + (miss.length ? "" : " primary"), type: "button", onclick: () => { round = 1; start(all); } }, "처음부터 다시"),
-      h("a", { class: "link-btn", href: back }, "단어장으로"))));
+      deckId && deckInfo && day < deckInfo.days
+        ? h("a", { class: "pill wide", href: `cards.html?deck=${encodeURIComponent(deckId)}&day=${day + 1}&front=${frontKo ? "ko" : "en"}&shuffle=${shuffle ? 1 : 0}` }, `다음: Day ${day + 1}`) : null,
+      h("a", { class: "link-btn", href: back }, deckId ? "Day 목록으로" : "단어장으로"))));
 }
 
 function message(text) {
   document.body.style.overflow = "auto";
-  app.replaceChildren(h("div", { class: "cs" }, h("div"), h("div", { class: "msg" }, h("p", {}, text), h("a", { class: "pill", href: back }, "단어장으로")), h("div")));
+  app.replaceChildren(h("div", { class: "cs" }, h("div"), h("div", { class: "msg" }, h("p", {}, text), h("a", { class: "pill", href: back }, deckId ? "Day 목록으로" : "단어장으로")), h("div")));
 }
 
 const run = loadRun();

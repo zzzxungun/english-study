@@ -66,6 +66,7 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .set-row b { font-weight: 650; line-height: 1.35; }
 .set-row .n { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .set-row .ic { color: var(--muted); }
+a.set-row { text-decoration: none; }
 .set-row:active { background: var(--surface-2); }
 .opt { display: grid; gap: 6px; }
 .opt > span { font-size: 14px; color: var(--muted); }
@@ -102,7 +103,7 @@ const tabW = h("button", { type: "button", role: "tab", onclick: () => setTab("w
 const tabS = h("button", { type: "button", role: "tab", onclick: () => setTab("s") });
 const tabC = h("button", { type: "button", role: "tab", onclick: () => setTab("sets") }, "카드 세트");
 const TABS = [["w", tabW], ["s", tabS], ["sets", tabC]];
-let sets = [], setsReady = true;
+let sets = [], setsReady = true, decks = [], deckProg = new Map();
 const search = h("input", { type: "search", placeholder: "찾기 (영어·한글)", autocomplete: "off", "aria-label": "찾기" });
 const hideBtn = h("button", { class: "pill", type: "button", "aria-pressed": String(hide), onclick: () => setHide(!hide) }, "뜻 가리기");
 const tools = h("div", { class: "tools" },
@@ -239,6 +240,16 @@ copyBtn.addEventListener("click", async () => {
 });
 
 /* ── 카드 세트 ── */
+/* 기본 단어 세트 (토익·비즈니스·구동사 …): 목록 + 내 진행 */
+async function loadDecks() {
+  const [dk, pr] = await Promise.all([
+    sb.from("decks").select("id,name,description,total,days,sort").order("sort"),
+    ES.fetchAll(() => sb.from("deck_progress").select("deck_id,idx,ok,at")).catch(() => []),
+  ]);
+  decks = (dk.data || []).filter((d) => d.total && d.days);
+  deckProg = new Map();
+  for (const r of pr) { if (!deckProg.has(r.deck_id)) deckProg.set(r.deck_id, new Map()); deckProg.get(r.deck_id).set(r.idx, r); }
+}
 async function loadSets() {
   const { data, error } = await sb.from("study_sets").select("id,name,items,updated_at,user_id,shared").order("updated_at", { ascending: false });
   if (error) { setsReady = false; sets = []; return; } // 표가 아직 없음 (SQL 실행 전)
@@ -270,7 +281,15 @@ function renderSets() {
         }))
       : h("div", { class: "empty" }, "원하는 카드만 골라 세트를 만들 수 있어요. 예: ‘면접 필수 표현’, ‘헷갈리는 구동사’"))
     : h("div", { class: "empty" }, "내 세트를 저장하려면 Supabase SQL Editor에서 schema.sql을 한 번 다시 실행해 주세요. (위 자동 세트는 지금도 쓸 수 있어요)");
+  const deckSec = decks.length ? h("section", {},
+    h("div", { class: "sec-head" }, h("h2", {}, "단어 공부"), h("span", { class: "small muted" }, "하루 50개씩")),
+    h("div", { class: "list" }, decks.map((d) => {
+      const S = ES.deckSummary(d, deckProg.get(d.id) || new Map());
+      const st = !S.seen ? `${d.total}개 · ${d.days}일` : S.next ? `Day ${S.next.day}/${d.days}` : "완주 ✓";
+      return h("a", { class: "set-row", href: `deck.html?id=${encodeURIComponent(d.id)}` }, h("b", {}, d.name), h("span", { class: "n" }, st), icon("chevron"));
+    }))) : null;
   listEl.replaceChildren(h("div", { class: "sets" },
+    deckSec,
     !rows.length ? h("div", { class: "empty" }, "저장한 단어·문장이 있어야 카드를 만들 수 있어요. 레슨에서 ★로 저장해 보세요.") : null,
     h("section", {},
       h("div", { class: "sec-head" }, h("h2", {}, "내 세트"),
@@ -394,7 +413,7 @@ allRows = st.data || [];
 rows = allRows.filter((r) => r.user_id === ES.uid).sort(byNew);
 for (const l of ls.data || []) titles[l.id] = l.title;
 if (!rows.some((r) => r.kind === "w") && rows.some((r) => r.kind === "s")) tab = "s";
-await loadSets();
+await Promise.all([loadSets(), loadDecks()]);
 if (location.hash === "#sets") tab = "sets";
 render();
 })();

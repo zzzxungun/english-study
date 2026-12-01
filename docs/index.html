@@ -70,6 +70,12 @@ details.done-box > .list { margin-top: 8px; }
 .rec h3 { font: 700 18px/1.35 var(--f-body); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 .rec .acts .pill.go { flex: 1; color: var(--accent); border-color: var(--accent); }
 .resume-btn { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 14px 18px; min-height: 64px; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.word-today { display: grid; grid-template-columns: 1fr 20px; align-items: center; gap: 10px; padding: 14px 14px 14px 18px; min-height: 64px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.word-today span { display: grid; gap: 2px; min-width: 0; }
+.word-today b { font-size: 16px; font-weight: 700; }
+.word-today small { font-size: 14px; color: var(--accent); font-weight: 600; }
+.word-today.done small { color: var(--ok); }
+.word-today .ic { color: var(--muted); }
 .resume-btn b { font-size: 17px; display: flex; align-items: center; gap: 6px; }
 .resume-btn span { font-size: 14px; opacity: .9; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .load-err { padding: 16px; border-radius: var(--r); border: 1px solid var(--danger); background: var(--danger-soft); display: grid; gap: 10px; justify-items: start; font-size: 15px; }
@@ -111,6 +117,7 @@ app.replaceChildren(main);
 const activeEl = h("div", {});
 const activeCount = h("span", { class: "count" });
 const resumeEl = h("div", {});
+const wordEl = h("div", {});
 let loadFailed = false;
 const jobsSec = h("section", { hidden: true }, h("h2", {}, "진행 중"), h("div", { class: "jobs" }));
 const jobsEl = jobsSec.lastChild;
@@ -211,6 +218,7 @@ main.append(
   h("header", { class: "top" }, h("div", {}, h("h1", {}, "Speaking"), h("div", { class: "date" }, dayName)),
     h("a", { class: "pill words", href: "words.html" }, icon("star", { fill: true }), "단어장")),
   h("section", {}, h("div", { class: "sec-head" }, h("h2", {}, "학습 중", activeCount)), resumeEl, activeEl),
+  wordEl,
   jobsSec,
   h("section", {},
     h("h2", {}, "새 레슨"),
@@ -399,7 +407,7 @@ async function loadJobs() {
   const anyOn = onlineDevices().length > 0;
   jobsEl.replaceChildren(...jobs.map((j) => {
     const p = j.payload || {};
-    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : (lessons.find((l) => l.id === p.video_id)?.title || p.title || "YouTube 영상");
+    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : j.kind === "build_deck" ? `단어 카드 만들기 · ${p.name || p.deck} Day ${p.days}` : (lessons.find((l) => l.id === p.video_id)?.title || p.title || "YouTube 영상");
     let sub = "", act = null;
     if (j.status === "queued") {
       sub = anyOn ? "곧 시작해요" : "켜진 기기를 기다리는 중";
@@ -441,6 +449,28 @@ async function retry(j) {
   refresh();
 }
 
+/* 오늘의 단어: 마지막으로 연 기본 단어 세트(없으면 첫 세트)의 다음 Day */
+async function loadWordToday() {
+  const { data: decks, error } = await sb.from("decks").select("id,name,total,days,sort").order("sort");
+  const list = (decks || []).filter((d) => d.total && d.days);
+  if (error || !list.length) { wordEl.replaceChildren(); return; }
+  let last = null;
+  try { last = localStorage.getItem("es-deck-last"); } catch (e) { /* 무시 */ }
+  const deck = list.find((d) => d.id === last) || list[0];
+  let prog = [];
+  try { prog = await ES.fetchAll(() => sb.from("deck_progress").select("idx,ok,at").eq("deck_id", deck.id)); } catch (e) { /* 진행 없이 */ }
+  const S = ES.deckSummary(deck, new Map(prog.map((r) => [r.idx, r])));
+  const kst = (iso) => iso ? new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : "";
+  const doneToday = S.days.some((d) => d.done && kst(d.last) === ES.todayKST());
+  const href = `deck.html?id=${encodeURIComponent(deck.id)}`;
+  const line = !S.next ? `${deck.name} 완주! 다른 세트도 골라 보세요`
+    : doneToday ? `오늘 몫 끝 ✓ · 더 하려면 Day ${S.next.day}`
+    : `Day ${S.next.day} · 단어 ${S.next.n}개` + (S.next.seen ? ` · ${S.next.seen}개 봤어요` : "");
+  wordEl.replaceChildren(h("section", {},
+    h("div", { class: "sec-head" }, h("h2", {}, "오늘의 단어"), h("a", { class: "link-btn", href: "words.html#sets" }, "세트 바꾸기")),
+    h("a", { class: "word-today" + (doneToday ? " done" : ""), href }, h("span", {}, h("b", {}, deck.name), h("small", {}, line)), icon("chevron"))));
+}
+
 async function refresh() {
   await Promise.all([loadDevices(), loadLessons()]);
   await loadJobs();
@@ -449,8 +479,9 @@ async function refresh() {
   const busy = jobs.some((j) => ["queued", "running"].includes(j.status));
   refresh._t = setTimeout(refresh, busy ? 8000 : 60000);
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); loadWordToday(); } });
 refresh();
+loadWordToday();
 })();
 </script>
 </body>

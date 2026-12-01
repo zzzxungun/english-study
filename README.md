@@ -101,6 +101,24 @@ Supabase (무료 플랜)
 - **구간 직접 추가**: [+ 구간] → 시작·끝 입력([지금 위치] 버튼) → 저장된 전체 대본에서 바로 구간 생성 → AI 주석 자동 생성 (Edge Function `annotate`)
 - **★는 DB에 저장** (어느 기기에서 열어도 같음). "Claude용으로 복사"는 Notion 저장용
 
+### 기본 단어 세트 (docs/deck.html, tools/decks.py)
+단어장 → 카드 세트 탭 맨 위 ‘단어 공부’, 홈의 ‘오늘의 단어’에서 연다. 빈도순 목록을 **하루 50개 이하(Day)** 로 고르게 나누고, Day 10개 = 1단계.
+
+| id | 이름 | 개수 | Day | 출처 · 라이선스 | 목록 파일 |
+|---|---|---|---|---|---|
+| phave | 자주 쓰는 구동사 | 150 | 3 | PHaVE List (Garnier & Schmitt 2015) · 라이선스 명시 없음 → 개인 학습용 | `.cache/decks/phave.json` (저장소에 안 올림) |
+| phrase | 관용 표현 | 506 | 11 | PHRASE List (Martinez & Schmitt 2012) · 위와 같음 | `.cache/decks/phrase.json` (저장소에 안 올림) |
+| bsl | 비즈니스 단어 | 1,744 | 35 | Business Service List 1.20 · CC BY-SA 4.0 | `tools/decks/bsl.json` |
+| tsl | 토익 단어 | 1,250 | 25 | TOEIC Service List 1.2 · CC BY-SA 4.0 | `tools/decks/tsl.json` |
+| nawl | 학술·토플 단어 | 957 | 20 | New Academic Word List 1.2 · CC BY-SA 4.0 | `tools/decks/nawl.json` |
+
+- 카드 내용(한글 뜻·영어 뜻·품사·발음기호·예문+번역·비슷한 말·쓰임 메모)은 에이전트가 Claude Code(Max)로 **Day 하나씩** 만든다 (Day당 약 1~2분). 프롬프트: `tools/prompts/deck.md`
+- **필요할 때 조금씩**: 세트 화면을 열면 오늘 할 Day와 다음 Day 카드가 없을 때 `build_deck` 작업을 넣고, 에이전트가 만들어 `deck_words`에 올린 뒤 `decks.ready`에 Day 번호를 추가한다. 다른 Day는 Day 시트의 [이 Day 카드 만들기]
+- 만든 카드는 `.cache/decks/cards/<id>/dayNN.json`에도 남아서 다시 올릴 때 Claude를 또 부르지 않는다
+- 외운 기록은 사람마다 `deck_progress`(알아요/모르겠어요, 횟수). Day 완료 = 그 Day 단어를 한 번씩 다 봄. 끝나면 [모르는 것만 다시]·[다음: Day N]
+- PHaVE·PHRASE 원본: 저자 사이트 norbertschmitt.co.uk(자동 다운로드 막힘, 브라우저로 받기). NGSL 계열: newgeneralservicelist.com 의 `*_stats.csv`(순위 열로 정렬)
+- 명령: `python tools/agent.py deck --list` · `deck --register`(세트 정보만 등록) · `deck phave --days 1-3`(직접 만들기) · `--local`(DB 없이 캐시에만)
+
 ### 에이전트가 레슨을 만드는 방법 (tools/agent.py)
 1. `yt-dlp -J`로 영상 정보, 자막 선택: 사람 자막 우선 → 자동 자막과 단어 겹침이 35% 미만이면 잘못 붙은 자막으로 보고 자동 자막 사용
 2. `lesson_lib.py`가 전체 대본을 문장으로 나눔 (사람 자막: 문장부호+화자 라벨 자동 감지 / 자동 자막: 쉬는 간격으로 덩어리)
@@ -289,6 +307,12 @@ python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 �
 - [ ] **API 키 만료: 2026-12-31 (30일 키)** → 새 키 발급 후 `npx.cmd supabase@3.2.0 secrets set ANTHROPIC_API_KEY=새키 --project-ref fgumzabhyzajbzorvpia` (재배포 불필요)
 - [x] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
 - [ ] 폰에서 확인 (로그인, 플레이어, 문장 이동, 반복, ★, 단어 뜻, 구간 추가)
+- [ ] **기본 단어 세트 마무리 (2026-12-01 작업 중)** — 코드는 커밋됨. 남은 순서:
+  1. Supabase SQL Editor에서 `supabase/migrations/2026-12-01-decks.sql` 실행 (decks·deck_words·deck_progress 표, jobs 종류에 build_deck 추가)
+  2. `python tools/agent.py deck --register` → 5개 세트 등록
+  3. 이미 만든 카드 올리기 (캐시 재사용, Claude 안 부름): `python tools/agent.py deck phave` · `python tools/agent.py deck phrase --days 1-3`
+  4. 집 PC 에이전트 재시작 (새 작업 종류 build_deck 을 알게) → 폰에서 단어장 → 카드 세트 → ‘단어 공부’ 확인
+  5. 나머지 Day는 세트 화면을 열 때 1~2일치씩 자동으로 만들어진다. 지금 만들어 둔 것: phave Day 1–3, phrase Day 1–3
 - [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인
 - [ ] 공개 저장소 정리: 예전 커밋에 구간 대본이 남아 있음 → 저장소 새로 만들기
 - [ ] Notion을 claude.ai 커넥터로 연결 (직접) — https://claude.ai/customize/connectors
