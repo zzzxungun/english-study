@@ -173,7 +173,7 @@ function fail(msg) {
 
 /* ── ★ (Supabase stars 표) ── */
 async function loadStars() {
-  const { data } = await sb.from("stars").select("kind,key,data").eq("lesson_id", L.id);
+  const { data } = await sb.from("stars").select("kind,key,data").eq("lesson_id", L.id).eq("user_id", ES.uid);
   stars = { s: {}, w: {} };
   for (const r of data || []) stars[r.kind][r.key] = r.data;
   updateStarCnt();
@@ -183,8 +183,8 @@ async function setStar(kind, key, data) {
   if (data) stars[kind][key] = data; else delete stars[kind][key];
   updateStarCnt();
   const q = data
-    ? sb.from("stars").upsert({ lesson_id: L.id, kind, key, data }, { onConflict: "lesson_id,kind,key" })
-    : sb.from("stars").delete().match({ lesson_id: L.id, kind, key });
+    ? sb.from("stars").upsert({ user_id: ES.uid, lesson_id: L.id, kind, key, data }, { onConflict: "user_id,lesson_id,kind,key" })
+    : sb.from("stars").delete().match({ user_id: ES.uid, lesson_id: L.id, kind, key });
   const { error } = await q;
   if (error) {
     if (prev) stars[kind][key] = prev; else delete stars[kind][key];
@@ -680,6 +680,7 @@ const { data: row, error } = await sb.from("lessons").select("id,title,meta,segm
 if (error) return fail(`불러오지 못했어요. ${ES.errText(error)}.`);
 if (!row) return fail("아직 없는 레슨이에요. 홈에서 [학습]을 눌러 만들어 주세요.");
 metaRaw = row.meta || {};
+try { metaRaw = (await ES.applyDone([{ id: row.id, meta: metaRaw }]))[0].meta; } catch (e) { console.warn(e); }
 L = { ...metaRaw, id: row.id, title: row.title, segments: row.segments || [] };
 L.videoId = L.videoId || row.id;
 await loadStars();

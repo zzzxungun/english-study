@@ -92,7 +92,7 @@ const app = document.getElementById("app");
 try { await ES.requireOwner(app); } catch (e) { return; }
 const sb = ES.sb;
 
-let rows = [], titles = {}, tab = "w", query = "", openKey = null;
+let rows = [], allRows = [], titles = {}, tab = "w", query = "", openKey = null;
 const revealed = new Set(); // 뜻 가리기: 한 번 누르면 뜻만, 두 번째에 자세히
 let hide = false;
 try { hide = localStorage.getItem("es-words-hide") === "1"; } catch (e) { /* 저장소 없음 */ }
@@ -208,13 +208,13 @@ function detail(r) {
 
 async function remove(r) {
   const before = rows;
-  rows = rows.filter((x) => x !== r); openKey = null; render();
-  const { error } = await sb.from("stars").delete().match({ lesson_id: r.lesson_id, kind: r.kind, key: r.key });
-  if (error) { rows = before; render(); return toast("지우지 못했어요: " + ES.errText(error)); }
+  rows = rows.filter((x) => x !== r); allRows = allRows.filter((x) => x !== r); openKey = null; render();
+  const { error } = await sb.from("stars").delete().match({ user_id: ES.uid, lesson_id: r.lesson_id, kind: r.kind, key: r.key });
+  if (error) { rows = before; allRows.push(r); render(); return toast("지우지 못했어요: " + ES.errText(error)); }
   toast("지웠어요", { label: "되돌리기", fn: async () => {
-    const { error: e2 } = await sb.from("stars").upsert({ lesson_id: r.lesson_id, kind: r.kind, key: r.key, data: r.data }, { onConflict: "lesson_id,kind,key" });
+    const { error: e2 } = await sb.from("stars").upsert({ user_id: ES.uid, lesson_id: r.lesson_id, kind: r.kind, key: r.key, data: r.data }, { onConflict: "user_id,lesson_id,kind,key" });
     if (e2) return toast("되돌리지 못했어요: " + ES.errText(e2));
-    rows = [...rows, r].sort(byNew); render();
+    rows = [...rows, r].sort(byNew); allRows.push(r); render();
   } });
 }
 
@@ -240,11 +240,12 @@ copyBtn.addEventListener("click", async () => {
 
 /* ── 카드 세트 ── */
 async function loadSets() {
-  const { data, error } = await sb.from("study_sets").select("id,name,items,updated_at").order("updated_at", { ascending: false });
+  const { data, error } = await sb.from("study_sets").select("id,name,items,updated_at,user_id,shared").order("updated_at", { ascending: false });
   if (error) { setsReady = false; sets = []; return; } // 표가 아직 없음 (SQL 실행 전)
   setsReady = true; sets = data || [];
 }
-const byId = () => new Map(rows.map((r) => [rid(r), r]));
+// 세트 만든 사람의 단어장 기준으로 카드 수를 센다 (공유받은 세트는 남의 ★)
+const countIn = (st) => { const own = new Set(allRows.filter((r) => r.user_id === st.user_id).map(rid)); return (st.items || []).filter((k) => own.has(k)).length; };
 const cardsUrl = (id, front, shuffle) => `cards.html?set=${encodeURIComponent(id)}&front=${front}&shuffle=${shuffle ? 1 : 0}`;
 
 function renderSets() {
@@ -260,12 +261,12 @@ function renderSets() {
     nS ? row("문장 전체", nS, () => startSheet({ id: "s", name: "문장 전체", n: nS })) : null,
     ...Object.entries(perLesson).map(([lid, n]) => row(titles[lid] || lid, n, () => startSheet({ id: "l:" + lid, name: titles[lid] || lid, n }))),
   ].filter(Boolean);
-  const map = byId();
+  const mySets = sets.filter((st) => st.user_id === ES.uid), fromOthers = sets.filter((st) => st.user_id !== ES.uid);
   const mine = setsReady
-    ? (sets.length
-      ? h("div", { class: "list" }, sets.map((st) => {
-          const n = (st.items || []).filter((k) => map.has(k)).length;
-          return row(st.name, n, () => startSheet({ id: String(st.id), name: st.name, n, set: st }));
+    ? (mySets.length
+      ? h("div", { class: "list" }, mySets.map((st) => {
+          const n = countIn(st);
+          return row(st.shared ? [st.name, h("span", { class: "kind" }, "공유 중")] : st.name, n, () => startSheet({ id: String(st.id), name: st.name, n, set: st }));
         }))
       : h("div", { class: "empty" }, "원하는 카드만 골라 세트를 만들 수 있어요. 예: ‘면접 필수 표현’, ‘헷갈리는 구동사’"))
     : h("div", { class: "empty" }, "내 세트를 저장하려면 Supabase SQL Editor에서 schema.sql을 한 번 다시 실행해 주세요. (위 자동 세트는 지금도 쓸 수 있어요)");
@@ -275,6 +276,11 @@ function renderSets() {
       h("div", { class: "sec-head" }, h("h2", {}, "내 세트"),
         setsReady && rows.length ? h("button", { class: "pill", type: "button", onclick: () => editSet(null) }, icon("plus", { size: 16 }), "새 세트") : null),
       mine),
+    fromOthers.length ? h("section", {}, h("h2", {}, "공유받은 세트"),
+      h("div", { class: "list" }, fromOthers.map((st) => {
+        const n = countIn(st);
+        return row(st.name, n, () => startSheet({ id: String(st.id), name: st.name, n, shared: true }));
+      }))) : null,
     auto.length ? h("section", {}, h("h2", {}, "자동 세트"), h("div", { class: "list" }, auto)) : null));
 }
 
@@ -282,7 +288,7 @@ let prefs = { front: "en", shuffle: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("es-cards") || "{}")); } catch (e) { /* 무시 */ }
 const savePrefs = () => { try { localStorage.setItem("es-cards", JSON.stringify(prefs)); } catch (e) { /* 무시 */ } };
 
-function startSheet({ id, name, n, set }) {
+function startSheet({ id, name, n, set, shared }) {
   const chip = (label, on, fn) => h("button", { class: "pill", type: "button", "aria-pressed": String(on), onclick: fn }, label);
   const frontRow = h("div", { class: "seg-choice" });
   const shuffleRow = h("div", { class: "seg-choice" });
@@ -294,9 +300,10 @@ function startSheet({ id, name, n, set }) {
   const go = h("a", { class: "pill primary wide" }, "카드 시작");
   paint();
   ES.openSheet([
-    h("div", { class: "kind" }, set ? "내 세트" : "자동 세트"),
+    h("div", { class: "kind" }, shared ? "공유받은 세트" : set ? (set.shared ? "내 세트 · 공유 중" : "내 세트") : "자동 세트"),
     h("h3", { style: "font-size:22px" }, name),
     h("div", { class: "small muted" }, `카드 ${n}장 · 누르면 뒤집혀요. 알면 오른쪽, 모르면 왼쪽으로 넘겨요.`),
+    shared ? h("div", { class: "small muted" }, "다른 사람이 공유한 세트예요. 결과는 내 단어장에 남지 않아요.") : null,
     h("div", { class: "opt" }, h("span", {}, "앞면"), frontRow),
     h("div", { class: "opt" }, h("span", {}, "순서"), shuffleRow),
     go,
@@ -314,6 +321,11 @@ function editSet(set) {
   const list = h("div", { class: "pick-list" });
   const save = h("button", { class: "pill primary wide", type: "button" }, set ? "저장" : "세트 만들기");
   const kindRow = h("div", { class: "seg-choice" });
+  let share = !!set?.shared;
+  const shareBtn = h("button", { class: "pill wide", type: "button", "aria-pressed": String(share) });
+  const paintShare = () => { shareBtn.setAttribute("aria-pressed", String(share)); shareBtn.replaceChildren(icon(share ? "check" : "link", { size: 16 }), share ? "공유 중 · 누르면 나만 보기" : "다른 사람과 공유하기"); };
+  shareBtn.addEventListener("click", () => { share = !share; paintShare(); });
+  paintShare();
   const find = h("input", { type: "search", placeholder: "찾기", autocomplete: "off", "aria-label": "찾기", style: "min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;width:100%" });
   const paintKinds = () => kindRow.replaceChildren(...[["all", "전체"], ["w", "단어·표현"], ["s", "문장"]].map(([k, l]) =>
     h("button", { class: "pill", type: "button", "aria-pressed": String(kind === k), style: "font-size:14px", onclick: () => { kind = k; paintKinds(); paintList(); } }, l)));
@@ -341,8 +353,8 @@ function editSet(set) {
     save.disabled = true;
     const now = new Date().toISOString();
     const res = set
-      ? await sb.from("study_sets").update({ name, items, updated_at: now }).eq("id", set.id).select("id")
-      : await sb.from("study_sets").insert({ name, items }).select("id");
+      ? await sb.from("study_sets").update({ name, items, shared: share, updated_at: now }).eq("id", set.id).select("id")
+      : await sb.from("study_sets").insert({ name, items, shared: share }).select("id");
     if (res.error) { save.disabled = false; return toast("저장하지 못했어요: " + ES.errText(res.error)); }
     await loadSets(); ES.closeSheet(); tab = "sets"; render();
     toast(set ? "세트를 저장했어요" : `‘${name}’ 세트를 만들었어요`);
@@ -355,6 +367,8 @@ function editSet(set) {
     find,
     list,
     h("div", { class: "pick-tools" }, cnt),
+    shareBtn,
+    h("div", { class: "small muted", style: "margin-top:-4px" }, "공유하면 다른 사람도 이 세트로 카드 공부를 할 수 있어요. 편집·삭제는 나만 해요."),
     save,
     h("button", { class: "link-btn", type: "button", onclick: ES.closeSheet }, "취소"),
   ]);
@@ -366,17 +380,18 @@ async function deleteSet(set) {
   if (error) return toast("삭제하지 못했어요: " + ES.errText(error));
   ES.closeSheet(); await loadSets(); render();
   toast("세트를 삭제했어요 (카드는 단어장에 그대로 있어요)", { label: "되돌리기", fn: async () => {
-    await sb.from("study_sets").insert({ name: set.name, items: set.items }); await loadSets(); render();
+    await sb.from("study_sets").insert({ name: set.name, items: set.items, shared: !!set.shared }); await loadSets(); render();
   } });
 }
 
 const byNew = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
 const [st, ls] = await Promise.all([
-  sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(2000),
+  sb.from("stars").select("user_id,lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(5000),
   sb.from("lessons").select("id,title"),
 ]);
 if (st.error) { listEl.replaceChildren(h("div", { class: "empty" }, "불러오지 못했어요: " + ES.errText(st.error))); return; }
-rows = (st.data || []).sort(byNew);
+allRows = st.data || [];
+rows = allRows.filter((r) => r.user_id === ES.uid).sort(byNew);
 for (const l of ls.data || []) titles[l.id] = l.title;
 if (!rows.some((r) => r.kind === "w") && rows.some((r) => r.kind === "s")) tab = "s";
 await loadSets();

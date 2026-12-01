@@ -96,9 +96,11 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ── 데이터 ── */
 const rid = (r) => `${r.lesson_id}|${r.kind}|${r.key}`;
-const st = await sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(3000);
+// stars 에는 내 것 + 공유받은 세트에 든 남의 것이 같이 온다(RLS). 자동 세트는 내 것만 쓴다.
+const st = await sb.from("stars").select("user_id,lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(5000);
 if (st.error) return message("불러오지 못했어요: " + ES.errText(st.error));
-const rows = st.data || [];
+const allRows = st.data || [];
+const rows = allRows.filter((r) => r.user_id === ES.uid);
 let name = "카드", picked = [];
 if (setId === "w") { name = "단어·표현 전체"; picked = rows.filter((r) => r.kind === "w"); }
 else if (setId === "s") { name = "문장 전체"; picked = rows.filter((r) => r.kind === "s"); }
@@ -109,10 +111,10 @@ else if (setId.startsWith("l:")) {
   const { data } = await sb.from("lessons").select("title").eq("id", lid).maybeSingle();
   name = data?.title || lid;
 } else {
-  const { data, error } = await sb.from("study_sets").select("name,items").eq("id", setId).maybeSingle();
+  const { data, error } = await sb.from("study_sets").select("name,items,user_id").eq("id", setId).maybeSingle();
   if (error || !data) return message("세트를 찾지 못했어요.");
   name = data.name;
-  const map = new Map(rows.map((r) => [rid(r), r]));
+  const map = new Map(allRows.filter((r) => r.user_id === data.user_id).map((r) => [rid(r), r]));
   picked = (data.items || []).map((k) => map.get(k)).filter(Boolean);
 }
 document.title = name + " · 카드";
@@ -242,7 +244,8 @@ function saveReview(c, ok) {
   const prev = c.r.data?.review || {};
   const review = { ok, at: new Date().toISOString(), misses: (prev.misses || 0) + (ok ? 0 : 1), hits: (prev.hits || 0) + (ok ? 1 : 0) };
   c.r.data = { ...(c.r.data || {}), review };
-  sb.from("stars").update({ data: c.r.data }).match({ lesson_id: c.r.lesson_id, kind: c.r.kind, key: c.r.key })
+  if (c.r.user_id !== ES.uid) return; // 공유받은 카드: 결과는 이번 세션에만 (남의 단어장은 바꾸지 않음)
+  sb.from("stars").update({ data: c.r.data }).match({ user_id: ES.uid, lesson_id: c.r.lesson_id, kind: c.r.kind, key: c.r.key })
     .then(({ error }) => { if (error && !saveReview.warned) { saveReview.warned = true; toast("결과를 저장하지 못했어요: " + ES.errText(error)); } });
 }
 function undo() {

@@ -189,18 +189,36 @@
     speechSynthesis.speak(u);
   };
 
-  /** 레슨 학습 완료 표시 (meta.done_at). 성공하면 새 meta를 돌려준다 */
+  /** 학습 완료는 사람마다 따로 (lesson_progress). 레슨 목록의 meta.done_at 에 내 기록을 채워 넣는다 */
+  ES.applyDone = async (lessons) => {
+    const { data, error } = await ES.sb.from("lesson_progress").select("lesson_id,done_at");
+    if (error) throw new Error(error.message);
+    const map = new Map((data || []).map((r) => [r.lesson_id, r.done_at]));
+    for (const l of lessons) {
+      const m = { ...(l.meta || {}) };
+      if (map.get(l.id)) m.done_at = map.get(l.id); else delete m.done_at;
+      l.meta = m;
+    }
+    return lessons;
+  };
+  /** 레슨 학습 완료 표시. 성공하면 새 meta를 돌려준다 */
   ES.setLessonDone = async (id, meta, done) => {
     const next = { ...(meta || {}) };
-    if (done) next.done_at = new Date().toISOString(); else delete next.done_at;
-    const { data, error } = await ES.sb.from("lessons").update({ meta: next }).eq("id", id).select("id");
-    if (error) throw new Error(error.message);
-    if (!data?.length) throw new Error("저장되지 않았어요 (권한 확인 필요)");
+    const q = ES.sb.from("lesson_progress");
+    if (done) {
+      next.done_at = new Date().toISOString();
+      const { error } = await q.upsert({ user_id: ES.uid, lesson_id: id, done_at: next.done_at }, { onConflict: "user_id,lesson_id" });
+      if (error) throw new Error(error.message);
+    } else {
+      delete next.done_at;
+      const { error } = await q.delete().match({ user_id: ES.uid, lesson_id: id });
+      if (error) throw new Error(error.message);
+    }
     return next;
   };
-  /** 레슨 삭제: ★도 같이 지운다 */
+  /** 레슨 삭제 (owner만): 내 ★도 같이 지운다 */
   ES.deleteLesson = async (id) => {
-    const r1 = await ES.sb.from("stars").delete().eq("lesson_id", id);
+    const r1 = await ES.sb.from("stars").delete().eq("lesson_id", id).eq("user_id", ES.uid);
     if (r1.error) throw new Error(r1.error.message);
     const r2 = await ES.sb.from("lessons").delete().eq("id", id).select("id");
     if (r2.error) throw new Error(r2.error.message);
@@ -344,7 +362,8 @@
     return data;
   };
 
-  /** 로그인 + owner 확인. 통과하면 session을 돌려주고, 아니면 mount에 로그인 화면을 그린다. */
+  /** 로그인 + 학습자(owner·member) 확인. 통과하면 session을 돌려주고 ES.role·ES.uid를 채운다.
+   *  아니면 mount에 로그인 화면을 그린다. */
   ES.requireOwner = async (mount) => {
     if (!ES.configured) {
       mount.replaceChildren(ES.h("div", { class: "login" },
@@ -354,14 +373,16 @@
     }
     const { data } = await ES.sb.auth.getSession();
     if (!data.session) { renderLogin(mount); throw new Error("login required"); }
-    const { data: ok, error } = await ES.sb.rpc("has_role", { r: "owner" });
-    if (error || ok !== true) {
+    const { data: me, error } = await ES.sb.from("app_users").select("role").eq("user_id", data.session.user.id).maybeSingle();
+    if (error || !["owner", "member"].includes(me?.role)) {
       mount.replaceChildren(ES.h("div", { class: "login" },
         ES.h("h1", {}, "권한이 없는 계정이에요"),
         ES.h("p", {}, `${data.session.user.email} 계정은 이 페이지를 쓸 수 없어요.`),
         ES.h("button", { class: "pill", onclick: async () => { await ES.sb.auth.signOut(); location.reload(); } }, "로그아웃")));
       throw new Error("not owner");
     }
+    ES.role = me.role;
+    ES.uid = data.session.user.id;
     return data.session;
   };
 

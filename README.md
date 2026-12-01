@@ -26,11 +26,11 @@
    ├─ Home (docs/index.html)      학습 중(체크 → 학습 완료, ⋯ → 삭제) · 진행 중 작업 · 새 레슨([추천 받기]/[링크로 만들기]) · 학습 완료(접힘)
    ├─ 단어장 (docs/words.html)    모든 레슨의 ★ 단어·문장, 뜻 가리기 복습, 영상으로 바로가기, 카드 세트 → cards.html
    └─ Lesson (docs/lesson.html)   플레이어 + 구간 대본 + ★ + 단어 뜻 + 구간 직접 추가
-          │ 이메일 코드 로그인 (owner 계정만)
+          │ 이메일 링크 로그인 (owner·member 계정만)
           ▼
 Supabase (무료 플랜)
    ├─ DB: lessons(전체 대본 포함) · recommendations · jobs(작업 대기열) · devices · stars · word_cache
-   ├─ 권한 규칙(RLS): owner(나) / agent(기기) 계정만 접근
+   ├─ 권한 규칙(RLS): owner(나) / member(같이 공부) / agent(기기) 계정만 접근
    └─ Edge Functions: word(단어 뜻, Claude Haiku 5.5) · annotate(직접 추가한 구간 주석, Claude Opus 5.5)
           ▲ 30초마다 대기열 확인 + 하트비트
           │
@@ -43,7 +43,7 @@ Supabase (무료 플랜)
 |---|---|---|
 | GitHub 저장소 (공개) | 코드만: 페이지, 에이전트, SQL, Edge Function, 프롬프트 | 대본·비밀값 없음 (`.gitignore`: `.env`, `.cache/`) |
 | GitHub Pages | Home, Lesson 화면 | 로그인 전엔 빈 화면 |
-| Supabase | 레슨(전체 대본), 추천, 작업, ★, 단어 캐시 | owner·agent 계정만 |
+| Supabase | 레슨(전체 대본), 추천, 작업, ★, 단어 캐시 | owner·member·agent 계정만 (★·세트·학습 완료는 사람마다 따로) |
 | 각 기기 `.env` | Supabase 주소·anon 키, 에이전트 계정 | 기기마다 `tools/setup.py`로 생성 |
 | 각 기기 `.cache/` | 자막 원본, 로그, 테스트 레슨 | 커밋 안 함 |
 | Notion | 학습 기록, 문장 노트, 단어장 | ★ 복사 → Claude 앱으로 저장 (아직 수동) |
@@ -86,14 +86,14 @@ Supabase (무료 플랜)
 - 구간 탭 → 구간 설명, 면접 연결, 대본(화자별), 표현 카드 목록 (말하기 미션은 2026-12-01에 뺌)
 - 문장 누르기 → 그 시점부터 재생 + 패널: 반복(끝나면 멈춤), 또박또박(브라우저 TTS), 해석, 발음, 닫기
 - 아래 시트(표현·단어·★·구간 추가)는 아래로 끌어내리면 닫힘
-- 맨 아래 [이 레슨 학습 완료] → Home의 ‘학습 완료’로 이동 (lessons.meta.done_at)
+- 맨 아래 [이 레슨 학습 완료] → Home의 ‘학습 완료’로 이동 (`lesson_progress` 표, 사람마다 따로)
 
 ### 단어장 (docs/words.html)
 - Home 오른쪽 위 [★ 단어장] → 모든 레슨의 ★를 한곳에 (단어·표현 / 문장 탭)
 - 찾기(영어·한글), **뜻 가리기**(복습: 누르면 뜻이 보임, 설정은 그 브라우저에 기억)
 - 항목을 누르면 영어 뜻·유의어·예문(듣기)·영상 속 문장, [발음] [영상에서](`lesson.html?id=…&t=초` → 그 문장이 열린 채로) [지우기](되돌리기 가능)
 - [Claude용으로 복사] → 지금 보이는 목록을 Notion 저장용 텍스트로
-- **카드 세트** 탭: 내 세트(골라서 만들기·편집·삭제, Supabase `study_sets` 표) + 자동 세트(단어 전체, 문장 전체, 레슨별)
+- **카드 세트** 탭: 내 세트(골라서 만들기·편집·삭제, Supabase `study_sets` 표) + 자동 세트(단어 전체, 문장 전체, 레슨별). 세트 편집에서 [다른 사람과 공유하기]를 켜면 다른 학습자의 ‘공유받은 세트’에 보이고 카드로 공부할 수 있다(편집·삭제는 만든 사람만, 공유받은 쪽 결과는 저장 안 함)
 - 카드 화면(docs/cards.html): 누르면 뒤집힘(뒷면 = 한글 뜻·영어 뜻·예문), 오른쪽으로 넘기면 알아요 / 왼쪽은 모르겠어요, 되돌리기, 끝나면 [모르는 것만 다시]. 앞면 영어/한글, 섞기 선택
 - 재생 중인 문장 노란색 표시 + 자동 스크롤(따라가기 끄면 멈춤)
 - 핵심 문장 = 굵은 밑줄, 표현 = 점선(누르면 카드), 담화 표지 = 초록
@@ -260,6 +260,7 @@ Supabase (무료 플랜)
    - 내 이메일 (Auto Confirm 체크)
    - 에이전트 계정: 아무 이메일(예: `agent@english-study.local`) + 긴 비밀번호 (Auto Confirm 체크)
 5. SQL Editor에서 `schema.sql` 맨 아래 "역할 등록" 두 줄을 이메일만 바꿔서 실행
+   - 같이 공부할 사람 추가: Authentication → Users → Add user → Create new user (이메일, 비밀번호는 아무거나, Auto Confirm 체크) → `schema.sql` 맨 아래 member 줄을 그 이메일로 실행. 레슨·추천은 같이 보고, 단어장·세트·학습 완료는 따로. 레슨 삭제는 owner만
 6. 메일 템플릿은 무료 플랜에선 SMTP 없이 수정 불가 → 기본 메일의 **링크로 로그인**
    **Authentication → URL Configuration**: Site URL = `https://zzzxungun.github.io/english-study/`, Redirect URLs에 `http://127.0.0.1:8765/**` 추가
 7. **Project Settings → API**: Project URL, anon key → `docs/config.js`에 넣고 커밋 (공개돼도 되는 값)

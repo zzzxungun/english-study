@@ -297,8 +297,8 @@ function lessonMenu(l) {
     h("a", { class: "pill primary wide", href: `lesson.html?id=${encodeURIComponent(l.id)}` }, "열기"),
     h("button", { class: "pill wide", type: "button", onclick: () => { ES.closeSheet(); const row = [...document.querySelectorAll(".item")].find((r) => r.querySelector(`a[href="lesson.html?id=${encodeURIComponent(l.id)}"]`)); toggleDone(l, row || h("div")); } },
       icon(done ? "restart" : "check"), done ? "학습 중으로 되돌리기" : "학습 완료로 표시"),
-    del,
-    h("div", { class: "small muted" }, "삭제하면 이 레슨의 ★ 표시도 같이 지워져요. 되돌릴 수 없어요."),
+    ES.role === "owner" ? del : null,
+    ES.role === "owner" ? h("div", { class: "small muted" }, "삭제하면 이 레슨의 ★ 표시도 같이 지워져요. 되돌릴 수 없어요.") : null,
     h("button", { class: "link-btn", type: "button", onclick: ES.closeSheet }, "취소"),
   ]);
 }
@@ -329,6 +329,7 @@ async function loadLessons() {
   }
   loadFailed = false;
   lessons = data || [];
+  try { await ES.applyDone(lessons); } catch (e) { console.warn(e); }
   try { localStorage.setItem("es-lessons", JSON.stringify(lessons)); } catch (e) { /* 무시 */ }
   renderLessons();
 }
