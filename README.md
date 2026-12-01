@@ -310,6 +310,11 @@ python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 �
 - [x] 기본 단어 세트: SQL 실행, 5개 세트 등록, phave Day 1–3·phrase Day 1–3 업로드 (2026-12-01). 나머지 Day는 화면의 [Day N 카드 만들기] 버튼으로 하나씩
 - [ ] 폰에서 단어 세트 확인 (단어장 → 카드 세트 → ‘단어 공부’, 홈 ‘오늘의 단어’)
 - [x] 집 PC 에이전트 자동 실행 등록 (2026-12-01): `시작프로그램\english-study-agent.vbs` → Windows 로그인 때 창 없이 켜짐. 끄려면 `python tools/setup.py` → 해제, 또는 그 파일 삭제
+- [ ] **나중에 추가할 상위 레벨 단어 세트** (2026-12-01 기록만, 아직 파일·라이선스 확인 전). 넣을 때: 목록 받기 → 라이선스 확인 → `tools/decks.py` DECKS에 추가 → `deck --register` → 화면의 [Day N 카드 만들기] 또는 build_deck 작업
+  - Academic Spoken Word List (Dang, Coxhead & Webb 2017): 대학 강의·발표에서 자주 들리는 단어 약 1,700개. 말하기·토플 듣기용 → **1순위**
+  - BNC/COCA 4,000~9,000 단어대 (Paul Nation): 빈도순 1,000개 묶음, 단계별로 하나씩 올리기 좋음
+  - Academic Collocation List (Pearson, 2,469개 단어 짝): 라이선스 명시 없음 → 개인 학습용, 공개 저장소에 원본 올리지 않기
+  - GRE/SAT: 공개 목록 없음, 대화에 거의 안 써서 보류
 - [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인
 - [ ] 공개 저장소 정리: 예전 커밋에 구간 대본이 남아 있음 → 저장소 새로 만들기
 - [ ] Notion을 claude.ai 커넥터로 연결 (직접) — https://claude.ai/customize/connectors
