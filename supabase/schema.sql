@@ -53,7 +53,7 @@ create policy "owner updates lessons" on public.lessons for update using (public
 create policy "owner deletes lessons" on public.lessons for delete using (public.has_role('owner'));
 
 -- ───────── 추천 후보 ─────────
--- status: new(고를 수 있음) → chosen(레슨으로 만듦) / skipped(별로예요). new가 3개보다 적으면 에이전트가 채운다
+-- status: new(고를 수 있음) → chosen(레슨으로 만듦) / skipped(별로예요). Home의 [추천 받기]로만 채운다
 create table if not exists public.recommendations (
   id bigint generated always as identity primary key,
   for_date date not null,
@@ -187,6 +187,20 @@ alter table public.word_cache enable row level security;
 drop policy if exists "owner manages word cache" on public.word_cache;
 create policy "owner manages word cache" on public.word_cache for all
   using (public.has_role('owner')) with check (public.has_role('owner'));
+
+-- ───────── 표 권한 (GRANT) ─────────
+-- 프로젝트에서 "새 표 자동 노출"이 꺼져 있으면 표 권한이 아예 없다.
+-- 로그인한 사용자(authenticated)에게만 표 권한을 주고, 누가 무엇을 볼지는 위의 RLS 규칙이 거른다.
+-- 로그인 안 한 사용자(anon)에게는 아무 권한도 주지 않는다.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.app_users, public.lessons, public.recommendations, public.jobs,
+  public.devices, public.stars, public.word_cache
+  to authenticated;
+revoke all on
+  public.app_users, public.lessons, public.recommendations, public.jobs,
+  public.devices, public.stars, public.word_cache
+  from anon;
 
 -- ───────── 역할 등록 (계정을 만든 뒤 한 번 실행) ─────────
 -- 대시보드 Authentication → Users 에서 두 계정을 만들고 이메일을 바꿔서 실행:

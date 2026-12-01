@@ -2,6 +2,6 @@
 // Supabase 대시보드 → Project Settings → API 에서 복사.
 // service_role 키는 절대 여기에 넣지 말 것.
 window.ES_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://fgumzabhyzajbzorvpia.supabase.co",
+  supabaseAnonKey: "sb_publishable_UuzT5hV26cRnReU2J94RwQ_AY_-_97T",
 };
