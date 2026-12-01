@@ -141,7 +141,7 @@ async function loadVideo() {
     custom.hidden = m !== "mine";
     hint.textContent = m === "auto"
       ? "Claude가 영상 전체에서 면접에 쓸 만한 구간 3~5개를 골라요."
-      : "영상을 보면서 슬라이더를 끌거나 버튼으로 맞추세요. ⏱ 지금 = 지금 재생 위치. 이 구간들로만 레슨을 만들어요 (구간당 최대 10분).";
+      : "숫자를 위아래로 굴려서 시작과 끝을 고르세요. 멈추면 영상이 그 시점으로 가요. ⏱ 지금 = 지금 재생 위치. 이 구간들로만 레슨을 만들어요 (구간당 최대 10분).";
     if (m === "mine" && !add.pickers.length) addPicker();
   }
   setMode("auto");

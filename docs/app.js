@@ -76,7 +76,7 @@
    * 반환: { el, value(): {start, end} }
    */
   ES.rangePicker = (host, { start = 0, end = null, maxLen = 600, minLen = 15, label = "" } = {}) => {
-    const { h, fmt } = ES;
+    const { h } = ES;
     const dur = () => { const d = Math.floor(host.duration() || 0); return d > 0 ? d : 3600; }; // 영상 로딩 전엔 1시간으로 가정
     let a = Math.floor(start), b = Math.floor(end ?? start + 180);
     const clamp = () => {
@@ -84,36 +84,94 @@
       a = Math.max(0, Math.min(a, D - minLen));
       b = Math.max(a + minLen, Math.min(b, D, a + maxLen));
     };
-    const row = (which) => {
-      const time = h("button", { class: "rp-time", type: "button", title: "이 시점으로 이동" });
-      const slider = h("input", { type: "range", min: "0", step: "1", class: "rp-slider", "aria-label": which === "a" ? "시작" : "끝" });
+    const side = (which) => {
       const set = (v, seek = true) => {
         if (which === "a") { a = v; if (b - a > maxLen) b = a + maxLen; if (b < a + minLen) b = a + minLen; }
         else { b = v; if (b - a > maxLen) a = b - maxLen; if (b < a + minLen) a = b - minLen; }
         clamp(); paint();
         if (seek) host.seek(which === "a" ? a : b);
       };
-      const nudge = (d) => h("button", { class: "rp-nudge", type: "button", onclick: () => set((which === "a" ? a : b) + d) }, (d > 0 ? "+" : "−") + Math.abs(d));
-      slider.addEventListener("input", () => set(+slider.value, false));
-      slider.addEventListener("change", () => host.seek(+slider.value));
-      time.addEventListener("click", () => host.seek(which === "a" ? a : b));
+      const wheel = timeWheel((v) => set(v), which === "a" ? "시작" : "끝");
       const now = h("button", { class: "rp-now", type: "button", onclick: () => {
         const t = host.now(); if (t == null) return ES.toast("플레이어 준비 중이에요"); set(Math.floor(t), false);
       } }, "⏱ 지금");
-      const el = h("div", { class: "rp-row" },
-        h("div", { class: "rp-head" }, h("span", { class: "rp-label" }, which === "a" ? "시작" : "끝"), time),
-        slider,
-        h("div", { class: "rp-btns" }, nudge(-30), nudge(-5), nudge(5), nudge(30), now));
-      return { el, paint: () => { slider.max = String(dur()); const v = which === "a" ? a : b; slider.value = String(v); time.textContent = fmt(v); } };
+      const el = h("div", { class: "rp-side" }, h("div", { class: "rp-label" }, which === "a" ? "시작" : "끝"), wheel.el, now);
+      return { el, paint: (smooth) => wheel.show(which === "a" ? a : b, dur(), smooth) };
     };
-    const ra = row("a"), rb = row("b");
+    const ra = side("a"), rb = side("b");
     const len = h("span", { class: "rp-len" });
     const play = h("button", { class: "pill", type: "button", onclick: () => host.playRange(a, b) }, "▶ 이 구간 재생");
-    function paint() { ra.paint(); rb.paint(); const L = b - a; len.textContent = `${Math.floor(L / 60)}분 ${L % 60}초`; }
-    clamp(); paint();
-    const el = h("div", { class: "rp" }, label ? h("div", { class: "rp-title" }, label) : null, ra.el, rb.el, h("div", { class: "rp-foot" }, len, play));
-    return { el, value: () => ({ start: a, end: b }), refresh: () => { clamp(); paint(); } };
+    function paint(smooth = true) { ra.paint(smooth); rb.paint(smooth); const L = b - a; len.textContent = `${Math.floor(L / 60)}분 ${L % 60}초`; }
+    clamp(); paint(false);
+    const el = h("div", { class: "rp" }, label ? h("div", { class: "rp-title" }, label) : null,
+      h("div", { class: "rp-pair" }, ra.el, rb.el), h("div", { class: "rp-foot" }, len, play));
+    return { el, value: () => ({ start: a, end: b }), refresh: () => { clamp(); paint(false); } };
   };
+
+  /* 아이폰 알람처럼 굴려서 고르는 시간 휠: [시] : 분 : 초. 멈추면 onChange(초) */
+  const ITEM = 40;
+  function wheelCol(onSettle, aria) {
+    const col = ES.h("div", { class: "wh-col", role: "listbox", "aria-label": aria, tabindex: "0" });
+    let cur = 0, n = 0, timer = null, quietUntil = 0;
+    const mark = () => col.querySelectorAll(".wh-item").forEach((it, i) => it.classList.toggle("sel", i === cur));
+    col.addEventListener("scroll", () => {
+      if (Date.now() < quietUntil) return; // 코드가 움직이는 중
+      clearTimeout(timer);
+      timer = setTimeout(() => { const i = Math.max(0, Math.min(n - 1, Math.round(col.scrollTop / ITEM))); if (i !== cur) { cur = i; mark(); onSettle(i); } }, 140);
+    });
+    col.addEventListener("click", (e) => { const it = e.target.closest(".wh-item"); if (it) { cur = +it.dataset.i; api.to(cur, true); onSettle(cur); } });
+    col.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+      if (d) { e.preventDefault(); const i = Math.max(0, Math.min(n - 1, cur + d)); cur = i; api.to(i, true); onSettle(i); }
+    });
+    const api = {
+      el: col,
+      fill(count, label) {
+        if (count === n) return;
+        n = count;
+        col.replaceChildren(ES.h("div", { class: "wh-pad" }),
+          ...Array.from({ length: n }, (_, i) => ES.h("div", { class: "wh-item", "data-i": i, role: "option" }, label(i))),
+          ES.h("div", { class: "wh-pad" }));
+      },
+      to(i, smooth) {
+        cur = i; mark();
+        let tries = 0;
+        const apply = () => {
+          // 화면에 붙기 전(또는 숨김 상태)에는 스크롤이 먹지 않으니 붙을 때까지 기다린다
+          if (!col.isConnected || !col.clientHeight) { if (tries++ < 600) requestAnimationFrame(apply); return; }
+          if (cur !== i || Math.abs(col.scrollTop - i * ITEM) < 1) return;
+          quietUntil = Date.now() + (smooth ? 450 : 120);
+          col.scrollTo({ top: i * ITEM, behavior: smooth ? "smooth" : "auto" });
+        };
+        apply();
+      },
+    };
+    return api;
+  }
+  function timeWheel(onChange, aria) {
+    const p2 = (i) => String(i).padStart(2, "0");
+    const hC = wheelCol((i) => emit("h", i), aria + " 시"), mC = wheelCol((i) => emit("m", i), aria + " 분"), sC = wheelCol((i) => emit("s", i), aria + " 초");
+    const hSep = ES.h("span", { class: "wh-sep" }, ":");
+    const el = ES.h("div", { class: "wh" }, hC.el, hSep, mC.el, ES.h("span", { class: "wh-sep" }, ":"), sC.el);
+    let hh = 0, mm = 0, ss = 0, hasH = false;
+    function emit(which, i) {
+      if (which === "h") hh = i; else if (which === "m") mm = i; else ss = i;
+      onChange(hasH ? hh * 3600 + mm * 60 + ss : mm * 60 + ss);
+    }
+    return {
+      el,
+      show(v, D, smooth) {
+        hasH = D >= 3600;
+        hC.el.hidden = hSep.hidden = !hasH;
+        if (hasH) { hC.fill(Math.floor(D / 3600) + 1, (i) => String(i)); mC.fill(60, p2); }
+        else mC.fill(Math.floor(D / 60) + 1, p2);
+        sC.fill(60, p2);
+        hh = Math.floor(v / 3600); mm = hasH ? Math.floor(v / 60) % 60 : Math.floor(v / 60); ss = v % 60;
+        if (hasH) hC.to(hh, smooth);
+        mC.to(mm, smooth); sC.to(ss, smooth);
+      },
+    };
+  }
 
   /** Edge Function 호출. 실패하면 사람이 읽을 수 있는 메시지로 throw */
   ES.callFn = async (name, body) => {

@@ -538,7 +538,7 @@ function openAddSegment() {
   const form = h("form", { class: "sheet-in" },
     h("div", { class: "kind" }, "구간 직접 추가"),
     h("h3", {}, "공부할 구간"),
-    h("div", { class: "hint-word" }, "슬라이더를 끌거나 버튼으로 맞추세요. 위 영상이 그 시점으로 움직여요. ⏱ 지금 = 지금 재생 위치. 최대 10분."),
+    h("div", { class: "hint-word" }, "숫자를 위아래로 굴려서 고르세요. 멈추면 위 영상이 그 시점으로 가요. ⏱ 지금 = 지금 재생 위치. 최대 10분."),
     picker.el,
     h("div", { class: "hint-word" }, "만들면 AI가 핵심 문장·해석·발음·표현 카드를 달아 줘요."),
     h("div", { class: "acts" }, go, h("button", { class: "pill", type: "button", onclick: closeSheet }, "취소")));
