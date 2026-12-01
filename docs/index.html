@@ -33,7 +33,8 @@ h2 .count { font-size: 15px; color: var(--muted); font-weight: 500; margin-left:
 .item a.body b { font-size: 16px; font-weight: 650; line-height: 1.35; }
 .item a.body span { font-size: 14px; color: var(--muted); }
 .item.done a.body b { color: var(--muted); }
-.item .new { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.item .new { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 6px; margin-right: 6px; }
+.item .resume { color: var(--accent); font-weight: 600; }
 .item.leaving { opacity: 0; transform: translateX(16px); transition: opacity .2s, transform .2s; }
 .empty { padding: 20px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--muted); font-size: 15px; display: grid; gap: 12px; justify-items: start; }
 
@@ -52,8 +53,7 @@ details.done-box > .list { margin-top: 8px; }
 .job .act { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 4px; }
 .job.error { border-color: var(--danger); }
 .job.error .sub { color: var(--danger); }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .3; } }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; }
 
 /* 새 레슨 */
 .makers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -69,8 +69,9 @@ details.done-box > .list { margin-top: 8px; }
 .rec .meta b { color: var(--accent); font-weight: 700; }
 .rec h3 { font: 700 18px/1.35 var(--f-body); margin: 0; letter-spacing: -.01em; }
 .rec .show { font-size: 14px; color: var(--muted); margin-top: -6px; }
-.rec .reason { margin: 0; font-size: 15px; color: var(--ink-2); }
-.rec .facts { display: grid; gap: 4px; font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.rec .reason { margin: 0; font-size: 15px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rec .facts { font-size: 14px; color: var(--muted); }
+.rec .expr { font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .rec .facts b { color: var(--ink); font-weight: 600; }
 .rec .acts .pill.primary { flex: 1; }
 .rec .acts .link-btn { margin-left: auto; padding-inline: 8px; }
@@ -84,7 +85,7 @@ form.add .url-row input { flex: 1; min-width: 0; }
 .pick { display: grid; gap: 8px; }
 
 footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
-@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .item.leaving { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .item.leaving { transition: none; } }
 </style>
 </head>
 <body>
@@ -182,7 +183,7 @@ async function loadVideo() {
   try {
     add.player = await ES.ytPlayer(holder, vid);
     add.pickers.forEach((p) => p.refresh());
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(ES.errText(e)); }
 }
 loadBtn.addEventListener("click", loadVideo);
 urlIn.addEventListener("paste", () => setTimeout(loadVideo, 0));
@@ -191,6 +192,7 @@ addForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!add) return loadVideo();
   const payload = { url: `https://www.youtube.com/watch?v=${add.vid}`, video_id: add.vid };
+  try { const t = add.player?.getVideoData?.().title; if (t) payload.title = t; } catch (e2) { /* 제목 없음 */ }
   if (add.mode === "mine") payload.segments = add.pickers.map((p) => p.value()).sort((x, y) => x.start - y.start);
   if (await queueBuild(payload)) closeAdd();
 });
@@ -219,11 +221,17 @@ function lessonItem(l) {
   const done = !!l.meta?.done_at;
   const isNew = !done && Date.now() - new Date(l.created_at) < 24 * 3600e3;
   const sub = [l.meta?.show, ES.levelText(l.meta?.level), done ? `${l.meta.done_at.slice(5, 10).replace("-", "/")} 완료` : null].filter(Boolean).join(" · ");
+  // 이어 보기 (이 기기에서 마지막으로 들은 문장)
+  let pos = null;
+  try { pos = JSON.parse(localStorage.getItem("es-pos:" + l.id) || "null"); } catch (e) { /* 무시 */ }
+  const href = `lesson.html?id=${encodeURIComponent(l.id)}` + (pos && !done ? `&t=${Math.floor(pos.t)}#${pos.seg}` : "");
   const row = h("div", { class: "item" + (done ? " done" : "") },
     h("button", { class: "check", type: "button", "aria-label": done ? "학습 중으로 되돌리기" : "학습 완료로 표시", "aria-pressed": String(done),
       onclick: () => toggleDone(l, row) }, icon(done ? "done" : "circle")),
-    h("a", { class: "body", href: `lesson.html?id=${encodeURIComponent(l.id)}` },
-      h("b", {}, l.title, isNew ? h("span", { class: "new" }, "NEW") : null), h("span", {}, sub || " ")),
+    h("a", { class: "body", href },
+      h("b", {}, l.title),
+      h("span", {}, isNew ? h("span", { class: "new" }, "NEW") : null,
+        pos && !done ? h("span", { class: "resume" }, `이어서 · 구간 ${pos.n} · ${fmt(pos.t)}`) : sub || " ")),
     h("button", { class: "icon-btn", type: "button", "aria-label": "레슨 메뉴", onclick: () => lessonMenu(l) }, icon("more")));
   return row;
 }
@@ -245,11 +253,11 @@ async function toggleDone(l, row) {
   const done = !l.meta?.done_at;
   try {
     l.meta = await ES.setLessonDone(l.id, l.meta, done);
-  } catch (e) { return toast("저장하지 못했어요: " + e.message); }
+  } catch (e) { return toast("저장하지 못했어요: " + ES.errText(e)); }
   row.classList.add("leaving");
   setTimeout(renderLessons, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
   toast(done ? "학습 완료로 옮겼어요" : "학습 중으로 되돌렸어요", { label: "되돌리기", fn: async () => {
-    try { l.meta = await ES.setLessonDone(l.id, l.meta, !done); renderLessons(); } catch (e) { toast("되돌리지 못했어요: " + e.message); }
+    try { l.meta = await ES.setLessonDone(l.id, l.meta, !done); renderLessons(); } catch (e) { toast("되돌리지 못했어요: " + ES.errText(e)); }
   } });
 }
 function lessonMenu(l) {
@@ -263,7 +271,7 @@ function lessonMenu(l) {
       await ES.deleteLesson(l.id);
       lessons = lessons.filter((x) => x !== l);
       ES.closeSheet(); renderLessons(); toast("삭제했어요");
-    } catch (e) { del.disabled = false; toast("삭제하지 못했어요: " + e.message); }
+    } catch (e) { del.disabled = false; toast("삭제하지 못했어요: " + ES.errText(e)); }
   });
   ES.openSheet([
     h("div", { class: "kind" }, done ? "학습 완료" : "학습 중"),
@@ -310,24 +318,24 @@ async function loadRecs() {
   recsEl.replaceChildren(h("div", { class: "small muted" }, `추천 후보 ${data.length}개 · 미리 보고 마음에 들면 [이걸로 학습]`), ...data.map((r) => {
     const ready = have.has(r.video_id);
     const box = h("div", { class: "preview", hidden: openPreview !== r.id });
+    // 나올 표현은 미리 볼 때만 (카드를 짧게)
+    const expr = r.preview ? h("div", { class: "expr", hidden: openPreview !== r.id }, "나올 표현 ", h("b", {}, r.preview)) : null;
     const pv = h("button", { class: "pill", type: "button" });
     const paintPv = () => pv.replaceChildren(box.hidden ? icon("play") : icon("x"), box.hidden ? "미리 보기" : "닫기");
     pv.addEventListener("click", () => {
       if (!box.firstChild) box.append(h("iframe", {
         src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`,
         title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, loading: "lazy" }));
-      box.hidden = !box.hidden; openPreview = box.hidden ? null : r.id; paintPv();
+      box.hidden = !box.hidden; if (expr) expr.hidden = box.hidden; openPreview = box.hidden ? null : r.id; paintPv();
     });
     if (openPreview === r.id) box.append(h("iframe", { src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`, title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true }));
     paintPv();
     return h("article", { class: "rec" },
-      h("div", { class: "meta" }, h("b", {}, r.category || ""), [ES.levelText(r.level), r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"].filter(Boolean).map((x) => " · " + x).join("")),
+      h("div", { class: "meta" }, h("b", {}, r.category || ""), [ES.levelText(r.level), ES.accentText(r.accent), r.subs === "manual" ? "사람 자막" : "자동 자막"].filter(Boolean).map((x) => " · " + x).join("")),
       h("h3", {}, r.title), r.show ? h("div", { class: "show" }, r.show) : null,
       r.reason ? h("p", { class: "reason" }, r.reason) : null,
-      h("div", { class: "facts" },
-        h("div", {}, "구간 ", h("b", { class: "mono" }, `${fmt(r.seg_start)}–${fmt(r.seg_end)}`), ` · ${Math.round((r.seg_end - r.seg_start) / 60)}분`),
-        r.preview ? h("div", {}, "나올 표현 ", h("b", {}, r.preview)) : null),
-      box,
+      h("div", { class: "facts" }, "구간 ", h("b", { class: "mono" }, `${fmt(r.seg_start)}–${fmt(r.seg_end)}`), ` · ${Math.round((r.seg_end - r.seg_start) / 60)}분`),
+      box, expr,
       h("div", { class: "acts" },
         ready
           ? h("a", { class: "pill primary", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
@@ -341,7 +349,7 @@ async function loadRecs() {
   }));
 }
 async function choose(r) {
-  const ok = await queueBuild({ url: r.url, video_id: r.video_id, start: r.seg_start, end: r.seg_end, rec_id: r.id });
+  const ok = await queueBuild({ url: r.url, video_id: r.video_id, start: r.seg_start, end: r.seg_end, rec_id: r.id, title: r.title });
   if (ok) { await sb.from("recommendations").update({ status: "chosen" }).eq("id", r.id); if (openPreview === r.id) openPreview = null; refresh(); }
 }
 
@@ -355,7 +363,7 @@ async function loadJobs() {
   const anyOn = onlineDevices().length > 0;
   jobsEl.replaceChildren(...jobs.map((j) => {
     const p = j.payload || {};
-    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
+    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : (lessons.find((l) => l.id === p.video_id)?.title || p.title || "YouTube 영상");
     let sub = "", act = null;
     if (j.status === "queued") {
       sub = anyOn ? "곧 시작해요" : "켜진 기기를 기다리는 중";
@@ -378,7 +386,7 @@ async function queueBuild(payload) {
   if (lessons.some((l) => l.id === payload.video_id)) { location.href = `lesson.html?id=${payload.video_id}`; return false; }
   if (jobs.some((j) => j.kind === "build_lesson" && ["queued", "running"].includes(j.status) && j.payload?.video_id === payload.video_id)) { toast("이미 만드는 중이에요"); return false; }
   const { error } = await sb.from("jobs").insert({ kind: "build_lesson", payload });
-  if (error) { toast("요청 실패: " + error.message); return false; }
+  if (error) { toast("요청 실패: " + ES.errText(error)); return false; }
   toast(onlineDevices().length ? "요청했어요. 보통 5~15분 걸려요." : "요청했어요. 기기가 켜지면 만들어져요.");
   refresh();
   return true;
@@ -386,13 +394,13 @@ async function queueBuild(payload) {
 async function requestRecs() {
   if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("후보를 이미 찾는 중이에요");
   const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { need: 3 } });
-  if (error) toast("요청 실패: " + error.message);
+  if (error) toast("요청 실패: " + ES.errText(error));
   else { toast(onlineDevices().length ? "추천을 찾고 있어요. 몇 분 걸려요." : "요청했어요. 기기가 켜지면 찾기 시작해요."); refresh(); }
 }
 async function retry(j) {
   const { auto, ...payload } = j.payload || {};
   const { error } = await sb.from("jobs").insert({ kind: j.kind, payload });
-  if (error) return toast("요청 실패: " + error.message);
+  if (error) return toast("요청 실패: " + ES.errText(error));
   await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id);
   refresh();
 }

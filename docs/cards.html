@@ -20,7 +20,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .cs-top { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; margin-left: -10px; }
 .cs-top .name { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-top .pos { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; margin: 2px 0 0 10px; }
+.bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin: 2px 0 0 10px; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .25s ease-out; }
 .tally { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-left: 10px; font-variant-numeric: tabular-nums; }
 .tally .no { color: var(--warn); }
@@ -95,7 +95,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ── 데이터 ── */
 const rid = (r) => `${r.lesson_id}|${r.kind}|${r.key}`;
 const st = await sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(3000);
-if (st.error) return message("불러오지 못했어요: " + st.error.message);
+if (st.error) return message("불러오지 못했어요: " + ES.errText(st.error));
 const rows = st.data || [];
 let name = "카드", picked = [];
 if (setId === "w") { name = "단어·표현 전체"; picked = rows.filter((r) => r.kind === "w"); }
@@ -117,7 +117,7 @@ if (!picked.length) return message("이 세트에 카드가 없어요.");
 
 const toCard = (r) => {
   const d = r.data || {}, w = r.kind === "w";
-  return { id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? d.kind || "표현" : "문장",
+  return { id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? ES.kindText(d.kind) || "표현" : "문장",
     ex: w ? d.ex || "" : "", ctx: w ? d.ctx || "" : "", pron: w ? "" : d.pron || "" };
 };
 const all = picked.map(toCard);
@@ -140,6 +140,24 @@ const top = h("div", { class: "cs-top" },
 app.replaceChildren(h("div", { class: "cs" }, top, stage, acts));
 
 let deck = [], i = 0, past = [], known = new Set(), unknown = new Set(), round = 1, cardEl = null, flipped = false;
+/* 이어 하기: 이 기기에 진행 상황 저장 (세트·앞면이 같을 때만) */
+const SKEY = `es-cards-run:${setId}:${frontKo ? "ko" : "en"}`;
+function saveRun() {
+  try {
+    if (i >= deck.length) localStorage.removeItem(SKEY);
+    else localStorage.setItem(SKEY, JSON.stringify({ ids: deck.map((c) => c.id), i, known: [...known], unknown: [...unknown], round, at: Date.now() }));
+  } catch (e) { /* 무시 */ }
+}
+function loadRun() {
+  try {
+    const r = JSON.parse(localStorage.getItem(SKEY) || "null");
+    if (!r || Date.now() - r.at > 14 * 864e5) return null;
+    const map = new Map(all.map((c) => [c.id, c]));
+    const d = r.ids.map((x) => map.get(x)).filter(Boolean);
+    if (d.length !== r.ids.length || r.i <= 0 || r.i >= d.length) return null;
+    return { ...r, deck: d };
+  } catch (e) { return null; }
+}
 
 function start(cards) {
   deck = shuffle ? mix(cards) : cards.slice();
@@ -152,6 +170,7 @@ function paintTop() {
   fill.style.width = `${(i / deck.length) * 100}%`;
   noCnt.textContent = `모르겠어요 ${unknown.size}`; yesCnt.textContent = `알아요 ${known.size}`;
   undoBtn.disabled = !past.length || null;
+  saveRun();
 }
 
 function face(side, c) {
@@ -187,13 +206,18 @@ function show() {
   const c = deck[i];
   flipped = false;
   const tintY = h("div", { class: "tint yes" }, "알아요"), tintN = h("div", { class: "tint no" }, "모르겠어요");
-  cardEl = h("div", { class: "card", role: "button", tabindex: "0", "aria-label": "카드. 누르면 뒤집힘" },
+  cardEl = h("div", { class: "card", role: "button", tabindex: "0", "aria-roledescription": "카드", "aria-describedby": "card-help" },
     h("div", { class: "card-in" }, face("front", c), face("back", c)), tintY, tintN);
+  cardEl.querySelector(".face.back").setAttribute("aria-hidden", "true");
   swipe(cardEl, tintY, tintN);
-  stage.replaceChildren(cardEl);
+  stage.replaceChildren(cardEl, h("span", { id: "card-help", class: "sr-only" }, "누르면 뒤집혀요. 오른쪽 화살표는 알아요, 왼쪽은 모르겠어요."));
   cardEl.focus({ preventScroll: true });
 }
-function flip() { if (!cardEl) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped); }
+function flip() {
+  if (!cardEl) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped);
+  cardEl.querySelector(".face.front").setAttribute("aria-hidden", String(flipped));
+  cardEl.querySelector(".face.back").setAttribute("aria-hidden", String(!flipped));
+}
 
 function answer(ok, dir) {
   if (i >= deck.length || !cardEl) return;
@@ -267,7 +291,22 @@ function message(text) {
   app.replaceChildren(h("div", { class: "cs" }, h("div"), h("div", { class: "msg" }, h("p", {}, text), h("a", { class: "pill", href: back }, "단어장으로")), h("div")));
 }
 
-start(all);
+const run = loadRun();
+if (run) {
+  // 지난번에 하다 만 세트: 이어서 / 처음부터
+  acts.hidden = true; top.querySelector(".tally").hidden = true;
+  posEl.textContent = `${run.i} / ${run.deck.length}`;
+  fill.style.width = `${(run.i / run.deck.length) * 100}%`;
+  stage.replaceChildren(h("div", { class: "done" },
+    h("h1", {}, "하던 곳이 있어요"),
+    h("p", { class: "muted", style: "margin:0" }, `${run.deck.length}장 중 ${run.i}장까지 했어요 · 알아요 ${run.known.length} · 모르겠어요 ${run.unknown.length}`),
+    h("div", { class: "done-acts" },
+      h("button", { class: "pill primary wide", type: "button", onclick: () => {
+        deck = run.deck; i = run.i; past = []; known = new Set(run.known); unknown = new Set(run.unknown); round = run.round || 1;
+        acts.hidden = false; top.querySelector(".tally").hidden = false; show();
+      } }, `이어서 하기 (${run.i + 1}번째 카드부터)`),
+      h("button", { class: "pill wide", type: "button", onclick: () => start(all) }, "처음부터"))));
+} else start(all);
 })();
 </script>
 </body>

@@ -37,10 +37,10 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .wi.open .wi-main .ic { transform: rotate(90deg); }
 .wi.sent .wi-main b { font-weight: 500; font-size: 16px; line-height: 1.5; }
 /* 뜻 가리기: 누르기 전엔 뜻 자리에 가림막 */
-.hide .wi:not(.open) .mean { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
-.hide .wi:not(.open) .mean::after { content: "눌러서 뜻 보기"; color: var(--muted); font-size: 13px; position: absolute; }
-.hide .wi:not(.open) .mean { position: relative; }
-.hide .wi:not(.open) .mean::after { left: 8px; top: 50%; transform: translateY(-50%); }
+.hide .wi:not(.open):not(.shown) .mean { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
+.hide .wi:not(.open):not(.shown) .mean::after { content: "눌러서 뜻 보기"; color: var(--muted); font-size: 13px; position: absolute; }
+.hide .wi:not(.open):not(.shown) .mean { position: relative; }
+.hide .wi:not(.open):not(.shown) .mean::after { left: 8px; top: 50%; transform: translateY(-50%); }
 
 .wi-detail { display: grid; gap: 12px; padding: 0 16px 16px; }
 .wi-detail dl { display: grid; grid-template-columns: 64px 1fr; gap: 8px 10px; margin: 0; font-size: 15px; }
@@ -50,7 +50,7 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .wi-detail .src { font-size: 13px; color: var(--muted); }
 .wi-detail .acts .pill { min-height: 40px; padding: 0 12px; font-size: 14px; }
 .wi-detail .acts .del { margin-left: auto; color: var(--muted); }
-.say { display: inline-flex; vertical-align: middle; width: 36px; height: 36px; margin: -6px 0 -6px 2px; }
+.say { display: inline-flex; vertical-align: middle; width: 44px; height: 44px; margin: -10px 0; }
 
 .empty { padding: 24px 20px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--muted); font-size: 15px; display: grid; gap: 12px; justify-items: start; }
 .foot { display: grid; gap: 8px; }
@@ -92,6 +92,7 @@ try { await ES.requireOwner(app); } catch (e) { return; }
 const sb = ES.sb;
 
 let rows = [], titles = {}, tab = "w", query = "", openKey = null;
+const revealed = new Set(); // 뜻 가리기: 한 번 누르면 뜻만, 두 번째에 자세히
 let hide = false;
 try { hide = localStorage.getItem("es-words-hide") === "1"; } catch (e) { /* 저장소 없음 */ }
 
@@ -99,6 +100,7 @@ const countEl = h("span", { class: "count" });
 const tabW = h("button", { type: "button", role: "tab", onclick: () => setTab("w") });
 const tabS = h("button", { type: "button", role: "tab", onclick: () => setTab("s") });
 const tabC = h("button", { type: "button", role: "tab", onclick: () => setTab("sets") }, "카드 세트");
+const TABS = [["w", tabW], ["s", tabS], ["sets", tabC]];
 let sets = [], setsReady = true;
 const search = h("input", { type: "search", placeholder: "찾기 (영어·한글)", autocomplete: "off", "aria-label": "찾기" });
 const hideBtn = h("button", { class: "pill", type: "button", "aria-pressed": String(hide), onclick: () => setHide(!hide) }, "뜻 가리기");
@@ -117,6 +119,11 @@ app.replaceChildren(h("main", { class: "wrap" },
   tools, listEl, foot));
 
 new IntersectionObserver(([e]) => tools.classList.toggle("stuck", e.intersectionRatio < 1), { threshold: [1], rootMargin: "-1px 0px 0px 0px" }).observe(tools);
+tools.querySelector(".seg-ctl").addEventListener("keydown", (e) => {
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+  const k = (TABS.findIndex(([t]) => t === tab) + d + TABS.length) % TABS.length;
+  setTab(TABS[k][0]); TABS[k][1].focus();
+});
 search.addEventListener("input", () => { query = search.value.trim().toLowerCase(); render(); });
 
 function setTab(t) {
@@ -125,7 +132,7 @@ function setTab(t) {
   render();
 }
 function setHide(v) {
-  hide = v; hideBtn.setAttribute("aria-pressed", String(v)); openKey = null;
+  hide = v; hideBtn.setAttribute("aria-pressed", String(v)); openKey = null; revealed.clear();
   try { localStorage.setItem("es-words-hide", v ? "1" : "0"); } catch (e) { /* 무시 */ }
   render();
 }
@@ -146,6 +153,7 @@ function render() {
   tabW.textContent = `단어·표현 ${nW}`; tabS.textContent = `문장 ${nS}`;
   tabW.setAttribute("aria-selected", String(tab === "w")); tabS.setAttribute("aria-selected", String(tab === "s")); tabC.setAttribute("aria-selected", String(tab === "sets"));
   filterRow.hidden = tab === "sets";
+  TABS.forEach(([t, b]) => b.setAttribute("tabindex", t === tab ? "0" : "-1"));
   if (tab === "sets") { foot.hidden = true; return renderSets(); }
   const items = visible();
   copyBtn.disabled = !items.length || null;
@@ -165,9 +173,12 @@ function render() {
 
 function item(r) {
   const d = r.data || {}, k = rid(r), open = openKey === k, isW = r.kind === "w";
-  const el = h("div", { class: "wi" + (isW ? "" : " sent") + (open ? " open" : "") });
-  const main = h("button", { class: "wi-main", type: "button", "aria-expanded": String(open), onclick: () => { openKey = open ? null : k; render(); } },
-    h("div", {}, h("b", {}, isW ? d.phrase : d.text), isW && d.kind ? h("span", { class: "kind" }, d.kind) : null),
+  const el = h("div", { class: "wi" + (isW ? "" : " sent") + (open ? " open" : "") + (revealed.has(k) ? " shown" : "") });
+  const main = h("button", { class: "wi-main", type: "button", "aria-expanded": String(open), onclick: () => {
+    if (hide && !open && !revealed.has(k)) { revealed.add(k); el.classList.add("shown"); return; }
+    openKey = open ? null : k; render();
+  } },
+    h("div", {}, h("b", {}, isW ? d.phrase : d.text), isW && d.kind ? h("span", { class: "kind" }, ES.kindText(d.kind)) : null),
     h("div", { class: "mean" }, d.ko || (isW ? "(뜻 없음)" : "(해석 없음)")),
     icon("chevron"));
   el.append(main);
@@ -197,10 +208,10 @@ async function remove(r) {
   const before = rows;
   rows = rows.filter((x) => x !== r); openKey = null; render();
   const { error } = await sb.from("stars").delete().match({ lesson_id: r.lesson_id, kind: r.kind, key: r.key });
-  if (error) { rows = before; render(); return toast("지우지 못했어요: " + error.message); }
+  if (error) { rows = before; render(); return toast("지우지 못했어요: " + ES.errText(error)); }
   toast("지웠어요", { label: "되돌리기", fn: async () => {
     const { error: e2 } = await sb.from("stars").upsert({ lesson_id: r.lesson_id, kind: r.kind, key: r.key, data: r.data }, { onConflict: "lesson_id,kind,key" });
-    if (e2) return toast("되돌리지 못했어요: " + e2.message);
+    if (e2) return toast("되돌리지 못했어요: " + ES.errText(e2));
     rows = [...rows, r].sort(byNew); render();
   } });
 }
@@ -301,7 +312,7 @@ function editSet(set) {
   const kindRow = h("div", { class: "seg-choice" });
   const find = h("input", { type: "search", placeholder: "찾기", autocomplete: "off", "aria-label": "찾기", style: "min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;width:100%" });
   const paintKinds = () => kindRow.replaceChildren(...[["all", "전체"], ["w", "단어·표현"], ["s", "문장"]].map(([k, l]) =>
-    h("button", { class: "pill", type: "button", "aria-pressed": String(kind === k), style: "min-height:36px;font-size:14px", onclick: () => { kind = k; paintKinds(); paintList(); } }, l)));
+    h("button", { class: "pill", type: "button", "aria-pressed": String(kind === k), style: "font-size:14px", onclick: () => { kind = k; paintKinds(); paintList(); } }, l)));
   const shown = () => rows.filter((r) => kind === "all" || r.kind === kind).filter((r) => {
     if (!q) return true; const d = r.data || {};
     return [d.phrase, d.text, d.ko].some((x) => x && String(x).toLowerCase().includes(q));
@@ -318,7 +329,7 @@ function editSet(set) {
     }) : [h("div", { class: "pick-row", style: "grid-template-columns:1fr;color:var(--muted)" }, "맞는 항목이 없어요")]));
   }
   find.addEventListener("input", () => { q = find.value.trim().toLowerCase(); paintList(); });
-  const allBtn = h("button", { class: "link-btn", type: "button", style: "padding:6px 4px;min-height:36px" }, "보이는 것 모두 선택");
+  const allBtn = h("button", { class: "link-btn", type: "button", style: "padding:6px 4px" }, "보이는 것 모두 선택");
   allBtn.addEventListener("click", () => { shown().forEach((r) => chosen.add(rid(r))); paintList(); });
   save.addEventListener("click", async () => {
     const name = nameIn.value.trim() || `세트 ${new Date().toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}`;
@@ -328,7 +339,7 @@ function editSet(set) {
     const res = set
       ? await sb.from("study_sets").update({ name, items, updated_at: now }).eq("id", set.id).select("id")
       : await sb.from("study_sets").insert({ name, items }).select("id");
-    if (res.error) { save.disabled = false; return toast("저장하지 못했어요: " + res.error.message); }
+    if (res.error) { save.disabled = false; return toast("저장하지 못했어요: " + ES.errText(res.error)); }
     await loadSets(); ES.closeSheet(); tab = "sets"; render();
     toast(set ? "세트를 저장했어요" : `‘${name}’ 세트를 만들었어요`);
   });
@@ -348,7 +359,7 @@ function editSet(set) {
 
 async function deleteSet(set) {
   const { error } = await sb.from("study_sets").delete().eq("id", set.id);
-  if (error) return toast("삭제하지 못했어요: " + error.message);
+  if (error) return toast("삭제하지 못했어요: " + ES.errText(error));
   ES.closeSheet(); await loadSets(); render();
   toast("세트를 삭제했어요 (카드는 단어장에 그대로 있어요)", { label: "되돌리기", fn: async () => {
     await sb.from("study_sets").insert({ name: set.name, items: set.items }); await loadSets(); render();
@@ -360,7 +371,7 @@ const [st, ls] = await Promise.all([
   sb.from("stars").select("lesson_id,kind,key,data,created_at").order("created_at", { ascending: false }).limit(2000),
   sb.from("lessons").select("id,title"),
 ]);
-if (st.error) { listEl.replaceChildren(h("div", { class: "empty" }, "불러오지 못했어요: " + st.error.message)); return; }
+if (st.error) { listEl.replaceChildren(h("div", { class: "empty" }, "불러오지 못했어요: " + ES.errText(st.error))); return; }
 rows = (st.data || []).sort(byNew);
 for (const l of ls.data || []) titles[l.id] = l.title;
 if (!rows.some((r) => r.kind === "w") && rows.some((r) => r.kind === "s")) tab = "s";

@@ -84,7 +84,7 @@
     const scrim = ES.h("div", { class: "scrim", hidden: true });
     const inner = ES.h("div", { class: "sheet-in" });
     const grab = ES.h("div", { class: "grab", "aria-hidden": "true" });
-    const sheet = ES.h("div", { class: "sheet", hidden: true, role: "dialog", "aria-modal": "true" }, grab, inner);
+    const sheet = ES.h("div", { class: "sheet", hidden: true, role: "dialog", "aria-modal": "true", tabindex: "-1" }, grab, inner);
     document.body.append(scrim, sheet);
     scrim.addEventListener("click", () => ES.closeSheet());
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) ES.closeSheet(); });
@@ -127,7 +127,12 @@
     scrim.classList.toggle("clear", !!opts.clear);
     sheet.style.transition = ""; sheet.style.transform = "";
     sheet.scrollTop = 0;
+    // 화면 읽기: 시트 이름 = 첫 제목, 열면 시트로 초점, 닫으면 원래 자리로
+    const title = inner.querySelector("h3") || inner.querySelector(".kind");
+    sheet.setAttribute("aria-label", opts.label || (title ? title.textContent : "상세"));
+    ES.openSheet.returnTo = sheet.hidden ? document.activeElement : ES.openSheet.returnTo;
     sheet.hidden = false; scrim.hidden = false;
+    if (!opts.clear) sheet.focus({ preventScroll: true });
     ES.openSheet.onClose = opts.onClose || null;
     return inner;
   };
@@ -136,7 +141,34 @@
     sheetEls.sheet.hidden = true; sheetEls.scrim.hidden = true;
     sheetEls.sheet.style.transform = ""; sheetEls.sheet.style.transition = "";
     const f = ES.openSheet.onClose; ES.openSheet.onClose = null;
+    const back = ES.openSheet.returnTo; ES.openSheet.returnTo = null;
+    if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
     if (f) f();
+  };
+
+  /** 표현 종류 → 한글 */
+  const KINDS = { word: "단어", "phrasal verb": "구동사", idiom: "관용구", collocation: "함께 쓰는 말", "discourse marker": "담화 표지" };
+  ES.kindText = (k) => KINDS[String(k || "").toLowerCase()] || k || "";
+  /** 억양 국기 → 글자 (윈도우에선 국기가 us/GB로 보임) */
+  ES.accentText = (a) => {
+    const s = String(a || "");
+    if (!s) return "";
+    if (s.includes("🇺🇸")) return "미국 발음";
+    if (s.includes("🇬🇧")) return "영국 발음";
+    if (s.includes("🇦🇺")) return "호주 발음";
+    if (s.includes("🇨🇦")) return "캐나다 발음";
+    return s === "기타" ? "기타 억양" : s;
+  };
+  /** 오류 → 사람이 읽을 한글 (원문은 콘솔로) */
+  ES.errText = (e) => {
+    const m = String((e && e.message) || e || "");
+    console.error(e);
+    if (/failed to fetch|network|load failed/i.test(m)) return "인터넷 연결을 확인해 주세요";
+    if (/jwt|expired|not authenticated|invalid claim/i.test(m)) return "로그인이 만료됐어요. 새로고침해 주세요";
+    if (/permission|row-level|rls|권한/i.test(m)) return "권한이 없어요 (로그인 계정을 확인해 주세요)";
+    if (/duplicate|unique/i.test(m)) return "이미 있어요";
+    if (/[가-힣]/.test(m) && m.length < 80) return m; // 이미 한글로 쓴 우리 메시지
+    return "잠시 후 다시 시도해 주세요";
   };
 
   /** 난이도 ⭐ 개수 → 글자 (★는 '저장' 표시에만 쓴다) */
@@ -359,7 +391,7 @@
           location.reload();
         }
       } catch (ex) {
-        err.textContent = /signups not allowed|not found/i.test(ex.message) ? "등록되지 않은 이메일이에요." : `로그인 실패: ${ex.message}`;
+        err.textContent = /signups not allowed|not found/i.test(ex.message) ? "등록되지 않은 이메일이에요." : `로그인 실패: ${ES.errText(ex)}`;
       } finally { btn.disabled = false; }
     });
     mount.replaceChildren(ES.h("div", { class: "login" },
