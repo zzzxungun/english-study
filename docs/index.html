@@ -3,52 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Speaking Lessons</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<meta name="robots" content="noindex,nofollow">
+<title>Speaking Home</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
 <style>
-:root {
-  --bg: #f3f5f7; --surface: #ffffff; --ink: #16202a; --muted: #5a6673; --line: #dde2e8; --accent: #0d6b8a;
-  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0e1215; --surface: #161c21; --ink: #e6ebef; --muted: #98a4ae; --line: #2a333a; --accent: #5cc3e0; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --bg: #0e1215; --surface: #161c21; --ink: #e6ebef; --muted: #98a4ae; --line: #2a333a; --accent: #5cc3e0; color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--f-body); }
-.wrap { max-width: 720px; margin: 0 auto; padding-block: calc(28px + env(safe-area-inset-top, 0px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 800 34px/1.1 var(--f-display); margin: 0 0 6px; }
-p { margin: 0 0 20px; color: var(--muted); }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-a.card { display: grid; gap: 4px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none; }
-a.card:hover, a.card:focus-visible { border-color: var(--accent); outline: none; }
-a.card b { font: 800 20px/1.2 var(--f-display); }
-a.card span { font-size: 14px; color: var(--muted); }
-a.card small { font: 12px var(--f-mono); color: var(--accent); }
+/* 레이아웃: 한 칼럼. 위에서부터 오늘 → 진행 중 작업 → 직접 추가 → 내 레슨 */
+main.wrap { padding-block: calc(24px + env(safe-area-inset-top, 0px)) 48px; display: grid; gap: 28px; }
+.top { display: grid; gap: 10px; }
+.top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.devices { display: flex; flex-wrap: wrap; gap: 6px; }
+.dev { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dev.on .dot { background: var(--ok); }
+.dev.on { color: var(--ink); }
+.dev.busy .dot { background: var(--warn); }
+section { display: grid; gap: 12px; }
+h2 { font: 800 20px/1.2 var(--f-display); margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cards { display: grid; gap: 12px; }
+.rec { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.rec.chosen { border-color: var(--accent); }
+.rec.skipped { opacity: .55; }
+.rec .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 12px var(--f-mono); color: var(--muted); }
+.rec .meta .cat { color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.rec h3 { font: 800 19px/1.25 var(--f-display); margin: 0; overflow-wrap: anywhere; }
+.rec .show { font-size: 14px; color: var(--muted); }
+.rec .reason { margin: 0; font-size: 15px; }
+.rec dl { display: grid; grid-template-columns: 72px 1fr; gap: 4px 8px; margin: 0; font-size: 14px; }
+.rec dt { color: var(--muted); }
+.rec dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.rec .acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.empty { padding: 18px; border-radius: 14px; border: 1px dashed var(--line); display: grid; gap: 10px; justify-items: start; color: var(--muted); }
+.jobs { display: grid; gap: 8px; }
+.job { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.job .what { min-width: 0; overflow-wrap: anywhere; }
+.job .what small { display: block; color: var(--muted); }
+.badge { font: 12px var(--f-mono); padding: 3px 8px; border-radius: 6px; background: var(--bg); white-space: nowrap; }
+.badge.running { background: var(--star-soft); color: var(--warn); }
+.badge.done { color: var(--ok); }
+.badge.error { color: var(--danger); }
+form.add { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+form.add .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lessons { display: grid; gap: 8px; }
+a.lesson { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+a.lesson:hover, a.lesson:focus-visible { border-color: var(--accent); }
+a.lesson b { font-size: 16px; }
+a.lesson small { font: 12px var(--f-mono); color: var(--muted); }
+footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <h1>Speaking Lessons</h1>
-  <p>팟캐스트 구간으로 하는 하루 30분 스피킹 연습</p>
-  <ul id="list"><li><span>불러오는 중…</span></li></ul>
-</main>
+<div id="app"><main class="wrap"><p class="muted">불러오는 중…</p></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 <script>
-fetch("lessons/index.json").then((r) => r.json()).then((items) => {
-  const ul = document.getElementById("list"); ul.replaceChildren();
-  items.slice().reverse().forEach((it) => {
-    const a = document.createElement("a");
-    a.className = "card"; a.href = "lesson.html?id=" + encodeURIComponent(it.id);
-    const s = document.createElement("small"); s.textContent = `${it.added} · ${it.category} · ${it.level} · ${it.accent}`;
-    const b = document.createElement("b"); b.textContent = it.title;
-    const sp = document.createElement("span"); sp.textContent = `${it.show} · 추천 구간 ${it.segments}개`;
-    a.append(s, b, sp);
-    const li = document.createElement("li"); li.append(a); ul.append(li);
-  });
-}).catch(() => { document.getElementById("list").textContent = "목록을 불러오지 못했어요."; });
+(async () => {
+"use strict";
+const { h, fmt, toast } = ES;
+const app = document.getElementById("app");
+let session;
+try { session = await ES.requireOwner(app); } catch (e) { return; }
+const sb = ES.sb;
+
+const main = h("main", { class: "wrap" });
+app.replaceChildren(main);
+const devicesEl = h("div", { class: "devices" });
+const recsEl = h("div", { class: "cards" });
+const jobsEl = h("div", { class: "jobs" });
+const lessonsEl = h("div", { class: "lessons" });
+const recTitle = h("span", {}, "오늘의 추천");
+const today = ES.todayKST();
+const dayName = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" }).format(new Date());
+
+let lessons = [], devices = [], jobs = [];
+
+/* ── 직접 추가 폼 ── */
+const urlIn = h("input", { id: "add-url", type: "url", placeholder: "https://www.youtube.com/watch?v=…", required: true });
+const sIn = h("input", { id: "add-start", placeholder: "12:30 (선택)" });
+const eIn = h("input", { id: "add-end", placeholder: "18:10 (선택)" });
+const addForm = h("form", { class: "add" },
+  h("label", { class: "field" }, "YouTube 주소", urlIn),
+  h("div", { class: "row" }, h("label", { class: "field" }, "공부할 구간 시작", sIn), h("label", { class: "field" }, "끝", eIn)),
+  h("div", { class: "small muted" }, "구간을 비워 두면 Claude가 영상 전체에서 3~5개를 골라요."),
+  h("div", {}, h("button", { class: "pill primary", type: "submit" }, "레슨 만들기")));
+addForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const vid = ES.videoIdFrom(urlIn.value);
+  if (!vid) return toast("YouTube 주소를 확인해 주세요");
+  const s = ES.parseTime(sIn.value), en = ES.parseTime(eIn.value);
+  if ((s == null) !== (en == null) || (s != null && en <= s)) return toast("구간은 시작과 끝을 둘 다, 끝이 더 뒤로 넣어 주세요");
+  if (await queueBuild({ url: `https://www.youtube.com/watch?v=${vid}`, video_id: vid, start: s, end: en })) addForm.reset();
+});
+
+main.append(
+  h("header", { class: "top" },
+    h("div", { class: "top-row" }, h("div", {}, h("div", { class: "eyebrow" }, dayName), h("h1", {}, "Speaking"))),
+    devicesEl),
+  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "추천 더 받기")), recsEl),
+  h("section", {}, h("h2", {}, "작업"), jobsEl),
+  h("section", {}, h("h2", {}, "영상 직접 추가"), addForm),
+  h("section", {}, h("h2", {}, "내 레슨"), lessonsEl),
+  h("footer", {}, h("span", {}, session.user.email), h("button", { class: "pill", onclick: async () => { await sb.auth.signOut(); location.reload(); } }, "로그아웃")));
+
+/* ── 데이터 ── */
+const onlineDevices = () => devices.filter((d) => Date.now() - new Date(d.last_seen) < 120e3);
+
+async function loadDevices() {
+  const { data } = await sb.from("devices").select("*").order("name");
+  devices = data || [];
+  const on = new Set(onlineDevices().map((d) => d.name));
+  devicesEl.replaceChildren(...(devices.length ? devices.map((d) =>
+    h("span", { class: "dev" + (on.has(d.name) ? " on" : "") + (on.has(d.name) && d.current_job ? " busy" : ""), title: d.platform || "" },
+      h("span", { class: "dot" }), d.name, " · ", on.has(d.name) ? (d.current_job ? "작업 중" : "대기 중") : ES.ago(d.last_seen)))
+    : [h("span", { class: "dev" }, h("span", { class: "dot" }), "아직 연결된 기기가 없어요")]));
+}
+
+async function loadLessons() {
+  const { data } = await sb.from("lessons").select("id,title,meta,created_at").order("created_at", { ascending: false }).limit(100);
+  lessons = data || [];
+  lessonsEl.replaceChildren(...(lessons.length ? lessons.map((l) => h("a", { class: "lesson", href: `lesson.html?id=${encodeURIComponent(l.id)}` },
+    h("small", {}, [l.created_at.slice(0, 10), l.meta?.category, l.meta?.level, l.meta?.accent].filter(Boolean).join(" · ")),
+    h("b", {}, l.title), h("span", { class: "small muted" }, l.meta?.show || "")))
+    : [h("div", { class: "empty" }, "아직 레슨이 없어요. 추천에서 [학습]을 누르거나 영상을 직접 추가해 보세요.")]));
+}
+
+async function loadRecs() {
+  let { data } = await sb.from("recommendations").select("*").eq("for_date", today).order("id");
+  let label = "오늘의 추천";
+  if (!data?.length) {
+    const last = await sb.from("recommendations").select("*").order("for_date", { ascending: false }).order("id").limit(3);
+    if (last.data?.length) { data = last.data; label = `최근 추천 (${data[0].for_date})`; }
+  }
+  recTitle.textContent = label;
+  if (!data?.length) {
+    recsEl.replaceChildren(h("div", { class: "empty" },
+      "아직 추천이 없어요. 평일 아침 6시 이후 켜진 기기가 자동으로 만들어요.",
+      h("button", { class: "pill primary", onclick: requestRecs }, "지금 추천 받기")));
+    return;
+  }
+  const have = new Set(lessons.map((l) => l.id));
+  recsEl.replaceChildren(...data.map((r) => {
+    const ready = have.has(r.video_id);
+    return h("article", { class: "rec " + r.status },
+      h("div", { class: "meta" }, h("span", { class: "cat" }, r.category || ""), r.level, r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"),
+      h("h3", {}, r.title), h("div", { class: "show" }, r.show || ""),
+      h("p", { class: "reason" }, r.reason || ""),
+      h("dl", {},
+        h("dt", {}, "구간"), h("dd", {}, `${fmt(r.seg_start)}–${fmt(r.seg_end)} (${Math.round((r.seg_end - r.seg_start) / 60)}분)`),
+        r.preview ? [h("dt", {}, "미리 볼 표현"), h("dd", {}, r.preview)] : null,
+        r.mission ? [h("dt", {}, "말하기 미션"), h("dd", {}, r.mission)] : null),
+      h("div", { class: "acts" },
+        ready
+          ? h("a", { class: "pill primary", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
+          : h("button", { class: "pill primary", onclick: () => queueBuild({ url: r.url, video_id: r.video_id, start: r.seg_start, end: r.seg_end, rec_id: r.id }) }, "학습"),
+        h("a", { class: "pill", href: `https://youtu.be/${r.video_id}?t=${r.seg_start}`, target: "_blank", rel: "noopener" }, "YouTube"),
+        r.status === "new" ? h("button", { class: "pill", onclick: async () => { await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id); loadRecs(); } }, "건너뛰기") : null));
+  }));
+}
+
+const KIND = { build_lesson: "레슨 만들기", recommend: "추천 받기" };
+async function loadJobs() {
+  const since = new Date(Date.now() - 36 * 3600e3).toISOString();
+  const { data } = await sb.from("jobs").select("*").or(`status.in.(queued,running),created_at.gte.${since}`).order("created_at", { ascending: false }).limit(15);
+  jobs = data || [];
+  const anyOn = onlineDevices().length > 0;
+  if (!jobs.length) { jobsEl.replaceChildren(h("div", { class: "small muted" }, "최근 작업이 없어요.")); return; }
+  jobsEl.replaceChildren(...jobs.map((j) => {
+    const p = j.payload || {};
+    const label = j.kind === "recommend" ? `${p.date} 추천` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
+    let sub = "";
+    if (j.status === "queued") sub = anyOn ? "곧 시작해요" : "켜진 기기가 없어요. 집 PC나 맥북을 켜면 시작돼요.";
+    else if (j.status === "running") sub = `${j.device} · ${j.progress || "처리 중"}`;
+    else if (j.status === "error") sub = j.error || "실패";
+    else if (j.status === "done") sub = `${j.device || ""} · ${ES.ago(j.finished_at)}`;
+    const badge = { queued: "대기", running: "진행 중", done: "완료", error: "오류", cancelled: "취소" }[j.status];
+    let act = null;
+    if (j.status === "done" && j.kind === "build_lesson" && j.result?.lesson_id) act = h("a", { class: "pill primary", href: `lesson.html?id=${j.result.lesson_id}` }, "열기");
+    else if (j.status === "error") act = h("button", { class: "pill", onclick: () => retry(j) }, "다시 시도");
+    else if (j.status === "queued") act = h("button", { class: "pill", onclick: async () => { await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id).eq("status", "queued"); refresh(); } }, "취소");
+    return h("div", { class: "job" }, h("span", { class: "badge " + j.status }, badge),
+      h("div", { class: "what" }, `${KIND[j.kind] || j.kind}: ${label}`, h("small", {}, sub)), act);
+  }));
+}
+
+async function queueBuild(payload) {
+  if (lessons.some((l) => l.id === payload.video_id)) { location.href = `lesson.html?id=${payload.video_id}`; return false; }
+  if (jobs.some((j) => j.kind === "build_lesson" && ["queued", "running"].includes(j.status) && j.payload?.video_id === payload.video_id)) { toast("이미 만드는 중이에요"); return false; }
+  const { error } = await sb.from("jobs").insert({ kind: "build_lesson", payload });
+  if (error) { toast("요청 실패: " + error.message); return false; }
+  toast(onlineDevices().length ? "요청했어요. 보통 5~15분 걸려요." : "요청했어요. 기기가 켜지면 만들어져요.");
+  refresh();
+  return true;
+}
+async function requestRecs() {
+  if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("추천을 이미 찾는 중이에요");
+  const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { date: today } });
+  if (error) toast("요청 실패: " + error.message);
+  else { toast("추천을 요청했어요. 몇 분 걸려요."); refresh(); }
+}
+async function retry(j) {
+  const { auto, ...payload } = j.payload || {};
+  const { error } = await sb.from("jobs").insert({ kind: j.kind, payload });
+  if (error) toast("요청 실패: " + error.message); else refresh();
+}
+
+async function refresh() {
+  await Promise.all([loadDevices(), loadLessons()]);
+  await Promise.all([loadRecs(), loadJobs()]);
+  clearTimeout(refresh._t);
+  const busy = jobs.some((j) => ["queued", "running"].includes(j.status));
+  refresh._t = setTimeout(refresh, busy ? 8000 : 60000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+refresh();
+})();
 </script>
 </body>
 </html>

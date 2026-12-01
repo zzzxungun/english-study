@@ -1,0 +1,197 @@
+-- English Study — Supabase 스키마
+-- Supabase 대시보드 → SQL Editor 에 전체를 붙여넣고 Run. 여러 번 실행해도 안전하게 작성했다.
+--
+-- 역할
+--   owner : 나 (폰·브라우저에서 로그인). 모든 데이터 읽기, 작업 요청, ★, 구간 추가
+--   agent : 기기(PC·맥)에서 도는 에이전트 전용 계정. 작업 처리, 레슨·추천 저장
+-- 계정은 대시보드 Authentication → Users 에서 만들고, 맨 아래 "역할 등록"으로 연결한다.
+
+-- ───────── 역할 ─────────
+create table if not exists public.app_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('owner', 'agent'))
+);
+alter table public.app_users enable row level security;
+drop policy if exists "read own role" on public.app_users;
+create policy "read own role" on public.app_users for select using (user_id = auth.uid());
+
+create or replace function public.has_role(r text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.app_users where user_id = auth.uid() and role = r)
+$$;
+create or replace function public.is_member() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.app_users where user_id = auth.uid())
+$$;
+revoke all on function public.has_role(text) from public, anon;
+revoke all on function public.is_member() from public, anon;
+grant execute on function public.has_role(text) to authenticated;
+grant execute on function public.is_member() to authenticated;
+
+-- ───────── 레슨 ─────────
+-- transcript: 영상 전체 문장 [[t, spk, text], ...]  (비공개라 전체 저장)
+-- segments  : 학습 페이지가 그리는 구간들 (문장 + 핵심 표시 + 해석 + 발음 + 표현 카드)
+create table if not exists public.lessons (
+  id text primary key,                 -- YouTube 영상 ID
+  title text not null,
+  meta jsonb not null default '{}',
+  transcript jsonb not null default '[]',
+  segments jsonb not null default '[]',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.lessons enable row level security;
+drop policy if exists "members read lessons" on public.lessons;
+drop policy if exists "agent writes lessons" on public.lessons;
+drop policy if exists "agent updates lessons" on public.lessons;
+drop policy if exists "owner updates lessons" on public.lessons;
+drop policy if exists "owner deletes lessons" on public.lessons;
+create policy "members read lessons" on public.lessons for select using (public.is_member());
+create policy "agent writes lessons" on public.lessons for insert with check (public.has_role('agent'));
+create policy "agent updates lessons" on public.lessons for update using (public.has_role('agent'));
+create policy "owner updates lessons" on public.lessons for update using (public.has_role('owner'));
+create policy "owner deletes lessons" on public.lessons for delete using (public.has_role('owner'));
+
+-- ───────── 오늘의 추천 ─────────
+create table if not exists public.recommendations (
+  id bigint generated always as identity primary key,
+  for_date date not null,
+  video_id text not null,
+  url text not null,
+  title text not null,
+  show text,
+  category text,                       -- Tech / Business / 일상
+  level text,                          -- ⭐⭐
+  accent text,                         -- 🇺🇸 / 🇬🇧 / 기타
+  seg_start int,                       -- 추천 구간 (초)
+  seg_end int,
+  reason text,
+  preview text,                        -- 미리 볼 표현
+  mission text,                        -- 말하기 미션
+  subs text,                           -- manual / auto
+  status text not null default 'new' check (status in ('new', 'chosen', 'skipped')),
+  created_at timestamptz not null default now()
+);
+create index if not exists recommendations_date on public.recommendations (for_date desc);
+alter table public.recommendations enable row level security;
+drop policy if exists "members read recs" on public.recommendations;
+drop policy if exists "agent writes recs" on public.recommendations;
+drop policy if exists "owner updates recs" on public.recommendations;
+drop policy if exists "owner deletes recs" on public.recommendations;
+create policy "members read recs" on public.recommendations for select using (public.is_member());
+create policy "agent writes recs" on public.recommendations for insert with check (public.has_role('agent'));
+create policy "owner updates recs" on public.recommendations for update using (public.has_role('owner'));
+create policy "owner deletes recs" on public.recommendations for delete using (public.has_role('owner'));
+
+-- ───────── 작업 대기열 ─────────
+-- build_lesson : {url, video_id, start?, end?, rec_id?}  → 레슨 생성
+-- recommend    : {date}                                    → 추천 3개 생성
+create table if not exists public.jobs (
+  id bigint generated always as identity primary key,
+  kind text not null check (kind in ('build_lesson', 'recommend')),
+  payload jsonb not null default '{}',
+  status text not null default 'queued' check (status in ('queued', 'running', 'done', 'error', 'cancelled')),
+  device text,
+  attempts int not null default 0,
+  progress text,
+  result jsonb,
+  error text,
+  created_at timestamptz not null default now(),
+  claimed_at timestamptz,
+  heartbeat_at timestamptz,
+  finished_at timestamptz
+);
+create index if not exists jobs_status on public.jobs (status, created_at);
+-- 기기가 자동으로 만드는 추천 작업은 하루 하나만 (여러 기기가 동시에 만들지 않게). 직접 요청은 제한 없음
+drop index if exists public.jobs_one_recommend_per_day;
+create unique index if not exists jobs_one_auto_recommend_per_day on public.jobs ((payload->>'date'))
+  where kind = 'recommend' and payload->>'auto' = 'true' and status in ('queued', 'running', 'done');
+alter table public.jobs enable row level security;
+drop policy if exists "members read jobs" on public.jobs;
+drop policy if exists "members queue jobs" on public.jobs;
+drop policy if exists "members update jobs" on public.jobs;
+create policy "members read jobs" on public.jobs for select using (public.is_member());
+create policy "members queue jobs" on public.jobs for insert with check (public.is_member() and status = 'queued');
+create policy "members update jobs" on public.jobs for update using (public.is_member());
+
+-- 작업 하나를 한 기기만 가져가도록. 10분 넘게 소식 없는 작업은 다시 대기열로(최대 3번).
+create or replace function public.claim_job(p_device text)
+returns setof public.jobs
+language plpgsql security definer set search_path = public as $$
+declare j public.jobs;
+begin
+  if not public.has_role('agent') then
+    raise exception 'agent only';
+  end if;
+  update public.jobs set status = 'queued', device = null, progress = '다른 기기에서 이어서 처리'
+   where status = 'running' and heartbeat_at < now() - interval '10 minutes' and attempts < 3;
+  update public.jobs set status = 'error', error = '3번 시도했지만 끝나지 않음', finished_at = now()
+   where status = 'running' and heartbeat_at < now() - interval '10 minutes' and attempts >= 3;
+  select * into j from public.jobs
+   where status = 'queued' order by created_at
+   for update skip locked limit 1;
+  if not found then return; end if;
+  update public.jobs
+     set status = 'running', device = p_device, attempts = attempts + 1,
+         claimed_at = now(), heartbeat_at = now(), progress = '시작'
+   where id = j.id returning * into j;
+  return next j;
+end $$;
+revoke all on function public.claim_job(text) from public, anon;
+grant execute on function public.claim_job(text) to authenticated;
+
+-- ───────── 기기 상태 (하트비트) ─────────
+create table if not exists public.devices (
+  name text primary key,
+  platform text,
+  version text,
+  last_seen timestamptz not null default now(),
+  current_job bigint
+);
+alter table public.devices enable row level security;
+drop policy if exists "members read devices" on public.devices;
+drop policy if exists "agent writes devices" on public.devices;
+drop policy if exists "agent updates devices" on public.devices;
+drop policy if exists "owner deletes devices" on public.devices;
+create policy "members read devices" on public.devices for select using (public.is_member());
+create policy "agent writes devices" on public.devices for insert with check (public.has_role('agent'));
+create policy "agent updates devices" on public.devices for update using (public.has_role('agent'));
+create policy "owner deletes devices" on public.devices for delete using (public.has_role('owner'));
+
+-- ───────── ★ 저장 ─────────
+create table if not exists public.stars (
+  id bigint generated always as identity primary key,
+  lesson_id text not null,
+  kind text not null check (kind in ('s', 'w')),   -- s: 문장, w: 단어·표현
+  key text not null,
+  data jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  notion_saved_at timestamptz,
+  unique (lesson_id, kind, key)
+);
+alter table public.stars enable row level security;
+drop policy if exists "owner manages stars" on public.stars;
+create policy "owner manages stars" on public.stars for all
+  using (public.has_role('owner')) with check (public.has_role('owner'));
+
+-- ───────── 단어 뜻 캐시 (Edge Function word) ─────────
+create table if not exists public.word_cache (
+  key text primary key,                -- 소문자 단어 | 문장 해시
+  word text not null,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.word_cache enable row level security;
+drop policy if exists "owner manages word cache" on public.word_cache;
+create policy "owner manages word cache" on public.word_cache for all
+  using (public.has_role('owner')) with check (public.has_role('owner'));
+
+-- ───────── 역할 등록 (계정을 만든 뒤 한 번 실행) ─────────
+-- 대시보드 Authentication → Users 에서 두 계정을 만들고 이메일을 바꿔서 실행:
+--
+-- insert into public.app_users (user_id, role)
+--   select id, 'owner' from auth.users where email = '내-이메일@example.com'
+--   on conflict (user_id) do update set role = excluded.role;
+-- insert into public.app_users (user_id, role)
+--   select id, 'agent' from auth.users where email = 'agent@내-도메인-아무거나.local'
+--   on conflict (user_id) do update set role = excluded.role;

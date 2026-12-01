@@ -19,46 +19,55 @@
 
 ---
 
-## 2. 전체 구조
+## 2. 전체 구조 (2026-12-01 v2: Supabase + 기기 에이전트)
 
 ```
-[이 폴더 = GitHub 저장소]                [GitHub Pages]              [Notion]
- docs/lesson.html  (학습 페이지 엔진) ──▶ 학습 페이지 (영상마다 1개) ──★ 복사 → Claude──▶ 문장 노트 / 단어장
- docs/lessons/*.json (레슨 데이터)
- lessons-src/*.json (주석 원본)  ─┐
- subs/*.json3 (자막, 커밋 안 함) ─┴ tools/build_lesson.py
- SKILL.md        ──업로드──▶ [claude.ai] 스킬
- daily-prompt.md ──등록────▶ [claude.ai] 매일 추천 예약 ─────────────────────▶ 학습 기록 (후보 3개)
+📱 폰 브라우저 (GitHub Pages: 화면만 공개, 데이터는 로그인해야 보임)
+   ├─ Home (docs/index.html)      오늘의 추천, [학습], 영상 직접 추가, 작업 상태, 기기 상태, 내 레슨
+   └─ Lesson (docs/lesson.html)   플레이어 + 구간 대본 + ★ + 단어 뜻 + 구간 직접 추가
+          │ 이메일 코드 로그인 (owner 계정만)
+          ▼
+Supabase (무료 플랜)
+   ├─ DB: lessons(전체 대본 포함) · recommendations · jobs(작업 대기열) · devices · stars · word_cache
+   ├─ 권한 규칙(RLS): owner(나) / agent(기기) 계정만 접근
+   └─ Edge Functions: word(단어 뜻, Claude Haiku 5.5) · annotate(직접 추가한 구간 주석, Claude Opus 5.5)
+          ▲ 30초마다 대기열 확인 + 하트비트
+          │
+🖥️ 기기 에이전트 (tools/agent.py) — 집 PC / 맥북 / (Mac mini) 중 켜진 기기가 처리
+   ├─ build_lesson: yt-dlp 자막 → Claude Code(헤드리스)가 구간·주석 작성 → DB 저장
+   └─ recommend   : Claude Code가 웹 검색으로 후보 찾기 → yt-dlp로 확인 → DB 저장 (평일 06시 이후 자동)
 ```
 
-| 위치 | 저장되는 것 | 다른 PC·폰에서 |
+| 위치 | 저장되는 것 | 비고 |
 |---|---|---|
-| 이 폴더 = GitHub 저장소 | 페이지 엔진, 레슨 데이터, 빌드 도구, 스킬 문서, 설계 문서 | git으로 이어짐 |
-| GitHub Pages | 학습 페이지 (공개 URL) | 폰 브라우저로 열기 |
-| 폰 브라우저 | ★ 선택 (localStorage, 그 기기에만) | 안 이어짐 → 복사해서 Claude로 |
-| claude.ai | 업로드한 스킬, 클라우드 예약 | 자동으로 이어짐 |
-| Notion | 학습 기록, 문장 노트, 단어장 | 자동으로 이어짐 |
+| GitHub 저장소 (공개) | 코드만: 페이지, 에이전트, SQL, Edge Function, 프롬프트 | 대본·비밀값 없음 (`.gitignore`: `.env`, `.cache/`) |
+| GitHub Pages | Home, Lesson 화면 | 로그인 전엔 빈 화면 |
+| Supabase | 레슨(전체 대본), 추천, 작업, ★, 단어 캐시 | owner·agent 계정만 |
+| 각 기기 `.env` | Supabase 주소·anon 키, 에이전트 계정 | 기기마다 `tools/setup.py`로 생성 |
+| 각 기기 `.cache/` | 자막 원본, 로그, 테스트 레슨 | 커밋 안 함 |
+| Notion | 학습 기록, 문장 노트, 단어장 | ★ 복사 → Claude 앱으로 저장 (아직 수동) |
 
-> **2026-12-01 변경**: 처음엔 학습 페이지를 claude.ai에 게시하려 했지만, claude.ai 페이지는 외부 iframe(YouTube 플레이어)을 막는다.
-> 플레이어 제어(문장 → 이동, 구간 반복, 0.75배속)가 핵심이라 **GitHub Pages로 호스팅**하기로 결정.
-> 대가: 페이지가 공개 URL이 됨 → **추천 구간 대본만** 올린다. ★ 저장은 "복사 → Claude 앱에 붙여넣기"로 바뀜.
+> 결정 기록
+> - claude.ai 페이지는 YouTube iframe을 막아서 GitHub Pages로 (플레이어 제어가 핵심)
+> - "나만 쓰기" + API 키 숨기기 + 기기 연동을 위해 Supabase. Cloudflare·자체 서버 대신 고른 이유: 페이지 호스팅 유지, 무료, PC 꺼져도 공부 가능
+> - 에이전트는 클라우드가 아니라 **내 기기**에서: YouTube가 데이터센터 IP의 자막 요청을 막고, Claude Code 구독으로 비용 없이 돌기 때문
+> - 회사 노트북은 보안 정책 확인 전까지 에이전트 설치 안 함
 
 ---
 
-## 3. 하루 흐름 (모두 폰에서)
+## 3. 하루 흐름
 
-| 단계 | 하는 일 | 화면 |
+| 단계 | 하는 일 | 어디서 |
 |---|---|---|
-| 07:00 | 🤖 클라우드 예약이 Notion에 **추천 후보 3개** 생성 | (자동) |
-| ① | 후보 중 하나를 **☑ 선택** | 폰 Notion 앱 |
-| ② | "오늘 선택한 걸로 학습 페이지 만들어줘" | 폰 Claude 앱 (현재는 PC에서) |
-| ③ | 학습 페이지에서 공부하며 **문장·단어 ★ 선택** | 폰 브라우저 |
-| ④ | ★ 모아보기 → **Claude용으로 복사** → Claude 앱에 붙여넣고 "오늘 공부 저장해줘" | 폰 Claude 앱 |
-| ⑤ | 단어장·문장 노트로 복습 (`복습 필요` 필터) | 폰 Notion 앱 |
+| 06:00~ | 켜진 기기 에이전트가 **오늘의 추천 3개** 생성 (평일) | 자동 |
+| ① | Home에서 추천 보고 **[학습]** → 작업 대기열에 등록 | 폰 |
+| ② | 켜진 기기가 레슨 생성 (5~15분) → Home에 [열기] | 자동 |
+| ③ | 학습 페이지에서 공부, 문장·단어 **★**, 모르는 단어 누르면 뜻 | 폰 |
+| ④ | ★ 모아보기 → **Claude용으로 복사** → Claude 앱에 붙여넣고 "오늘 공부 저장해줘" | 폰 |
+| ⑤ | Notion 단어장·문장 노트로 복습 | 폰 |
 
-- **PC가 필요한 경우**: 유튜브 자동 자막만 있는 영상. 클라우드에서는 유튜브가 자막 요청을 막을 수 있음
-  → PC를 켜 두고 Remote Control로 폰에서 요청.
-- 그래서 추천 시 **공식 대본이 있는 에피소드를 우선**한다 (Lenny's Podcast, NPR 계열 등).
+- 켜진 기기가 없으면 작업은 대기열에 남았다가 기기가 켜지면 처리된다
+- 처리 중 기기가 잠들면 10분 뒤 다른 기기가 이어받는다 (최대 3번)
 
 ### 하루 30분 배분
 - 5분: Notion 단어장·문장 복습
@@ -67,31 +76,30 @@
 
 ---
 
-## 4. 학습 페이지 (docs/lesson.html) 기능 명세
+## 4. 학습 페이지
 
-모바일 우선. 엔진 1개(`docs/lesson.html`)가 `docs/lessons/<영상ID>.json`을 읽는다.
-주소: `lesson.html?id=<영상ID>#s3` (`#s3` = 구간 3). 목록: `docs/index.html`.
+주소: `lesson.html?id=<영상ID>#s3` (`#s3` = 구간 3). 데이터는 Supabase `lessons` 표.
 
-### 새 레슨 만드는 법 (PC)
-1. 자막 받기 (영상은 받지 않음):
-   `python -m yt_dlp --skip-download --write-subs --write-auto-subs --sub-langs "en.*,en" --sub-format json3 -o "subs/%(id)s.%(ext)s" <URL>`
-   - `en.json3`(사람이 단 자막)이 있으면 그걸 쓰고, 없으면 `en-orig`(자동 자막)
-2. 구간 미리보기: `python tools/build_lesson.py subs/<ID>.en.json3 --dump 시작초 끝초 "진행자,게스트"`
-3. `lessons-src/<ID>.json` 작성: 메타, 구간, `notes`(문장 일부 → 핵심 표시·해석·발음), `expressions`(표현 카드)
-4. 빌드: `python tools/build_lesson.py subs/<ID>.en.json3 lessons-src/<ID>.json docs/lessons/<ID>.json`
-   - 주석이 문장과 안 맞으면 `[경고]`가 나온다
-5. `docs/lessons/index.json`에 한 줄 추가 → 커밋·푸시
-6. 로컬 확인: `docs`에서 `python -m http.server 8765` → `http://127.0.0.1:8765/lesson.html?id=<ID>`
-   (file://로 열면 YouTube 플레이어와 fetch가 안 됨)
-
-### 구현된 것 (v1, 2026-12-01)
-- 상단 고정 플레이어, 아래 컨트롤 바(🐢 0.75×, 따라가기, ★ 개수)
+### 구현된 것
+- 상단 고정 플레이어, 아래 컨트롤 바(← 홈, 🐢 0.75×, 따라가기, ★ 개수)
 - 구간 탭 → 구간 설명, 면접 연결, 대본(화자별), 표현 카드 목록, 말하기 미션(🔊 질문 듣기, ⏱ 1분 타이머)
 - 문장 누르기 → 그 시점부터 재생 + 패널: 🔁 이 문장만(끝나면 멈춤), 🐢 속도, 🔊 또박또박(브라우저 TTS), 해석, 발음
 - 재생 중인 문장 노란색 표시 + 자동 스크롤(따라가기 끄면 멈춤)
 - 핵심 문장 = 굵은 밑줄, 표현 = 점선(누르면 카드), 담화 표지 = 초록
-- 활성 문장의 아무 단어나 누르기 → 단어 카드(TTS, 네이버·Cambridge 링크, ★). 뜻은 저장할 때 Claude가 채움
-- ★ 모아보기 → "Claude용으로 복사"(Notion 속성에 맞춘 텍스트), 개별 삭제, 모두 지우기
+- **단어 뜻**: 문장을 누른 뒤 아무 단어나 누르기 → 이 문장에서의 뜻, 한글 뜻, 영어 뜻, 품사·발음, 유의어, 예문+해석 (Edge Function `word`, 캐시됨)
+- **구간 직접 추가**: [+ 구간] → 시작·끝 입력([지금 위치] 버튼) → 저장된 전체 대본에서 바로 구간 생성 → AI 주석 자동 생성 (Edge Function `annotate`)
+- **★는 DB에 저장** (어느 기기에서 열어도 같음). "Claude용으로 복사"는 Notion 저장용
+
+### 에이전트가 레슨을 만드는 방법 (tools/agent.py)
+1. `yt-dlp -J`로 영상 정보, 자막 선택: 사람 자막 우선 → 자동 자막과 단어 겹침이 35% 미만이면 잘못 붙은 자막으로 보고 자동 자막 사용
+2. `lesson_lib.py`가 전체 대본을 문장으로 나눔 (사람 자막: 문장부호+화자 라벨 자동 감지 / 자동 자막: 쉬는 간격으로 덩어리)
+3. `claude -p` + `--json-schema`(구조 강제) + `tools/prompts/lesson.md` → 구간 3~5개, 핵심 문장·해석·발음, 표현 카드, 미션
+   - 자동 자막이면 구간 문장을 Claude가 문장부호·오타까지 고쳐 씀(`clean`)
+4. 검사(`validate_plan`) → 문제 있으면 오류 목록을 붙여 한 번 더 요청 → 그래도 안 맞는 항목은 버림
+5. DB `lessons`에 저장 (전체 대본 + 구간)
+
+테스트 (DB 없이): `python tools/agent.py local <YouTube URL>` → `.cache/lessons/<ID>.json`
+기존 레슨 올리기: `python tools/agent.py import .cache/legacy/C1H3d4V655I.json .cache/subs/C1H3d4V655I.en.json3`
 
 ### 원래 명세
 
@@ -167,20 +175,18 @@
 
 ---
 
-## 6. 매일 추천 (daily-prompt.md → 클라우드 예약)
+## 6. 매일 추천 (에이전트 recommend 작업)
 
-- **실행**: 클라우드 예약 (claude.ai/code/routines에서 관리). PC가 꺼져 있어도 실행
-- **시간**: 미정 (예: 매일 07:00 KST = 22:00 UTC, cron `0 22 * * *`)
-- **매번 기억 없이 시작** → Notion 학습 기록을 먼저 읽고 중복 제외·취향 반영
+- **실행**: 평일 KST 06시 이후, 켜진 기기 에이전트가 오늘 추천이 없으면 자동 생성 (여러 기기가 동시에 만들지 않게 DB가 막음). Home의 [추천 더 받기]로 언제든 요청
+- **방법**: `claude -p` + WebSearch/WebFetch + `tools/prompts/recommend.md` → 후보 5개 → yt-dlp로 존재·영어 자막·구간 길이 확인 → 3개 저장
+- **매번 기억 없이 시작** → DB의 지난 레슨·추천을 프롬프트에 넣어 중복 제외
 - **규칙**
   - 후보 3개/일, 하나를 사용자가 선택
-  - 요일별 분야: 월·수·금 Tech/Business(면접), 화·목 일상, 주말 휴식/복습
+  - 요일별 분야: 월·수·금 Tech/Business(면접), 화·목 일상, 주말은 자동 생성 안 함(직접 요청하면 가벼운 클립)
   - 영상 전체가 아니라 **5~10분 구간** 추천 (30분 예산)
-  - 처음 한 달은 난이도 ⭐⭐ 위주, 이후 점진적으로 상향
-  - 공식 대본이 있는 에피소드 우선
-  - 억양 표시
-  - 지난 선택 기록을 보고 자주 고른 분야 비중을 늘림
-- **필요한 연결**: claude.ai에 Notion 커넥터
+  - 레슨 20개 전까지 난이도 ⭐⭐ 위주, 이후 ⭐⭐⭐ 위주
+  - 영어 자막 있는 영상만, 억양 표시
+- 할 일: 지난 선택 기록을 보고 자주 고른 분야 비중 늘리기, Notion 학습 기록과 연동
 
 ---
 
@@ -219,21 +225,51 @@
 ## 8. 결정 사항
 
 - 서비스 출시는 하지 않음 → 개인 학습용
-- 별도 서버·앱 개발 없음. **Claude(스킬) + GitHub Pages 학습 페이지 + Notion + 클라우드 예약**으로 구성
-- 학습 페이지는 GitHub Pages (claude.ai는 YouTube iframe 차단 → 2절 참고)
-- 공부는 **폰**, 세팅·수정은 **PC (VS Code + Claude Code 확장)**
-- 개인 학습 목적의 자막 사용, 정리, 노트 작성은 OK. 영상 다운로드나 대본 전체 공개는 하지 않음
-  → 공개 페이지에는 추천 구간 대본만. 원본 자막(`subs/`)은 `.gitignore`
-- 자막 받기는 PC의 yt-dlp (사용자 계정에 설치됨: `python -m yt_dlp`)
+- 구성: **GitHub Pages(화면) + Supabase(로그인·DB·Edge Function) + 기기 에이전트(Claude Code) + Notion**
+- 학습 페이지는 GitHub Pages (claude.ai는 YouTube iframe 차단 → 2절)
+- 공부는 **폰**, 세팅·수정은 **PC (VS Code + Claude Code 확장)**. 개발은 이 PC에서 하고 GitHub에 올리면 다른 기기 에이전트가 6시간마다 자동 pull
+- 개인 학습 목적의 자막 사용, 정리, 노트 작성은 OK. 영상 다운로드는 하지 않음. 대본은 로그인해야 보이는 Supabase에만
+- Claude API 사용처: 단어 뜻(Haiku 5.5), 직접 추가한 구간 주석(Opus 5.5). 레슨 생성·추천은 Claude Code 구독
+- 회사 노트북은 보안 정책 확인 전까지 에이전트 설치 안 함
 
-## 9. 할 일
+## 9. 설치 (처음 한 번)
 
+### Supabase (직접)
+1. https://supabase.com 가입 → New project (Region: Northeast Asia (Seoul)) → DB 비밀번호는 아무 데나 안전하게 보관
+2. **SQL Editor** → `supabase/schema.sql` 전체 붙여넣고 Run
+3. **Authentication → Sign In / Providers**: "Allow new users to sign up" **끄기** (나 말고 아무도 가입 못 하게)
+4. **Authentication → Users → Add user** 두 번
+   - 내 이메일 (Auto Confirm 체크)
+   - 에이전트 계정: 아무 이메일(예: `agent@english-study.local`) + 긴 비밀번호 (Auto Confirm 체크)
+5. SQL Editor에서 `schema.sql` 맨 아래 "역할 등록" 두 줄을 이메일만 바꿔서 실행
+6. **Authentication → Emails → Magic Link 템플릿** 본문에 `{{ .Token }}` 추가 (폰에서 6자리 코드로 로그인)
+   **Authentication → URL Configuration**: Site URL = `https://zzzxungun.github.io/english-study/`, Redirect URLs에 `http://127.0.0.1:8765/**` 추가
+7. **Project Settings → API**: Project URL, anon key → `docs/config.js`에 넣고 커밋 (공개돼도 되는 값)
+8. Edge Functions 배포 (PC, Node 필요):
+   ```
+   npx supabase@3.2.0 login
+   npx supabase@3.2.0 link --project-ref <프로젝트ID>
+   npx supabase@3.2.0 secrets set ANTHROPIC_API_KEY=sk-ant-...   ← 키는 채팅에 붙이지 말고 터미널에 직접
+   npx supabase@3.2.0 functions deploy word
+   npx supabase@3.2.0 functions deploy annotate
+   ```
+
+### 기기마다 (집 PC, 맥북 …)
+```
+git clone https://github.com/zzzxungun/english-study.git
+cd english-study
+python tools/setup.py        # 프로그램 확인 → .env 생성 → 연결 테스트 → 자동 실행 등록
+```
+- Claude Code가 설치·로그인되어 있어야 함 (VS Code 확장에 들어 있는 것도 자동으로 찾음)
+- 해제: `python tools/setup.py --uninstall`. 로그: `.cache/agent.log`
+
+## 10. 할 일
+
+- [ ] Supabase 프로젝트 만들기 + 9절 설치 → `docs/config.js` 채우기
+- [ ] Anthropic API 키 발급 → Edge Function secret 등록
+- [ ] 첫 레슨(Elan Lee) DB에 올리기: `python tools/agent.py import …` (4절)
+- [ ] 폰에서 확인 (로그인, 플레이어, 문장 이동, 반복, ★, 단어 뜻, 구간 추가)
+- [ ] 맥북에 에이전트 설치 (`tools/setup.py`), 두 기기 동시 동작 확인
+- [ ] 공개 저장소 정리: 예전 커밋에 구간 대본이 남아 있음 → 저장소 새로 만들기
 - [ ] Notion을 claude.ai 커넥터로 연결 (직접) — https://claude.ai/customize/connectors
-- [ ] GitHub 저장소 만들고 Pages 켜기 (무료 계정은 공개 저장소여야 Pages 가능)
-- [x] 학습 페이지 엔진 `docs/lesson.html` + 첫 레슨 (Elan Lee) — 로컬에서 동작 확인
-- [ ] 폰에서 확인 (플레이어 재생, 문장 이동, 반복, ★ 복사)
-- [x] ★ 저장 → localStorage + "Claude용으로 복사"로 결정
-- [ ] `SKILL.md` 작성 (레슨 만들기 절차 = 4절 "새 레슨 만드는 법" + 저장 텍스트 → Notion) → claude.ai에 업로드
-- [ ] Notion 데이터베이스 3개 생성
-- [ ] `daily-prompt.md` 작성 → 클라우드 예약 등록 (시간 결정)
-- [ ] 클라우드에서 공식 대본 가져오기 / 학습 페이지 게시가 되는지 테스트
+- [ ] Notion 데이터베이스 3개 생성, ★ → Notion 저장 자동화 (지금은 복사 → Claude 앱)
