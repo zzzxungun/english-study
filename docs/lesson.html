@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speaking Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 상단 고정 플레이어 + 그 아래 컨트롤 바, 본문은 한 칼럼(최대 720px). 플레이어 위에는 아무것도 겹치지 않음 (YouTube 정책) */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #16202a;
+  --muted: #5a6673;
+  --line: #dde2e8;
+  --accent: #0d6b8a;
+  --accent-soft: #e2f1f6;
+  --star: #c98a00;
+  --star-soft: #fff4d6;
+  --mk-bg: #e5f4ec;
+  --mk-ink: #1b6a4a;
+  --now: #fff7cc;
+  --danger: #b3261e;
+  --shadow: 0 10px 30px rgb(22 32 42 / .18);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --sticky-h: 260px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1215; --surface: #161c21; --ink: #e6ebef; --muted: #98a4ae; --line: #2a333a;
+    --accent: #5cc3e0; --accent-soft: #15303a; --star: #f2c14e; --star-soft: #3a3118;
+    --mk-bg: #16302a; --mk-ink: #82d9b6; --now: #3a3416; --danger: #ff8a80;
+    --shadow: 0 10px 30px rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1215; --surface: #161c21; --ink: #e6ebef; --muted: #98a4ae; --line: #2a333a;
+  --accent: #5cc3e0; --accent-soft: #15303a; --star: #f2c14e; --star-soft: #3a3118;
+  --mk-bg: #16302a; --mk-ink: #82d9b6; --now: #3a3416; --danger: #ff8a80;
+  --shadow: 0 10px 30px rgb(0 0 0 / .5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 var(--f-body);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+button { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ── 상단 고정: 플레이어 + 컨트롤 ── */
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: env(safe-area-inset-top, 0px); }
+.player-box { max-width: 720px; margin: 0 auto; }
+.player { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: 42vh; background: #000; }
+.player iframe, .player > div { width: 100%; height: 100%; display: block; border: 0; }
+.ctrl { display: flex; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.ctrl .now-label { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-size: 14px; white-space: nowrap;
+}
+.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.pill.star-pill { border-color: var(--star); }
+.pill .cnt { font-family: var(--f-mono); font-size: 13px; }
+
+/* ── 머리말 ── */
+header.lesson { padding-block: 22px 8px; display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 800 clamp(26px, 6vw, 36px)/1.1 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--muted); }
+.summary { margin: 4px 0 0; color: var(--ink); max-width: 62ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); padding-block: 10px 4px; }
+.legend span { white-space: nowrap; }
+.lg-key { text-decoration: underline 3px var(--accent); text-underline-offset: 4px; color: var(--ink); }
+.lg-ex { border-bottom: 2px dotted var(--accent); color: var(--ink); }
+.lg-mk { background: var(--mk-bg); color: var(--mk-ink); padding: 0 4px; border-radius: 4px; }
+
+/* ── 구간 선택 ── */
+.seg-tabs { display: flex; gap: 8px; overflow-x: auto; padding-block: 14px 6px; scrollbar-width: none; }
+.seg-tabs::-webkit-scrollbar { display: none; }
+.seg-tab {
+  flex: 0 0 auto; display: grid; gap: 2px; text-align: left; min-width: 112px; max-width: 180px;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+}
+.seg-tab b { font: 800 15px/1 var(--f-display); }
+.seg-tab small { font: 12px/1.3 var(--f-mono); color: var(--muted); }
+.seg-tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+
+/* ── 구간 본문 ── */
+.seg-head { padding-block: 14px 6px; display: grid; gap: 8px; }
+.seg-head h2 { font: 800 22px/1.25 var(--f-display); margin: 0; text-wrap: balance; }
+.seg-head .en { font-size: 14px; color: var(--muted); font-style: italic; }
+.seg-head .range { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 13px var(--f-mono); color: var(--muted); }
+.context { margin: 0; font-size: 15px; color: var(--muted); }
+.why { font-size: 15px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
+.why b { color: var(--accent); }
+
+.script { padding-block: 8px 4px; display: grid; gap: 14px; }
+.turn { display: grid; gap: 2px; }
+.who { font: 700 12px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 0 2px; }
+.turn.guest .who { color: var(--accent); }
+.row { border-radius: 10px; scroll-margin-top: calc(var(--sticky-h) + 12px); }
+.row-main { display: grid; grid-template-columns: 52px 1fr 40px; gap: 6px; align-items: start; padding: 6px 4px; cursor: pointer; border-radius: 10px; }
+.row-main:hover { background: var(--accent-soft); }
+.row.now .row-main { background: var(--now); }
+.row.active { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.t { font: 12px/2.1 var(--f-mono); color: var(--muted); }
+.tx { min-width: 0; overflow-wrap: anywhere; }
+.row.key .tx { text-decoration: underline 3px var(--accent); text-decoration-skip-ink: auto; text-underline-offset: 5px; }
+.host-turn .tx { color: var(--muted); }
+.ex { border-bottom: 2px dotted var(--accent); cursor: pointer; }
+.row.key .ex { border-bottom-color: transparent; font-weight: 700; }
+.mk { background: var(--mk-bg); color: var(--mk-ink); padding: 0 3px; border-radius: 4px; }
+.row.active .w { border-radius: 4px; }
+.row.active .w:hover { background: var(--accent-soft); }
+.star-btn { width: 40px; height: 40px; border: 0; background: none; cursor: pointer; font-size: 20px; line-height: 1; color: var(--muted); border-radius: 8px; }
+.star-btn.on { color: var(--star); }
+.panel { display: grid; gap: 10px; padding: 4px 10px 12px 62px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts .pill { min-height: 34px; font-size: 13px; padding: 0 10px; }
+.ko { margin: 0; font-size: 15px; }
+.fix { margin: 0; font-size: 13px; color: var(--muted); }
+.pron { display: grid; gap: 6px; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+.pron .stress { font: 500 14px/1.5 var(--f-mono); overflow-wrap: anywhere; }
+.pron ul { margin: 0; padding-left: 18px; }
+.pron .tip { color: var(--muted); }
+.hint-word { font-size: 13px; color: var(--muted); }
+
+/* ── 표현·미션 ── */
+.block-title { font: 800 18px/1.2 var(--f-display); margin: 28px 0 10px; }
+.ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.ex-card { display: grid; gap: 4px; text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; min-width: 0; }
+.ex-card b { font-size: 16px; }
+.ex-card span { font-size: 14px; color: var(--muted); }
+.ex-card .kind { font: 11px var(--f-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.ex-card.on { border-color: var(--star); background: var(--star-soft); }
+.mission { margin-top: 10px; padding: 16px; border-radius: 14px; border: 2px solid var(--accent); background: var(--surface); display: grid; gap: 10px; }
+.mission q { font: 700 18px/1.4 var(--f-body); quotes: "“" "”"; }
+.mission .hint { font-size: 14px; color: var(--muted); }
+.mission .acts { align-items: center; }
+.timer { font: 500 20px var(--f-mono); min-width: 4ch; }
+.note { font-size: 13px; color: var(--muted); padding-block: 28px 40px; }
+
+/* ── 아래 시트 ── */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 40; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 78vh; overflow-y: auto;
+  background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: var(--shadow);
+  padding: 8px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  animation: up .18s ease-out;
+}
+@keyframes up { from { transform: translateY(24px); opacity: .6; } }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 12px; }
+.sheet-in { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; }
+.sheet h3 { font: 800 26px/1.15 var(--f-display); margin: 0; overflow-wrap: anywhere; }
+.sheet .kind { font: 12px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.sheet dl { display: grid; grid-template-columns: 64px 1fr; gap: 8px 10px; margin: 0; font-size: 15px; }
+.sheet dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+.sheet dd { margin: 0; min-width: 0; }
+.sheet .ctx { font-size: 14px; color: var(--muted); font-style: italic; }
+.sheet .warn { font-size: 14px; padding: 8px 10px; border-radius: 8px; background: var(--star-soft); }
+.list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: 1fr 36px; gap: 6px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.list li small { display: block; color: var(--muted); font-size: 13px; }
+.x { width: 36px; height: 36px; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 18px; }
+.danger { color: var(--danger); border-color: var(--danger); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; max-width: calc(100% - 32px); }
+.err { padding-block: 40px; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+@media (min-width: 760px) { .player { max-height: 405px; } }
+</style>
+</head>
+<body>
+<div class="top" id="top">
+  <div class="player-box"><div class="player"><div id="player"></div></div></div>
+  <div class="wrap">
+    <div class="ctrl">
+      <span class="now-label" id="nowLabel">문장을 누르면 그 시점부터 재생</span>
+      <button class="pill" id="rateBtn" aria-pressed="false" title="재생 속도">🐢 0.75×</button>
+      <button class="pill" id="followBtn" aria-pressed="true" title="재생 중인 문장 따라가기">따라가기</button>
+      <button class="pill star-pill" id="starsBtn" title="★ 모아보기">★ <span class="cnt" id="starCnt">0</span></button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <p class="note">레슨을 불러오는 중…</p>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-in" id="sheetIn"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+};
+const fmt = (t) => {
+  t = Math.max(0, Math.floor(t));
+  const hh = Math.floor(t / 3600), mm = Math.floor(t / 60) % 60, ss = t % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return hh ? `${hh}:${p(mm)}:${p(ss)}` : `${mm}:${p(ss)}`;
+};
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const params = new URLSearchParams(location.search);
+const lessonId = params.get("id") || "";
+const SKEY = "es-stars:" + lessonId;
+let L = null, seg = null, player = null, ready = false, rate = 1, follow = true;
+let loopEnd = null, nowKey = null, activeKey = null;
+let stars = { s: {}, w: {} };
+
+/* ── 저장 (이 기기 브라우저) ── */
+function loadStars() { try { const v = JSON.parse(localStorage.getItem(SKEY)); if (v && v.s && v.w) stars = v; } catch (e) {} }
+function saveStars() { try { localStorage.setItem(SKEY, JSON.stringify(stars)); } catch (e) {} updateStarCnt(); }
+function updateStarCnt() { $("#starCnt").textContent = Object.keys(stars.s).length + Object.keys(stars.w).length; }
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 1800);
+}
+function ytLink(t) { return `https://youtu.be/${L.videoId}?t=${Math.floor(t)}`; }
+
+/* ── TTS (브라우저 내장) ── */
+function speak(text, r = 0.9) {
+  if (!("speechSynthesis" in window)) return toast("이 브라우저는 읽어주기를 지원하지 않아요");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = r;
+  const v = speechSynthesis.getVoices().find((v) => v.lang === "en-US");
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* ── YouTube 플레이어 ── */
+function loadPlayer() {
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player("player", {
+      videoId: L.videoId,
+      playerVars: { playsinline: 1, rel: 0, start: Math.floor(seg.start) },
+      events: {
+        onReady: () => { ready = true; player.setPlaybackRate(rate); },
+        onError: () => toast("영상을 불러오지 못했어요"),
+      },
+    });
+  };
+  document.head.append(h("script", { src: "https://www.youtube.com/iframe_api" }));
+}
+function seek(t, play = true) {
+  if (!ready) { toast("플레이어 준비 중이에요"); return false; }
+  player.seekTo(t, true);
+  if (play) player.playVideo();
+  return true;
+}
+setInterval(() => {
+  if (!ready || !seg || typeof player.getPlayerState !== "function") return;
+  if (player.getPlayerState() !== 1) return;
+  const ct = player.getCurrentTime();
+  if (loopEnd != null && ct >= loopEnd) { player.pauseVideo(); loopEnd = null; return; }
+  let k = null;
+  if (ct >= seg.start - 1 && ct <= seg.end + 3) {
+    seg.sentences.forEach((s, i) => { if (s.t <= ct + 0.15) k = i; });
+  }
+  if (k !== nowKey) setNow(k);
+}, 200);
+
+function setNow(i) {
+  const prev = nowKey != null && document.getElementById("r" + nowKey);
+  if (prev) prev.classList.remove("now");
+  nowKey = i;
+  if (i == null) return;
+  const el = document.getElementById("r" + i);
+  if (!el) return;
+  el.classList.add("now");
+  $("#nowLabel").textContent = `${fmt(seg.sentences[i].t)} · ${seg.sentences[i].spk}`;
+  if (follow && loopEnd == null && activeKey == null) {
+    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+}
+
+/* ── 문장 하이라이트: 표현 / 담화 표지 / 단어 ── */
+function decorate(text, exprs) {
+  const ranges = [];
+  const lower = text.toLowerCase();
+  exprs.forEach((e, ei) => {
+    const m = e.match.toLowerCase(); let p = lower.indexOf(m);
+    if (p >= 0) ranges.push({ s: p, e: p + m.length, type: "ex", ei });
+  });
+  (L.markers || []).forEach((mk) => {
+    const re = new RegExp(`(?<![A-Za-z])${esc(mk)}(?![A-Za-z])`, "gi"); let m;
+    while ((m = re.exec(text))) ranges.push({ s: m.index, e: m.index + m[0].length, type: "mk" });
+  });
+  ranges.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
+  const picked = []; let end = -1;
+  for (const r of ranges) if (r.s >= end) { picked.push(r); end = r.e; }
+  const out = []; let pos = 0;
+  const words = (str) => str.split(/(\s+)/).forEach((w) => {
+    if (!w) return;
+    if (/^\s+$/.test(w)) out.push(w); else out.push(h("span", { class: "w" }, w));
+  });
+  for (const r of picked) {
+    if (r.s > pos) words(text.slice(pos, r.s));
+    const frag = text.slice(r.s, r.e);
+    out.push(r.type === "ex" ? h("span", { class: "ex", "data-ei": r.ei }, frag) : h("span", { class: "mk" }, frag));
+    pos = r.e;
+  }
+  if (pos < text.length) words(text.slice(pos));
+  return out;
+}
+
+/* ── 렌더링 ── */
+function render() {
+  document.title = L.title;
+  const main = $("#main"); main.replaceChildren();
+  main.append(
+    h("header", { class: "lesson" },
+      h("div", { class: "eyebrow" }, `${L.show} · ${L.category}`),
+      h("h1", {}, L.title),
+      h("div", { class: "meta" },
+        h("span", {}, `난이도 ${L.level}`), h("span", {}, `억양 ${L.accent}`),
+        h("span", {}, `영상 ${L.duration}`), h("span", {}, `공개 ${L.published}`)),
+      h("p", { class: "summary" }, L.summary)),
+    h("div", { class: "legend" },
+      h("span", {}, h("span", { class: "lg-key" }, "밑줄"), " 핵심 문장"),
+      h("span", {}, h("span", { class: "lg-ex" }, "점선"), " 표현 카드"),
+      h("span", {}, h("span", { class: "lg-mk" }, "초록"), " 담화 표지"),
+      h("span", {}, "☆ 눌러서 저장")),
+    h("nav", { class: "seg-tabs", role: "tablist", "aria-label": "추천 구간" },
+      L.segments.map((s, i) => h("button", {
+        class: "seg-tab", role: "tab", "aria-selected": String(s === seg), id: "tab-" + s.id,
+        onclick: () => selectSeg(i, true),
+      }, h("b", {}, `구간 ${i + 1}`), h("small", {}, `${fmt(s.start)}–${fmt(s.end)}`)))),
+    h("section", { id: "seg" }),
+    h("p", { class: "note" }, `대본 출처: ${L.transcriptSource}. 이 페이지에는 추천 구간의 대본만 넣었습니다. ★ 표시는 이 기기의 브라우저에 저장됩니다.`),
+  );
+  renderSeg();
+}
+
+function renderSeg() {
+  const box = $("#seg"); box.replaceChildren();
+  const dur = Math.round(seg.end - seg.start);
+  box.append(h("div", { class: "seg-head" },
+    h("h2", {}, seg.titleKo),
+    h("div", { class: "en" }, seg.title),
+    h("div", { class: "range" }, `${fmt(seg.start)}–${fmt(seg.end)} · ${Math.floor(dur / 60)}분 ${dur % 60}초`,
+      h("button", { class: "pill", onclick: () => { activeKey = null; closeActive(); seek(seg.start); } }, "▶ 처음부터")),
+    h("p", { class: "context" }, seg.context),
+    h("div", { class: "why" }, h("b", {}, "면접 연결 "), seg.why)));
+
+  const script = h("div", { class: "script" });
+  let turn = null, last = null;
+  seg.sentences.forEach((s, i) => {
+    if (s.spk !== last) {
+      const isHost = s.spk === L.host;
+      turn = h("div", { class: "turn " + (isHost ? "host-turn" : "guest") }, h("div", { class: "who" }, s.spk + (isHost ? " · 진행자" : " · 게스트")));
+      script.append(turn); last = s.spk;
+    }
+    const key = `${seg.id}:${i}`;
+    const row = h("div", { class: "row" + (s.key ? " key" : ""), id: "r" + i, "data-i": i },
+      h("div", { class: "row-main" },
+        h("span", { class: "t" }, fmt(s.t)),
+        h("span", { class: "tx" }, decorate(s.text, seg.expressions)),
+        h("button", { class: "star-btn" + (stars.s[key] ? " on" : ""), "aria-label": "문장 저장", "aria-pressed": String(!!stars.s[key]) }, stars.s[key] ? "★" : "☆")));
+    turn.append(row);
+  });
+  script.addEventListener("click", onScriptClick);
+  box.append(script);
+
+  if (seg.expressions.length) {
+    box.append(h("h3", { class: "block-title" }, `이 구간 표현 ${seg.expressions.length}개`));
+    box.append(h("div", { class: "ex-list" }, seg.expressions.map((e, ei) =>
+      h("button", { class: "ex-card" + (stars.w[e.phrase.toLowerCase()] ? " on" : ""), onclick: () => openExpr(ei) },
+        h("span", { class: "kind" }, e.kind), h("b", {}, e.phrase), h("span", {}, e.ko)))));
+  }
+
+  const m = seg.mission;
+  if (m) {
+    let timer = null, left = 60;
+    const tEl = h("span", { class: "timer" }, "1:00");
+    const tBtn = h("button", { class: "pill", onclick: () => {
+      if (timer) { clearInterval(timer); timer = null; left = 60; tEl.textContent = "1:00"; tBtn.textContent = "⏱ 1분 말하기"; return; }
+      tBtn.textContent = "■ 그만"; timer = setInterval(() => {
+        left--; tEl.textContent = fmt(left);
+        if (left <= 0) { clearInterval(timer); timer = null; left = 60; tBtn.textContent = "⏱ 1분 말하기"; toast("1분 끝! 한 번 더 해 볼까요?"); }
+      }, 1000);
+    } }, "⏱ 1분 말하기");
+    box.append(h("h3", { class: "block-title" }, "말하기 미션"),
+      h("div", { class: "mission" },
+        h("q", {}, m.q),
+        h("div", { class: "hint" }, "써 볼 덩어리: ", m.hint),
+        h("div", { class: "acts" }, h("button", { class: "pill", onclick: () => speak(m.q) }, "🔊 질문 듣기"), tBtn, tEl)));
+  }
+  nowKey = null; activeKey = null;
+}
+
+function selectSeg(i, jump) {
+  seg = L.segments[i];
+  document.querySelectorAll(".seg-tab").forEach((t, k) => t.setAttribute("aria-selected", String(k === i)));
+  loopEnd = null;
+  renderSeg();
+  try { history.replaceState(null, "", "#" + seg.id); } catch (e) {}
+  if (jump) {
+    $("#seg").scrollIntoView({ block: "start" });
+    if (ready) { player.seekTo(seg.start, true); player.pauseVideo(); }
+  }
+}
+
+/* ── 문장 클릭 ── */
+function onScriptClick(ev) {
+  const row = ev.target.closest(".row"); if (!row) return;
+  const i = +row.dataset.i, s = seg.sentences[i], key = `${seg.id}:${i}`;
+  if (ev.target.closest(".star-btn")) return toggleSentenceStar(i, row);
+  if (ev.target.closest(".panel")) return;
+  const ex = ev.target.closest(".ex");
+  if (ex) return openExpr(+ex.dataset.ei, s);
+  const w = ev.target.closest(".w");
+  if (w && row.classList.contains("active")) return openWord(w.textContent, s);
+  if (activeKey === key) { seek(s.t); return; }
+  openActive(row, i);
+  loopEnd = null;
+  seek(s.t);
+}
+function closeActive() {
+  document.querySelectorAll(".row.active").forEach((r) => { r.classList.remove("active"); r.querySelector(".panel")?.remove(); });
+}
+function openActive(row, i) {
+  closeActive();
+  const s = seg.sentences[i];
+  activeKey = `${seg.id}:${i}`;
+  row.classList.add("active");
+  const next = seg.sentences[i + 1] ? seg.sentences[i + 1].t : seg.end;
+  const koEl = s.ko ? h("p", { class: "ko", hidden: true }, s.ko) : null;
+  const pronEl = s.pron ? h("div", { class: "pron", hidden: true },
+    s.pron.stress ? h("div", { class: "stress" }, "강세  " + s.pron.stress) : null,
+    s.pron.sound ? h("ul", {}, s.pron.sound.map((x) => h("li", {}, x))) : null,
+    s.pron.tone ? h("div", {}, "억양  " + s.pron.tone) : null,
+    s.pron.tip ? h("div", { class: "tip" }, "💡 " + s.pron.tip) : null) : null;
+  const acts = h("div", { class: "acts" },
+    h("button", { class: "pill", onclick: () => { if (seek(s.t)) loopEnd = next + 0.1; } }, "🔁 이 문장만"),
+    h("button", { class: "pill", onclick: () => { setRate(rate === 1 ? 0.75 : 1); } }, "🐢 속도"),
+    h("button", { class: "pill", onclick: () => speak(s.text, 0.85) }, "🔊 또박또박"),
+    koEl ? h("button", { class: "pill", onclick: () => (koEl.hidden = !koEl.hidden) }, "해석") : null,
+    pronEl ? h("button", { class: "pill", onclick: () => (pronEl.hidden = !pronEl.hidden) }, "발음") : null,
+    h("button", { class: "pill", onclick: (e) => { e.stopPropagation(); activeKey = null; closeActive(); } }, "닫기"));
+  row.append(h("div", { class: "panel" }, acts, koEl,
+    s.fix ? h("p", { class: "fix" }, "✎ " + s.fix) : null, pronEl,
+    h("div", { class: "hint-word" }, "모르는 단어를 누르면 카드가 열려요")));
+}
+function toggleSentenceStar(i, row) {
+  const s = seg.sentences[i], key = `${seg.id}:${i}`;
+  if (stars.s[key]) delete stars.s[key];
+  else stars.s[key] = { seg: seg.id, t: s.t, spk: s.spk, text: s.text, ko: s.ko || "", pron: s.pron ? [s.pron.stress, ...(s.pron.sound || [])].filter(Boolean).join(" / ") : "", added: new Date().toISOString().slice(0, 10) };
+  saveStars();
+  const b = row.querySelector(".star-btn"), on = !!stars.s[key];
+  b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+}
+function setRate(r) {
+  rate = r; if (ready) player.setPlaybackRate(r);
+  $("#rateBtn").setAttribute("aria-pressed", String(r !== 1));
+  toast(r === 1 ? "보통 속도" : "0.75배속");
+}
+
+/* ── 시트 ── */
+function openSheet(...kids) {
+  $("#sheetIn").replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
+  $("#sheet").hidden = false; $("#scrim").hidden = false;
+}
+function closeSheet() { $("#sheet").hidden = true; $("#scrim").hidden = true; }
+$("#scrim").addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+function wordStarBtn(k, data) {
+  const b = h("button", { class: "pill star-pill" }, stars.w[k] ? "★ 단어장에 저장됨" : "☆ 단어장에 저장");
+  b.addEventListener("click", () => {
+    if (stars.w[k]) delete stars.w[k]; else stars.w[k] = { ...data, added: new Date().toISOString().slice(0, 10) };
+    saveStars(); b.textContent = stars.w[k] ? "★ 단어장에 저장됨" : "☆ 단어장에 저장";
+    document.querySelectorAll(".ex-card").forEach((c, i) => c.classList.toggle("on", !!stars.w[seg.expressions[i]?.phrase.toLowerCase()]));
+  });
+  return b;
+}
+function openExpr(ei, fromSentence) {
+  const e = seg.expressions[ei], k = e.phrase.toLowerCase();
+  const ctx = fromSentence || seg.sentences.find((s) => s.text.toLowerCase().includes(e.match.toLowerCase()));
+  openSheet(
+    h("div", { class: "kind" }, e.kind),
+    h("h3", {}, e.phrase),
+    h("div", { class: "acts" },
+      h("button", { class: "pill", onclick: () => speak(e.phrase, 0.8) }, "🔊 발음"),
+      h("button", { class: "pill", onclick: () => { closeSheet(); seek(e.t); } }, `▶ ${fmt(e.t)} 영상에서`),
+      wordStarBtn(k, { phrase: e.phrase, kind: e.kind, ko: e.ko, en: e.en, syn: (e.syn || []).join(", "), ex: e.ex, t: e.t, seg: seg.id, ctx: ctx ? ctx.text : "" })),
+    h("dl", {},
+      h("dt", {}, "한글 뜻"), h("dd", {}, e.ko),
+      h("dt", {}, "영어 뜻"), h("dd", {}, e.en),
+      e.syn && e.syn.length ? [h("dt", {}, "유의어"), h("dd", {}, e.syn.join(", "))] : null,
+      h("dt", {}, "예문"), h("dd", {}, e.ex, " ", h("button", { class: "x", "aria-label": "예문 듣기", onclick: () => speak(e.ex) }, "🔊"))),
+    e.note ? h("div", { class: "warn" }, e.note) : null,
+    ctx ? h("div", { class: "ctx" }, "영상 속 문장: " + ctx.text) : null);
+}
+function openWord(raw, s) {
+  const word = raw.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "");
+  if (!word) return;
+  const k = word.toLowerCase();
+  openSheet(
+    h("div", { class: "kind" }, "단어"),
+    h("h3", {}, word),
+    h("div", { class: "acts" },
+      h("button", { class: "pill", onclick: () => speak(word, 0.8) }, "🔊 발음"),
+      wordStarBtn(k, { phrase: word, kind: "단어", ko: "", en: "", syn: "", ex: "", t: s.t, seg: seg.id, ctx: s.text })),
+    h("div", { class: "acts" },
+      h("a", { class: "pill", href: `https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}`, target: "_blank", rel: "noopener" }, "네이버 사전"),
+      h("a", { class: "pill", href: `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(k)}`, target: "_blank", rel: "noopener" }, "Cambridge")),
+    h("div", { class: "ctx" }, "영상 속 문장: " + s.text),
+    h("div", { class: "hint-word" }, "뜻·유의어·예문은 Notion에 저장할 때 Claude가 채워 줘요."));
+}
+
+/* ── ★ 모아보기 / 복사 ── */
+function exportText() {
+  const page = location.href.split("#")[0];
+  const lines = [`[영어공부 저장] ${new Date().toISOString().slice(0, 10)}`, `영상: ${L.title} (${L.show})`, `유튜브: https://youtu.be/${L.videoId}`, `학습 페이지: ${page}`, ""];
+  const ss = Object.values(stars.s).sort((a, b) => a.t - b.t);
+  lines.push(`## 문장 ${ss.length}개`);
+  ss.forEach((s) => lines.push(`- ${s.text} | 해석: ${s.ko || "(채워 주세요)"} | 발음: ${s.pron || "-"} | 화자: ${s.spk} | 링크: ${ytLink(s.t)}`));
+  const ws = Object.values(stars.w).sort((a, b) => a.t - b.t);
+  lines.push("", `## 단어·표현 ${ws.length}개`);
+  ws.forEach((w) => lines.push(`- ${w.phrase} | 종류: ${w.kind} | 뜻: ${w.ko || "(채워 주세요)"} | 영어 뜻: ${w.en || "(채워 주세요)"} | 유의어: ${w.syn || "(채워 주세요)"} | 예문: ${w.ex || "(채워 주세요)"} | 영상 속 문장: ${w.ctx || "-"} | 링크: ${ytLink(w.t)}`));
+  return lines.join("\n");
+}
+function openStars() {
+  const ss = Object.entries(stars.s).sort((a, b) => a[1].t - b[1].t);
+  const ws = Object.entries(stars.w).sort((a, b) => a[1].t - b[1].t);
+  const total = ss.length + ws.length;
+  const copyBtn = h("button", { class: "pill star-pill", disabled: total === 0 || null }, "Claude용으로 복사");
+  copyBtn.addEventListener("click", async () => {
+    const text = exportText();
+    try { await navigator.clipboard.writeText(text); toast("복사했어요. Claude 앱에 붙여넣고 “오늘 공부 저장해줘”"); }
+    catch (e) { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); toast("자동 복사가 막혀서 텍스트를 선택해 뒀어요"); }
+  });
+  const ta = h("textarea", { hidden: true, rows: 8, style: "width:100%;font:13px var(--f-mono);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px", readonly: true });
+  let armed = false;
+  const clearBtn = h("button", { class: "pill danger", disabled: total === 0 || null }, "모두 지우기");
+  clearBtn.addEventListener("click", () => {
+    if (!armed) { armed = true; clearBtn.textContent = "한 번 더 누르면 지워요"; return; }
+    stars = { s: {}, w: {} }; saveStars(); closeSheet(); renderSeg(); toast("모두 지웠어요");
+  });
+  const item = (kind, k, main, sub) => h("li", {}, h("div", {}, main, h("small", {}, sub)),
+    h("button", { class: "x", "aria-label": "삭제", onclick: (e) => { delete stars[kind][k]; saveStars(); e.target.closest("li").remove(); renderSeg(); } }, "×"));
+  openSheet(
+    h("h3", {}, `★ ${total}개`),
+    h("div", { class: "hint-word" }, "저장 방법: 복사 → Claude 앱에 붙여넣기 → “오늘 공부 저장해줘”. Notion에 저장한 뒤 여기서 지우면 돼요."),
+    h("div", { class: "acts" }, copyBtn, clearBtn), ta,
+    h("div", { class: "kind" }, `문장 ${ss.length}`),
+    h("ul", { class: "list" }, ss.map(([k, s]) => item("s", k, s.text, `${fmt(s.t)} · ${s.ko}`))),
+    h("div", { class: "kind" }, `단어·표현 ${ws.length}`),
+    h("ul", { class: "list" }, ws.map(([k, w]) => item("w", k, w.phrase, `${fmt(w.t)} · ${w.ko || "뜻은 Claude가 채움"}`))));
+}
+
+/* ── 상단 버튼 ── */
+$("#rateBtn").addEventListener("click", () => setRate(rate === 1 ? 0.75 : 1));
+$("#followBtn").addEventListener("click", (e) => { follow = !follow; e.currentTarget.setAttribute("aria-pressed", String(follow)); });
+$("#starsBtn").addEventListener("click", openStars);
+const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--sticky-h", $("#top").offsetHeight + "px"));
+ro.observe($("#top"));
+
+/* ── 시작 ── */
+function fail(msg) { $("#main").replaceChildren(h("div", { class: "err" }, h("h1", {}, "레슨을 열 수 없어요"), h("p", {}, msg), h("p", {}, h("a", { href: "./" }, "레슨 목록으로")))); }
+if (!/^[A-Za-z0-9_-]+$/.test(lessonId)) fail("주소에 ?id=영상ID 가 필요해요.");
+else fetch(`lessons/${lessonId}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
+  L = data; loadStars(); updateStarCnt();
+  const fromHash = L.segments.findIndex((s) => "#" + s.id === location.hash);
+  seg = L.segments[Math.max(0, fromHash)];
+  render(); loadPlayer();
+}).catch((e) => fail(`lessons/${lessonId}.json 을 불러오지 못했어요 (${e.message}).`));
+})();
+</script>
+</body>
+</html>

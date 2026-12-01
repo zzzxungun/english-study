@@ -1,0 +1,2183 @@
+{
+ "id": "C1H3d4V655I",
+ "videoId": "C1H3d4V655I",
+ "title": "Elan Lee — Exploding Kittens",
+ "videoTitle": "Co-Creator of Exploding Kittens — How to Raise Millions on Kickstarter | Elan Lee",
+ "show": "The Tim Ferriss Show",
+ "published": "2023-02-03",
+ "duration": "2:05:50",
+ "category": "Business",
+ "level": "⭐⭐⭐",
+ "accent": "🇺🇸",
+ "host": "Tim Ferriss",
+ "guest": "Elan Lee",
+ "transcriptSource": "YouTube 업로더 자막 (사람이 작성, 화자 표시 포함). 공식 대본: tim.blog",
+ "summary": "카드게임 Exploding Kittens 공동 창업자 Elan Lee. 혹평받은 시제품, 7분 만에 끝난 킥스타터, '넌 최악의 프로듀서야'라는 말을 듣고 디자이너가 된 이야기까지. 웃긴데 면접 답변 구조(STAR)가 그대로 들어 있다.",
+ "markers": [
+  "I mean",
+  "you know",
+  "basically",
+  "actually",
+  "anyway",
+  "all right",
+  "okay",
+  "well,",
+  "right?",
+  "kind of",
+  "sort of",
+  "just like",
+  "it was just like",
+  "we're like",
+  "honestly",
+  "obviously",
+  "to his credit"
+ ],
+ "segments": [
+  {
+   "id": "s1",
+   "title": "Bad feedback & the “soft-ish” compromise",
+   "titleKo": "혹평받은 시제품, 변호사와의 ‘soft-ish’ 타협",
+   "start": 801,
+   "end": 907,
+   "context": "앞부분에서 Elan은 새 게임 Poetry for Neanderthals를 소개했다. 단어를 ‘한 음절 단어로만’ 설명해야 하는 게임이다. 이 구간은 그 시제품을 친구들에게 테스트한 뒤의 이야기.",
+   "why": "부정적인 피드백을 받고 어떻게 고쳤나 → “Tell me about a time you received negative feedback.”",
+   "mission": {
+    "q": "Tell me about a time you got really bad feedback on something you built. What did you change?",
+    "hint": "what came back was … / but I knew that … / so that's when we … / eventually we got down to …"
+   },
+   "sentences": [
+    {
+     "t": 802.5,
+     "spk": "Elan Lee",
+     "text": "So what happened over the next year?"
+    },
+    {
+     "t": 804.3,
+     "spk": "Elan Lee",
+     "text": "So we took that idea, I showed it to some friends, I said, okay, what if you had to translate these sentences using only single syllable words?"
+    },
+    {
+     "t": 811.3,
+     "spk": "Elan Lee",
+     "text": "And what came back was, holy crap, this is cumbersome.",
+     "key": true,
+     "ko": "돌아온 반응은 ‘와, 이거 너무 번거로워’였어요.",
+     "pron": {
+      "stress": "and WHAT came BACK was … this is CUM-ber-some",
+      "sound": [
+       "what came back → 왓케임백 (t는 멈추기만)",
+       "cumbersome 첫 음절 강세: KUM-ber-sum"
+      ],
+      "tone": "↘",
+      "tip": "‘what came back was’는 남의 반응을 전할 때 쓰는 덩어리. 면접에서 ‘The feedback was …’보다 훨씬 자연스럽다."
+     }
+    },
+    {
+     "t": 814.7,
+     "spk": "Elan Lee",
+     "text": "This is so hard and there's not enough time."
+    },
+    {
+     "t": 817.7,
+     "spk": "Elan Lee",
+     "text": "And my turn took eight minutes, and what the hell is that?"
+    },
+    {
+     "t": 821.0,
+     "spk": "Elan Lee",
+     "text": "And we all this really bad feedback, but I knew that the core gameplay loop was really solid.",
+     "key": true,
+     "ko": "피드백은 다 안 좋았지만, 핵심 게임 루프는 탄탄하다는 걸 알았어요.",
+     "fix": "자막 오류: we (got) all this really bad feedback",
+     "pron": {
+      "stress": "really BAD FEED-back, but I KNEW … was REALLY SOL-id",
+      "sound": [
+       "but I → 버라이 (flap T)",
+       "solid → 쌀-리드 (o는 ‘아’)"
+      ],
+      "tone": "↗ … ↘",
+      "tip": "‘~했지만 핵심은 맞다고 확신했다’ 구조. 면접에서 그대로 쓸 수 있는 문장."
+     }
+    },
+    {
+     "t": 826.1,
+     "spk": "Elan Lee",
+     "text": "So that's when we went down to, okay, what if the sentences were only five words long?",
+     "key": true,
+     "ko": "그래서 그때부터 줄여 나갔죠. 문장을 다섯 단어로 하면 어떨까?"
+    },
+    {
+     "t": 830.0,
+     "spk": "Elan Lee",
+     "text": "What if we reduced the timer to two minutes, then one minute?"
+    },
+    {
+     "t": 833.2,
+     "spk": "Elan Lee",
+     "text": "I think the final is actually only 45 seconds."
+    },
+    {
+     "t": 836.0,
+     "spk": "Elan Lee",
+     "text": "Don't hold me to that."
+    },
+    {
+     "t": 837.0,
+     "spk": "Elan Lee",
+     "text": "Something in that range."
+    },
+    {
+     "t": 838.5,
+     "spk": "Tim Ferriss",
+     "text": "Something."
+    },
+    {
+     "t": 839.0,
+     "spk": "Tim Ferriss",
+     "text": "Yeah."
+    },
+    {
+     "t": 839.8,
+     "spk": "Elan Lee",
+     "text": "But we started to realize I'm getting better and better results.",
+     "key": true,
+     "ko": "그런데 결과가 점점 좋아진다는 걸 깨닫기 시작했어요.",
+     "pron": {
+      "stress": "BET-ter and BET-ter re-SULTS",
+      "sound": [
+       "better → 베러 (flap T)",
+       "started to → 스타리러 / 스타릿투"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 843.9,
+     "spk": "Elan Lee",
+     "text": "The fewer words they have to do at once, but they want more time to do a bunch more words."
+    },
+    {
+     "t": 849.1,
+     "spk": "Elan Lee",
+     "text": "So eventually we got down to, all right, let's try out two things."
+    },
+    {
+     "t": 852.8,
+     "spk": "Elan Lee",
+     "text": "One, you only have to do one word at a time."
+    },
+    {
+     "t": 855.3,
+     "spk": "Elan Lee",
+     "text": "Let's see if that's interesting."
+    },
+    {
+     "t": 857.2,
+     "spk": "Elan Lee",
+     "text": "And two, what does punishment mean?"
+    },
+    {
+     "t": 859.8,
+     "spk": "Elan Lee",
+     "text": "Because everybody laughs when you use a word with more than one syllable."
+    },
+    {
+     "t": 864.1,
+     "spk": "Elan Lee",
+     "text": "But then it kind of ended."
+    },
+    {
+     "t": 865.4,
+     "spk": "Elan Lee",
+     "text": "It was setting up for a joke, but the punchline never came.",
+     "key": true,
+     "ko": "농담을 깔아 놓기만 하고 펀치라인은 끝내 안 나오는 느낌이었죠.",
+     "pron": {
+      "stress": "SET-ting UP for a JOKE, but the PUNCH-line NEV-er CAME",
+      "sound": [
+       "setting up → 세링업 (flap T + 연음)",
+       "punchline → 펀ㅊ라인 (n 다음 ch 붙여서)"
+      ],
+      "tone": "↗ … ↘"
+     }
+    },
+    {
+     "t": 868.1,
+     "spk": "Elan Lee",
+     "text": "And so we thought, all right, we'll put a buzzer in there."
+    },
+    {
+     "t": 870.8,
+     "spk": "Elan Lee",
+     "text": "Or there's a word you shout out, and I'm pretty sure it was Matt with his just perfect pitch sense of humor, said, well, it's a caveman game, so give him a club and let them bonk each other over the head."
+    },
+    {
+     "t": 884.4,
+     "spk": "Tim Ferriss",
+     "text": "I'm sure general counsel loved that."
+    },
+    {
+     "t": 887.4,
+     "spk": "Elan Lee",
+     "text": "Oh man, you would not believe how lawyers hate us.",
+     "key": true,
+     "ko": "와, 변호사들이 우리를 얼마나 싫어하는지 모르실 거예요.",
+     "pron": {
+      "stress": "you would NOT be-LIEVE how LAW-yers HATE us",
+      "sound": [
+       "would not → 우드낫 (not을 세게)",
+       "lawyers → 로이어즈",
+       "hate us → 헤이러스 (flap T)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 890.7,
+     "spk": "Elan Lee",
+     "text": "Holy crap."
+    },
+    {
+     "t": 891.5,
+     "spk": "Elan Lee",
+     "text": "Endless, endless conversations."
+    },
+    {
+     "t": 893.9,
+     "spk": "Elan Lee",
+     "text": "But they made us in the instructions, they made us say, \"Hit the other person over the head softly.\""
+    },
+    {
+     "t": 900.2,
+     "spk": "Elan Lee",
+     "text": "They insisted on that."
+    },
+    {
+     "t": 901.6,
+     "spk": "Elan Lee",
+     "text": "And so we changed it without asking.",
+     "key": true,
+     "ko": "그래서 묻지도 않고 바꿔 버렸어요."
+    },
+    {
+     "t": 904.0,
+     "spk": "Elan Lee",
+     "text": "We put it to \"soft-ish\" over the head, and that was our version of a compromise.",
+     "key": true,
+     "ko": "‘살살-쯤(soft-ish)’으로 바꿨고, 그게 우리 나름의 타협이었죠.",
+     "pron": {
+      "stress": "SOFT-ish … that was OUR VER-sion of a COM-pro-mise",
+      "sound": [
+       "version of a → 버ㄹ저너버 (연음)",
+       "compromise 첫 음절 강세: KOM-pruh-myz"
+      ],
+      "tone": "↘"
+     }
+    }
+   ],
+   "expressions": [
+    {
+     "phrase": "holy crap",
+     "match": "holy crap",
+     "kind": "idiom",
+     "ko": "와 대박 / 이런 (놀람·당황)",
+     "en": "an exclamation of surprise or shock (mildly rude)",
+     "syn": [
+      "oh my gosh",
+      "wow",
+      "no way"
+     ],
+     "ex": "Holy crap, the demo actually worked.",
+     "note": "친구 사이 표현. 면접에서는 쓰지 말 것.",
+     "t": 811.3
+    },
+    {
+     "phrase": "cumbersome",
+     "match": "cumbersome",
+     "kind": "word",
+     "ko": "번거로운, 다루기 힘든",
+     "en": "slow or complicated and therefore inefficient",
+     "syn": [
+      "clunky",
+      "unwieldy",
+      "tedious"
+     ],
+     "ex": "Our approval process was cumbersome, so I cut it down to one step.",
+     "t": 811.3
+    },
+    {
+     "phrase": "core gameplay loop",
+     "match": "core gameplay loop",
+     "kind": "collocation",
+     "ko": "핵심 플레이 반복 구조",
+     "en": "the main set of actions a player repeats over and over",
+     "syn": [
+      "core loop",
+      "core mechanic"
+     ],
+     "ex": "The core loop of our app is simple: post, get feedback, improve.",
+     "t": 821.0
+    },
+    {
+     "phrase": "don't hold me to that",
+     "match": "Don't hold me to that",
+     "kind": "idiom",
+     "ko": "(정확하진 않으니) 그걸로 꼬투리 잡진 마세요",
+     "en": "I'm not completely sure, so don't treat this as a promise",
+     "syn": [
+      "don't quote me on that",
+      "ballpark",
+      "roughly"
+     ],
+     "ex": "We cut costs by about 30 percent — don't hold me to that exact number.",
+     "note": "면접에서 숫자가 정확히 기억 안 날 때 유용.",
+     "t": 836.0
+    },
+    {
+     "phrase": "something in that range",
+     "match": "Something in that range",
+     "kind": "collocation",
+     "ko": "그 정도쯤",
+     "en": "approximately that amount",
+     "syn": [
+      "somewhere around there",
+      "roughly that"
+     ],
+     "ex": "The project took six months, something in that range.",
+     "t": 837.0
+    },
+    {
+     "phrase": "the punchline never came",
+     "match": "punchline never came",
+     "kind": "idiom",
+     "ko": "결정적인 한 방(마무리)이 끝내 없었다",
+     "en": "the expected payoff didn't happen",
+     "syn": [
+      "it fell flat",
+      "there was no payoff"
+     ],
+     "ex": "The pitch built up to a big reveal, but the punchline never came.",
+     "t": 865.4
+    },
+    {
+     "phrase": "insist on",
+     "match": "insisted on",
+     "kind": "phrasal verb",
+     "ko": "~을 고집하다, 강하게 요구하다",
+     "en": "to demand something firmly",
+     "syn": [
+      "demand",
+      "require",
+      "be adamant about"
+     ],
+     "ex": "My manager insisted on weekly check-ins.",
+     "t": 900.2
+    },
+    {
+     "phrase": "our version of a compromise",
+     "match": "our version of a compromise",
+     "kind": "collocation",
+     "ko": "우리 나름의 타협",
+     "en": "the way we met the other side halfway",
+     "syn": [
+      "middle ground",
+      "meet halfway"
+     ],
+     "ex": "Two remote days a week was our version of a compromise.",
+     "t": 904.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "Russian roulette — but you pick where the bullet goes",
+   "titleKo": "총알 위치를 내가 정하는 러시안 룰렛",
+   "start": 994,
+   "end": 1120,
+   "context": "Tim이 ‘core gameplay loop(핵심 반복 구조)’의 예를 하나 더 들어 달라고 하자, Elan이 자기 게임 Exploding Kittens로 설명한다.",
+   "why": "내 제품·프로젝트를 한 문장으로 설명하기 → “Describe your product to someone who has never seen it.”",
+   "mission": {
+    "q": "Describe a product or project you worked on in one sentence, then explain what made it actually work.",
+    "hint": "I described it before as … That's not accurate. / The reason … is because … / And that's why I believe it's been so successful."
+   },
+   "sentences": [
+    {
+     "t": 995.0,
+     "spk": "Tim Ferriss",
+     "text": "Chipping it out."
+    },
+    {
+     "t": 995.9,
+     "spk": "Tim Ferriss",
+     "text": "So could you give another example or two of core gameplay loop?"
+    },
+    {
+     "t": 1000.1,
+     "spk": "Tim Ferriss",
+     "text": "Because on one hand it sounds like there could be a core gameplay loop that is almost like a theme much like you might have the Hollywood pitch of say Alien, which is Jaws in space, right?",
+     "ko": "한편으로는 ‘에이리언 = 우주판 죠스’처럼, 할리우드식 한 줄 피치 같은 테마일 수도 있겠고요."
+    },
+    {
+     "t": 1012.6,
+     "spk": "Tim Ferriss",
+     "text": "So there's something very simple which encapsulates the melding of two ideas that make something interesting."
+    },
+    {
+     "t": 1020.3,
+     "spk": "Tim Ferriss",
+     "text": "But it could also be a game mechanic, which I know much less about."
+    },
+    {
+     "t": 1024.6,
+     "spk": "Tim Ferriss",
+     "text": "Could you give another example of a core gameplay loop?"
+    },
+    {
+     "t": 1028.3,
+     "spk": "Elan Lee",
+     "text": "I love dissecting games to find these.",
+     "key": true,
+     "ko": "저는 게임을 뜯어보면서 이런 걸 찾는 게 정말 좋아요.",
+     "pron": {
+      "stress": "i LOVE dis-SECT-ing GAMES",
+      "sound": [
+       "dissecting → 디섹팅 / 다이섹팅 (둘 다 OK)",
+       "find these → 파인디즈 (d+th 붙여서)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1030.5,
+     "spk": "Elan Lee",
+     "text": "So I'll start with one of my own."
+    },
+    {
+     "t": 1032.5,
+     "spk": "Elan Lee",
+     "text": "So let's look at Exploding Kittens."
+    },
+    {
+     "t": 1034.4,
+     "spk": "Elan Lee",
+     "text": "I described it really briefly before as just Russian roulette with a deck of cards.",
+     "key": true,
+     "ko": "아까는 그냥 ‘카드로 하는 러시안 룰렛’이라고 짧게 설명했죠.",
+     "pron": {
+      "stress": "RUS-sian rou-LETTE with a DECK of CARDS",
+      "sound": [
+       "deck of cards → 데커브 카ㄹ즈 (연음)",
+       "roulette → 루-렛 (뒤에 강세)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1038.7,
+     "spk": "Elan Lee",
+     "text": "That's not accurate.",
+     "key": true,
+     "ko": "그건 정확하지 않아요.",
+     "pron": {
+      "stress": "that's NOT AC-cu-rate",
+      "sound": [
+       "accurate → 애큐릿 (끝은 ‘레이트’ 아님)"
+      ],
+      "tone": "↘",
+      "tip": "자기 말을 스스로 정정할 때 쓰는 짧은 문장. 면접에서 ‘정확히 말하면’ 하고 다시 설명할 때 좋다."
+     }
+    },
+    {
+     "t": 1039.7,
+     "spk": "Elan Lee",
+     "text": "If we want to talk about the actual core gameplay loop, what that game is Russian roulette with a deck of cards where you get to decide where to place the bullet.",
+     "key": true,
+     "ko": "실제 핵심 루프를 말하자면, 총알을 어디에 둘지 내가 정하는 러시안 룰렛이에요.",
+     "fix": "what that game is → that game is (말하다가 꼬인 부분)",
+     "pron": {
+      "stress": "where YOU get to de-CIDE where to PLACE the BUL-let",
+      "sound": [
+       "get to → 게러 (flap T)",
+       "place the → 플레이스더"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1049.4,
+     "spk": "Elan Lee",
+     "text": "And that is super important that actually the very first time we tested the game, it was just, here's a deck of cards, there's a few bullets, and we didn't even know what to call it at the time."
+    },
+    {
+     "t": 1059.0,
+     "spk": "Elan Lee",
+     "text": "There's a few bullets in this deck."
+    },
+    {
+     "t": 1060.5,
+     "spk": "Elan Lee",
+     "text": "We're just going to take turns drawing."
+    },
+    {
+     "t": 1062.1,
+     "spk": "Elan Lee",
+     "text": "Someone draws a bullet, you're dead."
+    },
+    {
+     "t": 1063.9,
+     "spk": "Elan Lee",
+     "text": "Everybody continues on without you."
+    },
+    {
+     "t": 1065.7,
+     "spk": "Elan Lee",
+     "text": "That game was no fun at all.",
+     "key": true,
+     "ko": "그 게임은 하나도 재미없었어요.",
+     "pron": {
+      "stress": "that game was NO FUN at ALL",
+      "sound": [
+       "fun at all → 퍼너럴 (연음 + flap T)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1066.8,
+     "spk": "Elan Lee",
+     "text": "And the reason it was no fun is because it's us playing against the game.",
+     "key": true,
+     "ko": "재미없었던 이유는 우리가 게임을 상대로 플레이했기 때문이에요.",
+     "pron": {
+      "stress": "the REA-son it was NO FUN is be-CAUSE it's US PLAY-ing a-GAINST the GAME"
+     }
+    },
+    {
+     "t": 1069.6,
+     "spk": "Elan Lee",
+     "text": "The game has all the burden of entertaining us, absolutely uninteresting."
+    },
+    {
+     "t": 1075.0,
+     "spk": "Elan Lee",
+     "text": "We introduced these other cards into the game called defuse cards, and all the defuse card did was it said, \"Look, if you draw that bullet instead of dying, you can put it back in the deck anywhere you want in secret.\""
+    },
+    {
+     "t": 1088.0,
+     "spk": "Elan Lee",
+     "text": "Now we've got a game because now it's not — it's not actually Russian roulette."
+    },
+    {
+     "t": 1092.6,
+     "spk": "Elan Lee",
+     "text": "It's not a random game."
+    },
+    {
+     "t": 1094.0,
+     "spk": "Elan Lee",
+     "text": "You have to survive me, you have to outthink me.",
+     "key": true,
+     "ko": "나를 버텨내야 하고, 나보다 한 수 앞서 생각해야 해요.",
+     "pron": {
+      "stress": "you HAVE to sur-VIVE me, you HAVE to out-THINK me",
+      "sound": [
+       "have to → 해프터 (hafta)"
+      ],
+      "tone": "↘ , ↘"
+     }
+    },
+    {
+     "t": 1097.1,
+     "spk": "Elan Lee",
+     "text": "I just put this thing somewhere in the deck and now it's your turn to go."
+    },
+    {
+     "t": 1100.9,
+     "spk": "Elan Lee",
+     "text": "Did I put it on top?"
+    },
+    {
+     "t": 1101.8,
+     "spk": "Elan Lee",
+     "text": "Maybe you don't want to draw that card."
+    },
+    {
+     "t": 1103.4,
+     "spk": "Elan Lee",
+     "text": "Did I put it on the bottom?"
+    },
+    {
+     "t": 1104.5,
+     "spk": "Elan Lee",
+     "text": "Maybe you don't want to draw that card."
+    },
+    {
+     "t": 1106.0,
+     "spk": "Elan Lee",
+     "text": "Did I know that you knew that I knew that you knew that I didn't put it on the top and so you skipped your turn and drew the second one down?"
+    },
+    {
+     "t": 1112.3,
+     "spk": "Elan Lee",
+     "text": "Well, maybe I knew that."
+    },
+    {
+     "t": 1113.8,
+     "spk": "Elan Lee",
+     "text": "Right?"
+    },
+    {
+     "t": 1114.2,
+     "spk": "Elan Lee",
+     "text": "Suddenly, the game fades away and I'm playing against you.",
+     "key": true,
+     "ko": "어느새 게임은 사라지고, 나는 당신과 겨루고 있는 거죠."
+    },
+    {
+     "t": 1117.6,
+     "spk": "Elan Lee",
+     "text": "And that's the core gameplay loop of Exploding Kittens, and I believe why it's been so successful.",
+     "key": true,
+     "ko": "그게 Exploding Kittens의 핵심 루프이고, 그래서 이렇게 성공했다고 생각해요.",
+     "pron": {
+      "stress": "and THAT'S the CORE … and i be-LIEVE WHY it's been SO suc-CESS-ful",
+      "sound": [
+       "it's been → 잇츠빈 / 츠빈",
+       "successful 둘째 음절 강세: suk-SESS-ful"
+      ],
+      "tone": "↘"
+     }
+    }
+   ],
+   "expressions": [
+    {
+     "phrase": "on one hand",
+     "match": "on one hand",
+     "kind": "discourse marker",
+     "ko": "한편으로는",
+     "en": "used to introduce the first of two different ideas",
+     "syn": [
+      "on the one hand",
+      "for one thing"
+     ],
+     "ex": "On one hand, the role is a step up. On the other hand, it means relocating.",
+     "t": 1000.1
+    },
+    {
+     "phrase": "X is Jaws in space",
+     "match": "Jaws in space",
+     "kind": "idiom",
+     "ko": "할리우드식 한 줄 피치: ‘익숙한 A를 새로운 B에 놓은 것’",
+     "en": "a one-line pitch that combines two familiar ideas",
+     "syn": [
+      "X meets Y",
+      "X for Y"
+     ],
+     "ex": "Our product is basically Airbnb for office space.",
+     "t": 1000.1
+    },
+    {
+     "phrase": "dissect",
+     "match": "dissecting",
+     "kind": "word",
+     "ko": "해부하다, 낱낱이 분석하다",
+     "en": "to examine something in detail to understand it",
+     "syn": [
+      "break down",
+      "analyze",
+      "pick apart"
+     ],
+     "ex": "After every launch, I dissect what worked and what didn't.",
+     "t": 1028.3
+    },
+    {
+     "phrase": "take turns",
+     "match": "take turns",
+     "kind": "phrasal verb",
+     "ko": "돌아가며 하다",
+     "en": "to do something one after another",
+     "syn": [
+      "alternate",
+      "rotate"
+     ],
+     "ex": "Our team takes turns running the weekly stand-up.",
+     "t": 1060.5
+    },
+    {
+     "phrase": "no fun at all",
+     "match": "no fun at all",
+     "kind": "collocation",
+     "ko": "하나도 재미없는",
+     "en": "not enjoyable in any way",
+     "syn": [
+      "boring",
+      "dull",
+      "a drag"
+     ],
+     "ex": "Manual testing was no fun at all, so I automated it.",
+     "t": 1065.7
+    },
+    {
+     "phrase": "outthink",
+     "match": "outthink",
+     "kind": "word",
+     "ko": "~보다 한 수 앞서 생각하다",
+     "en": "to think more cleverly than someone else",
+     "syn": [
+      "outsmart",
+      "outwit",
+      "stay one step ahead"
+     ],
+     "ex": "In negotiations, you have to outthink the other side.",
+     "t": 1094.0
+    },
+    {
+     "phrase": "fade away",
+     "match": "fades away",
+     "kind": "phrasal verb",
+     "ko": "서서히 사라지다",
+     "en": "to slowly disappear",
+     "syn": [
+      "disappear",
+      "die down",
+      "melt away"
+     ],
+     "ex": "Once the team trusted each other, the tension faded away.",
+     "t": 1114.2
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "Funded in 7 minutes — then it fell off a cliff",
+   "titleKo": "7분 만에 펀딩 성공, 일주일 뒤 급락, 그리고 Tacocat",
+   "start": 1472.3,
+   "end": 1707,
+   "context": "Elan과 웹툰 작가 Matt Inman(The Oatmeal)이 만난 지 3주 만에 킥스타터를 열었다. 목표 금액은 1만 달러.",
+   "why": "위기를 창의적으로 돌파한 경험 → “Tell me about a time you turned a setback into an opportunity.”",
+   "mission": {
+    "q": "Tell me about a time when momentum suddenly dropped. What were your options, and what did you do?",
+    "hint": "But then … it fell off a cliff. / We've got two choices. We can either … or … / Instead of …, we …"
+   },
+   "sentences": [
+    {
+     "t": 1472.3,
+     "spk": "Elan Lee",
+     "text": "Okay, so back to our story."
+    },
+    {
+     "t": 1473.7,
+     "spk": "Elan Lee",
+     "text": "We launched the Kickstarter campaign and Matt posts about it."
+    },
+    {
+     "t": 1476.7,
+     "spk": "Elan Lee",
+     "text": "And he says, \"For the first time ever, I've done a game."
+    },
+    {
+     "t": 1479.8,
+     "spk": "Elan Lee",
+     "text": "I hope you like it.\""
+    },
+    {
+     "t": 1481.0,
+     "spk": "Elan Lee",
+     "text": "And millions of people showed up, literally millions of views to that Kickstarter page."
+    },
+    {
+     "t": 1486.2,
+     "spk": "Elan Lee",
+     "text": "And we got funded, we were trying to raise $10,000."
+    },
+    {
+     "t": 1489.4,
+     "spk": "Elan Lee",
+     "text": "We got funded in seven minutes.",
+     "key": true,
+     "ko": "7분 만에 펀딩이 끝났어요.",
+     "pron": {
+      "stress": "we got FUND-ed in SEV-en MIN-utes",
+      "sound": [
+       "got funded → 갓펀딧 (got의 t는 멈추기만)",
+       "minutes → 미닛츠 (‘미뉴트’ 아님)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1491.6,
+     "spk": "Elan Lee",
+     "text": "I mean, it was out of control.",
+     "key": true,
+     "ko": "아니 진짜, 걷잡을 수가 없었어요.",
+     "pron": {
+      "stress": "i MEAN, it was OUT of con-TROL",
+      "sound": [
+       "out of → 아우러브 (flap T + 연음)",
+       "control 둘째 음절 강세"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1493.6,
+     "spk": "Elan Lee",
+     "text": "And our first day we made a million dollars and our second day we had $2 million, and our third day we had $3 million."
+    },
+    {
+     "t": 1499.3,
+     "spk": "Elan Lee",
+     "text": "And it was just like, this is a runaway train.",
+     "key": true,
+     "ko": "그냥 ‘이건 폭주 기관차다’ 싶었죠.",
+     "pron": {
+      "stress": "this is a RUN-a-way TRAIN",
+      "sound": [
+       "it was just like → 잇워즈저슬라잌 (말 전달용 덩어리)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1502.7,
+     "spk": "Elan Lee",
+     "text": "We have certainly caught lightning in a bottle.",
+     "key": true,
+     "ko": "확실히 엄청난 대박을 잡은 거였어요.",
+     "pron": {
+      "stress": "we have CER-tain-ly CAUGHT LIGHT-ning in a BOT-tle",
+      "sound": [
+       "certainly → 써ㄹ은리 (t는 목에서 멈춤)",
+       "bottle → 바를 (flap T)",
+       "caught → 캇 (‘코트’ 아님)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1506.2,
+     "spk": "Elan Lee",
+     "text": "We have unleashed the full potential of The Oatmeal."
+    },
+    {
+     "t": 1508.8,
+     "spk": "Elan Lee",
+     "text": "Here's finally a way to productize that incredible brand."
+    },
+    {
+     "t": 1512.0,
+     "spk": "Elan Lee",
+     "text": "Welcome Exploding Kittens to the world."
+    },
+    {
+     "t": 1516.0,
+     "spk": "Elan Lee",
+     "text": "But then after the first week, it fell off a cliff.",
+     "key": true,
+     "ko": "그런데 첫 주가 지나자 뚝 떨어졌어요.",
+     "pron": {
+      "stress": "but THEN af-ter the FIRST WEEK, it FELL OFF a CLIFF",
+      "sound": [
+       "fell off a → 펠로퍼 (연음)"
+      ],
+      "tone": "↗ … ↘",
+      "tip": "숫자·성과가 급락했을 때 쓰는 표현. 면접에서 위기 상황을 설명할 때 바로 쓸 수 있다."
+     }
+    },
+    {
+     "t": 1521.1,
+     "spk": "Elan Lee",
+     "text": "And the reason is just because everyone who Matt could reach, who was interested in this thing, had taken a look, either made a purchase decision or not, and that was it."
+    },
+    {
+     "t": 1532.8,
+     "spk": "Elan Lee",
+     "text": "The tank was empty.",
+     "key": true,
+     "ko": "더 끌어올 사람이 없었던 거죠.",
+     "pron": {
+      "stress": "the TANK was EMP-ty",
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1534.1,
+     "spk": "Elan Lee",
+     "text": "So I sat down with him and we're like, well, we've got two choices.",
+     "key": true,
+     "ko": "그래서 Matt와 앉아서 얘기했죠. ‘선택지가 두 개 있어.’",
+     "pron": {
+      "stress": "we've got TWO CHOI-ces",
+      "sound": [
+       "we're like → 위어ㄹ라잌 (‘우리는 이랬죠’, 말 전달)",
+       "sat down with him → 쌧다운위딤"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1538.5,
+     "spk": "Elan Lee",
+     "text": "We can either just sort of ride off into the sunset and say, we made $4 million bucks.",
+     "key": true,
+     "ko": "그냥 ‘400만 달러 벌었다’ 하고 멋지게 퇴장할 수도 있고요.",
+     "pron": {
+      "stress": "we can EI-ther just sort of RIDE OFF in-to the SUN-set",
+      "sound": [
+       "sort of → 쏘러브 / 쏘러 (sorta)",
+       "ride off into → 라이더핀투 (연음)"
+      ],
+      "tone": "↗"
+     }
+    },
+    {
+     "t": 1543.8,
+     "spk": "Elan Lee",
+     "text": "That's incredible."
+    },
+    {
+     "t": 1544.9,
+     "spk": "Elan Lee",
+     "text": "We were trying to raise $10,000."
+    },
+    {
+     "t": 1546.8,
+     "spk": "Elan Lee",
+     "text": "Let's just take a bow and we're done."
+    },
+    {
+     "t": 1549.3,
+     "spk": "Elan Lee",
+     "text": "Or we should try to push this thing a little bit and just see what else is possible on Kickstarter.",
+     "key": true,
+     "ko": "아니면 조금 더 밀어붙여서 킥스타터에서 뭐가 더 가능한지 볼 수도 있었죠.",
+     "pron": {
+      "stress": "or we should TRY to PUSH this thing a LIT-tle BIT",
+      "sound": [
+       "a little bit → 어리를빗 (flap T 두 번)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1560.1,
+     "spk": "Elan Lee",
+     "text": "At the time, the way that Kickstarter worked, the kind of only lever you had were these things called stretch goals."
+    },
+    {
+     "t": 1570.6,
+     "spk": "Elan Lee",
+     "text": "And the way a stretch goal works is you say, \"Look, I've got this product."
+    },
+    {
+     "t": 1574.8,
+     "spk": "Elan Lee",
+     "text": "I'm going to charge you 20 bucks for it, and we're going to try to raise $10,000."
+    },
+    {
+     "t": 1579.8,
+     "spk": "Elan Lee",
+     "text": "But if we raise $20,000 for free, everybody gets three more bonus cards."
+    },
+    {
+     "t": 1584.5,
+     "spk": "Elan Lee",
+     "text": "And if we raise $50,000, you get a carrying case."
+    },
+    {
+     "t": 1588.0,
+     "spk": "Elan Lee",
+     "text": "And if we raise $100,000, gold-plated cards, whatever it is.\""
+    },
+    {
+     "t": 1592.1,
+     "spk": "Elan Lee",
+     "text": "That was the tool you had."
+    },
+    {
+     "t": 1593.7,
+     "spk": "Elan Lee",
+     "text": "\"Give us more money, we'll give you more shit.\""
+    },
+    {
+     "t": 1596.5,
+     "spk": "Elan Lee",
+     "text": "We kind of thought, there's got to be something else we can do."
+    },
+    {
+     "t": 1610.7,
+     "spk": "Elan Lee",
+     "text": "There's got to be something else."
+    },
+    {
+     "t": 1614.8,
+     "spk": "Elan Lee",
+     "text": "And I suddenly like my eyes went wide and I realized, holy crap, I've been training for this moment my whole damn life."
+    },
+    {
+     "t": 1621.3,
+     "spk": "Elan Lee",
+     "text": "We need to activate the community.",
+     "key": true,
+     "ko": "커뮤니티를 움직여야 한다.",
+     "pron": {
+      "stress": "we NEED to AC-ti-vate the com-MU-ni-ty",
+      "sound": [
+       "need to → 니루 / 닛투",
+       "community 둘째 음절 강세"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1623.5,
+     "spk": "Elan Lee",
+     "text": "Instead of thinking of this as crowdfunding, let's think of this as CROWDfunding, right?"
+    },
+    {
+     "t": 1629.2,
+     "spk": "Elan Lee",
+     "text": "And so we did stretch goals just like everybody else, but instead of tying it to money, we tied it to just insane shit that we could ask the backers to do."
+    },
+    {
+     "t": 1639.3,
+     "spk": "Elan Lee",
+     "text": "We basically said, \"Look, we're going to throw a party and everybody's invited."
+    },
+    {
+     "t": 1643.5,
+     "spk": "Elan Lee",
+     "text": "Instead of giving us more money, we're done with money."
+    },
+    {
+     "t": 1646.4,
+     "spk": "Elan Lee",
+     "text": "Instead, we've got this character in our game called Tacocat, half cat, half taco."
+    },
+    {
+     "t": 1651.3,
+     "spk": "Elan Lee",
+     "text": "Show us a picture of a real tacocat."
+    },
+    {
+     "t": 1654.0,
+     "spk": "Elan Lee",
+     "text": "And if you do, if 10 people do that, we'll throw in 10 extra cards.\""
+    },
+    {
+     "t": 1658.4,
+     "spk": "Elan Lee",
+     "text": "And that's a stretch goal."
+    },
+    {
+     "t": 1659.5,
+     "spk": "Elan Lee",
+     "text": "\"And you know what would be funny?"
+    },
+    {
+     "t": 1660.9,
+     "spk": "Elan Lee",
+     "text": "What about give us a picture of 10 Batmans in a hot tub, whatever the hell that means, we want to see it."
+    },
+    {
+     "t": 1665.5,
+     "spk": "Elan Lee",
+     "text": "Somebody does that, we'll give you a fancy carrying case.\""
+    },
+    {
+     "t": 1669.0,
+     "spk": "Elan Lee",
+     "text": "And we just went nuts."
+    },
+    {
+     "t": 1670.4,
+     "spk": "Elan Lee",
+     "text": "We wrote these challenges that were insane and funny, and basically said, \"We just want to have fun, please have fun with us."
+    },
+    {
+     "t": 1680.8,
+     "spk": "Elan Lee",
+     "text": "This is going to be — we're only here for another 20 days, so why don't we just celebrate the whole way through?\""
+    },
+    {
+     "t": 1687.6,
+     "spk": "Elan Lee",
+     "text": "And the audience jumped at it and they did everything we asked.",
+     "key": true,
+     "ko": "사람들이 덥석 반응했고, 우리가 요청한 걸 전부 해 줬어요.",
+     "pron": {
+      "stress": "the AU-di-ence JUMPED at it and they did EV-ery-thing we ASKED",
+      "sound": [
+       "jumped at it → 점프태릿 (연음 + flap T)",
+       "asked → 애슥트 (k 약하게)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 1691.6,
+     "spk": "Elan Lee",
+     "text": "They took those pictures and they wrote poems, they filmed videos, they went out on the streets, they met each other, they had parties together, they ordered pizza."
+    },
+    {
+     "t": 1700.3,
+     "spk": "Elan Lee",
+     "text": "All the fun stuff because we basically said, \"Money doesn't matter anymore, let's just have fun.\""
+    },
+    {
+     "t": 1706.6,
+     "spk": "Elan Lee",
+     "text": "And it was a great invitation.",
+     "key": true,
+     "ko": "그게 정말 좋은 초대장이 됐던 거죠."
+    }
+   ],
+   "expressions": [
+    {
+     "phrase": "out of control",
+     "match": "out of control",
+     "kind": "collocation",
+     "ko": "걷잡을 수 없는",
+     "en": "impossible to manage or stop",
+     "syn": [
+      "chaotic",
+      "wild",
+      "crazy"
+     ],
+     "ex": "Sign-ups were out of control on launch day.",
+     "t": 1491.6
+    },
+    {
+     "phrase": "runaway train",
+     "match": "runaway train",
+     "kind": "idiom",
+     "ko": "폭주 기관차 (멈출 수 없이 커지는 상황)",
+     "en": "something growing so fast it can't be stopped",
+     "syn": [
+      "snowball",
+      "take off"
+     ],
+     "ex": "Once the video went viral, it was a runaway train.",
+     "t": 1499.3
+    },
+    {
+     "phrase": "catch lightning in a bottle",
+     "match": "caught lightning in a bottle",
+     "kind": "idiom",
+     "ko": "(다시 오기 힘든) 대박 행운을 잡다",
+     "en": "to achieve something rare that is hard to repeat",
+     "syn": [
+      "strike gold",
+      "hit the jackpot"
+     ],
+     "ex": "Our first campaign caught lightning in a bottle, and we couldn't repeat it.",
+     "t": 1502.7
+    },
+    {
+     "phrase": "productize",
+     "match": "productize",
+     "kind": "word",
+     "ko": "상품화하다",
+     "en": "to turn an idea or service into a product you can sell",
+     "syn": [
+      "commercialize",
+      "package"
+     ],
+     "ex": "We productized our internal tool and sold it to other teams.",
+     "t": 1508.8
+    },
+    {
+     "phrase": "fall off a cliff",
+     "match": "fell off a cliff",
+     "kind": "idiom",
+     "ko": "(수치가) 뚝 떨어지다, 급락하다",
+     "en": "to drop suddenly and sharply",
+     "syn": [
+      "plummet",
+      "nosedive",
+      "drop sharply"
+     ],
+     "ex": "Engagement fell off a cliff after we removed the free tier.",
+     "note": "면접에서 위기 상황 설명할 때 바로 쓸 수 있는 표현.",
+     "t": 1516.0
+    },
+    {
+     "phrase": "the tank was empty",
+     "match": "The tank was empty",
+     "kind": "idiom",
+     "ko": "더 끌어올 게 없었다, 바닥났다",
+     "en": "there was nothing left to draw on",
+     "syn": [
+      "we'd tapped out",
+      "we ran dry"
+     ],
+     "ex": "By the third month, the tank was empty and we needed new leads.",
+     "t": 1532.8
+    },
+    {
+     "phrase": "ride off into the sunset",
+     "match": "ride off into the sunset",
+     "kind": "idiom",
+     "ko": "(성공 후) 멋지게 퇴장하다",
+     "en": "to leave happily after a success",
+     "syn": [
+      "call it a day",
+      "quit while you're ahead"
+     ],
+     "ex": "After the acquisition, he could have ridden off into the sunset.",
+     "t": 1538.5
+    },
+    {
+     "phrase": "take a bow",
+     "match": "take a bow",
+     "kind": "idiom",
+     "ko": "인사하고 물러나다, 박수받고 끝내다",
+     "en": "to accept praise and finish",
+     "syn": [
+      "call it a win",
+      "wrap up"
+     ],
+     "ex": "We hit our target early, but instead of taking a bow, we raised it.",
+     "t": 1546.8
+    },
+    {
+     "phrase": "stretch goal",
+     "match": "stretch goal",
+     "kind": "collocation",
+     "ko": "추가 목표 (기본 목표 이상)",
+     "en": "an extra, harder goal beyond the main one",
+     "syn": [
+      "moonshot",
+      "bonus target"
+     ],
+     "ex": "Our stretch goal was to cut load time in half.",
+     "t": 1560.1
+    },
+    {
+     "phrase": "the only lever you had",
+     "match": "only lever you had",
+     "kind": "collocation",
+     "ko": "쓸 수 있는 유일한 수단",
+     "en": "the one tool you could use to change the outcome",
+     "syn": [
+      "the only tool",
+      "the only option"
+     ],
+     "ex": "Pricing was the only lever we had, so we tested three price points.",
+     "t": 1560.1
+    },
+    {
+     "phrase": "throw in",
+     "match": "throw in",
+     "kind": "phrasal verb",
+     "ko": "덤으로 넣어 주다",
+     "en": "to add something extra for free",
+     "syn": [
+      "add",
+      "include for free"
+     ],
+     "ex": "If you sign this week, we'll throw in free onboarding.",
+     "t": 1654.0
+    },
+    {
+     "phrase": "go nuts",
+     "match": "went nuts",
+     "kind": "idiom",
+     "ko": "마음껏 미쳐 놀다, 신나게 하다",
+     "en": "to do something with wild enthusiasm",
+     "syn": [
+      "go wild",
+      "go all out"
+     ],
+     "ex": "Once we got the green light, the design team went nuts.",
+     "t": 1669.0
+    },
+    {
+     "phrase": "jump at",
+     "match": "jumped at it",
+     "kind": "phrasal verb",
+     "ko": "(기회에) 덥석 달려들다",
+     "en": "to accept an opportunity eagerly",
+     "syn": [
+      "seize",
+      "grab",
+      "leap at"
+     ],
+     "ex": "When they offered me the project, I jumped at it.",
+     "note": "면접에서 ‘기회를 놓치지 않았다’를 말할 때 좋다.",
+     "t": 1687.6
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "“You’re a terrible producer.”",
+   "titleKo": "‘넌 최악의 프로듀서야’ — 디자이너로 전향하다",
+   "start": 4075,
+   "end": 4241,
+   "context": "Elan의 첫 직장 이야기. 대학을 나오자마자 Microsoft(Xbox 팀)에 들어갔고, 상사 Jordan Weisman이 그의 커리어를 바꿨다.",
+   "why": "비판을 받은 경험, 커리어 전환 → “Tell me about a time you received critical feedback from a manager.”",
+   "mission": {
+    "q": "Tell me about a time someone told you that you weren't good at something. What happened next?",
+    "hint": "… pulled me aside and said … / And I said, “Yeah, I know.” / To his credit, … / He saw something in me …"
+   },
+   "sentences": [
+    {
+     "t": 4076.0,
+     "spk": "Tim Ferriss",
+     "text": "I'm sorry to keep interrupting."
+    },
+    {
+     "t": 4076.7,
+     "spk": "Tim Ferriss",
+     "text": "Why would they hire you right out of college?"
+    },
+    {
+     "t": 4079.5,
+     "spk": "Elan Lee",
+     "text": "Because I was a terrible, terrible, terrible student.",
+     "key": true,
+     "ko": "제가 정말, 정말, 정말 형편없는 학생이었거든요.",
+     "pron": {
+      "stress": "be-CAUSE i was a TER-ri-ble, TER-ri-ble, TER-ri-ble STU-dent",
+      "sound": [
+       "terrible → 테러블 (r 굴리기)",
+       "student → 스투든트 (t 약하게)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4082.8,
+     "spk": "Elan Lee",
+     "text": "I failed out of many colleges, but I had some really good internships.",
+     "key": true,
+     "ko": "대학 여러 곳에서 낙제해서 나왔지만, 인턴십은 정말 좋은 걸 했어요.",
+     "pron": {
+      "stress": "i FAILED OUT of MAN-y COL-leg-es, but i HAD some REAL-ly GOOD IN-tern-ships",
+      "sound": [
+       "failed out of → 페일다우러브 (연음 + flap T)",
+       "but I had → 버라이햇"
+      ],
+      "tone": "↗ … ↘"
+     }
+    },
+    {
+     "t": 4088.6,
+     "spk": "Elan Lee",
+     "text": "The star internship I got just talking my way in the front door was at Industrial Light & Magic.",
+     "key": true,
+     "ko": "말발로 정문을 뚫고 들어간 최고의 인턴십이 Industrial Light & Magic이었어요."
+    },
+    {
+     "t": 4094.5,
+     "spk": "Tim Ferriss",
+     "text": "Ah, you son of a bitch."
+    },
+    {
+     "t": 4096.2,
+     "spk": "Elan Lee",
+     "text": "Yeah, right?"
+    },
+    {
+     "t": 4096.9,
+     "spk": "Elan Lee",
+     "text": "I got to work on Star Wars and I got to put that on my resume.",
+     "key": true,
+     "ko": "스타워즈 작업을 할 수 있었고, 그걸 이력서에 쓸 수 있었죠.",
+     "pron": {
+      "stress": "i GOT to WORK on STAR WARS and i GOT to PUT that on my RES-u-me",
+      "sound": [
+       "got to → 가러 (gotta)",
+       "put that on → 풋댓온 / 푸래론",
+       "resume → 레쥬메이"
+      ],
+      "tone": "↗ … ↘"
+     }
+    },
+    {
+     "t": 4101.3,
+     "spk": "Elan Lee",
+     "text": "When I applied at Microsoft, I basically said, \"Ignore my transcripts."
+    },
+    {
+     "t": 4105.7,
+     "spk": "Elan Lee",
+     "text": "Ignore my history."
+    },
+    {
+     "t": 4106.7,
+     "spk": "Elan Lee",
+     "text": "Star Wars."
+    },
+    {
+     "t": 4107.3,
+     "spk": "Elan Lee",
+     "text": "Star Wars."
+    },
+    {
+     "t": 4107.9,
+     "spk": "Elan Lee",
+     "text": "Star Wars.\""
+    },
+    {
+     "t": 4108.5,
+     "spk": "Elan Lee",
+     "text": "And they said, \"Sure."
+    },
+    {
+     "t": 4109.8,
+     "spk": "Elan Lee",
+     "text": "Yeah, come on over.\""
+    },
+    {
+     "t": 4111.7,
+     "spk": "Tim Ferriss",
+     "text": "Is it true that you are responsible for the beautiful neck of Jar Jar Binks?"
+    },
+    {
+     "t": 4116.1,
+     "spk": "Elan Lee",
+     "text": "I like that you put in the right qualifier there: the neck.",
+     "key": true,
+     "ko": "‘목’이라고 정확하게 한정해 주셔서 좋네요.",
+     "pron": {
+      "stress": "i LIKE that you PUT in the RIGHT QUAL-i-fi-er there: the NECK",
+      "sound": [
+       "put in → 푸린 (flap T)",
+       "right qualifier → 라잇콸리파이어"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4119.5,
+     "spk": "Elan Lee",
+     "text": "Yes."
+    },
+    {
+     "t": 4119.9,
+     "spk": "Elan Lee",
+     "text": "I did not work on Jar Jar Binks; I worked on the connective tissue on his neck that tied the CG face to the physical actor's body so that it didn't tear as he moved around."
+    },
+    {
+     "t": 4133.6,
+     "spk": "Elan Lee",
+     "text": "That was my job."
+    },
+    {
+     "t": 4135.2,
+     "spk": "Tim Ferriss",
+     "text": "Okay."
+    },
+    {
+     "t": 4135.5,
+     "spk": "Tim Ferriss",
+     "text": "You don't want any injuries in the Star Wars universe, unless they're very interesting."
+    },
+    {
+     "t": 4140.3,
+     "spk": "Tim Ferriss",
+     "text": "All right."
+    },
+    {
+     "t": 4141.0,
+     "spk": "Tim Ferriss",
+     "text": "So, you get hired, but you've done this internship, that shines through, you get hired to be the producer?"
+    },
+    {
+     "t": 4147.9,
+     "spk": "Elan Lee",
+     "text": "Yeah."
+    },
+    {
+     "t": 4148.3,
+     "spk": "Elan Lee",
+     "text": "They put me on the Xbox."
+    },
+    {
+     "t": 4150.1,
+     "spk": "Elan Lee",
+     "text": "They basically said, \"We need six games."
+    },
+    {
+     "t": 4152.8,
+     "spk": "Elan Lee",
+     "text": "Here's $200 million."
+    },
+    {
+     "t": 4154.5,
+     "spk": "Elan Lee",
+     "text": "Don't fuck up.\""
+    },
+    {
+     "t": 4155.7,
+     "spk": "Elan Lee",
+     "text": "That was it."
+    },
+    {
+     "t": 4157.8,
+     "spk": "Tim Ferriss",
+     "text": "I'm sorry to belabor this."
+    },
+    {
+     "t": 4159.8,
+     "spk": "Tim Ferriss",
+     "text": "Hold on."
+    },
+    {
+     "t": 4160.2,
+     "spk": "Tim Ferriss",
+     "text": "This is one thing — okay. $200 million is a lot of money."
+    },
+    {
+     "t": 4162.9,
+     "spk": "Tim Ferriss",
+     "text": "What gave them confidence that you could go from the neck of Jar Jar Binks to managing $200 million?"
+    },
+    {
+     "t": 4168.0,
+     "spk": "Tim Ferriss",
+     "text": "I mean, were there other safeguards in place?"
+    },
+    {
+     "t": 4170.0,
+     "spk": "Tim Ferriss",
+     "text": "That's a lot of money."
+    },
+    {
+     "t": 4171.3,
+     "spk": "Elan Lee",
+     "text": "They didn't give me $200 million.",
+     "key": true,
+     "ko": "저한테 2억 달러를 준 게 아니에요.",
+     "pron": {
+      "stress": "they DIDN'T give ME two HUN-dred MIL-lion",
+      "sound": [
+       "didn't → 디른 (t 거의 안 들림)",
+       "give me → 기미 (gimme)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4172.6,
+     "spk": "Elan Lee",
+     "text": "They gave Jordan $200 million."
+    },
+    {
+     "t": 4174.2,
+     "spk": "Elan Lee",
+     "text": "I just —"
+    },
+    {
+     "t": 4175.3,
+     "spk": "Tim Ferriss",
+     "text": "Oh, okay."
+    },
+    {
+     "t": 4175.8,
+     "spk": "Tim Ferriss",
+     "text": "Okay, okay, okay."
+    },
+    {
+     "t": 4177.7,
+     "spk": "Elan Lee",
+     "text": "All right."
+    },
+    {
+     "t": 4178.8,
+     "spk": "Elan Lee",
+     "text": "So Jordan hired me."
+    },
+    {
+     "t": 4180.7,
+     "spk": "Elan Lee",
+     "text": "I must have been working there for two weeks, where he pulled me aside and he said, \"You're a terrible producer.",
+     "key": true,
+     "ko": "일한 지 2주쯤 됐을 때 그가 저를 따로 불러서 말했어요. ‘자네는 프로듀서로는 최악이야.’",
+     "pron": {
+      "stress": "he PULLED me a-SIDE … you're a TER-ri-ble pro-DU-cer",
+      "sound": [
+       "must have been → 머스터빈 (must've)",
+       "pulled me aside → 풀미어사이드"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4191.0,
+     "spk": "Elan Lee",
+     "text": "You're just awful.\""
+    },
+    {
+     "t": 4192.6,
+     "spk": "Elan Lee",
+     "text": "And I said, \"Yeah, I know.\"",
+     "key": true,
+     "ko": "그래서 제가 말했죠. ‘네, 알아요.’",
+     "pron": {
+      "stress": "and I SAID, YEAH, I KNOW",
+      "tone": "↘",
+      "tip": "웃음 포인트. 자기 약점을 담담하게 인정하는 말투. 면접에서 약점 질문에 이 태도를 쓰면 좋다."
+     }
+    },
+    {
+     "t": 4195.2,
+     "spk": "Elan Lee",
+     "text": "But to his credit, I don't know why.",
+     "key": true,
+     "ko": "그런데 그분 대단한 게, 이유는 모르겠지만…",
+     "pron": {
+      "stress": "but to HIS CRED-it, i DON'T KNOW WHY",
+      "sound": [
+       "to his → 투이즈 (h 약화)",
+       "credit → 크레릿 (flap T)",
+       "don't know → 돈노"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4198.5,
+     "spk": "Elan Lee",
+     "text": "He said, \"I think you might be a really good designer, so we're going to switch roles.\"",
+     "key": true,
+     "ko": "‘자네는 좋은 디자이너가 될 것 같아. 그러니 역할을 바꾸자.’",
+     "pron": {
+      "stress": "i THINK you might be a REAL-ly GOOD de-SIGN-er, so we're GON-na SWITCH ROLES",
+      "sound": [
+       "might be → 마잇비 (t 멈춤)",
+       "going to → 거나 (gonna)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 4204.2,
+     "spk": "Elan Lee",
+     "text": "I don't quite know what it is he saw in me, but he said, \"I'm going to help train you and you're going to help design games instead of produce them.",
+     "key": true,
+     "ko": "그가 저한테서 뭘 봤는지 잘 모르겠지만…",
+     "pron": {
+      "stress": "i DON'T QUITE KNOW WHAT it is he SAW in ME",
+      "sound": [
+       "what it is → 와리리즈 (flap T 두 번)"
+      ],
+      "tone": "→"
+     }
+    },
+    {
+     "t": 4211.8,
+     "spk": "Elan Lee",
+     "text": "We have very talented people for that, far better than you."
+    },
+    {
+     "t": 4215.0,
+     "spk": "Elan Lee",
+     "text": "Let's try this.\""
+    },
+    {
+     "t": 4215.9,
+     "spk": "Elan Lee",
+     "text": "He immediately just started throwing me on projects, with projects like Halo and saying like, \"Go do this."
+    },
+    {
+     "t": 4222.4,
+     "spk": "Elan Lee",
+     "text": "Go help with this thing.\""
+    },
+    {
+     "t": 4224.6,
+     "spk": "Elan Lee",
+     "text": "It was great."
+    },
+    {
+     "t": 4225.8,
+     "spk": "Elan Lee",
+     "text": "Obviously, the first six games for the Xbox that came out were great."
+    },
+    {
+     "t": 4231.1,
+     "spk": "Elan Lee",
+     "text": "They set the tone for what the Xbox was and I got a ton of credit, again, all because of Jordan, because he saw something in me and said, \"Go play in this arena instead.\"",
+     "key": true,
+     "ko": "그 게임들이 Xbox가 어떤 건지 분위기를 정했고, 저는 공을 엄청 인정받았죠. 다 Jordan 덕분에요.",
+     "pron": {
+      "stress": "they SET the TONE for WHAT the X-box WAS … i got a TON of CRED-it",
+      "sound": [
+       "set the tone → 셋더톤",
+       "got a ton of → 가러터너브 (flap T + 연음)"
+      ],
+      "tone": "↘"
+     }
+    }
+   ],
+   "expressions": [
+    {
+     "phrase": "right out of college",
+     "match": "right out of college",
+     "kind": "collocation",
+     "ko": "대학 졸업하자마자",
+     "en": "immediately after finishing university",
+     "syn": [
+      "fresh out of school",
+      "straight out of college"
+     ],
+     "ex": "I joined a startup right out of college.",
+     "t": 4076.7
+    },
+    {
+     "phrase": "fail out of",
+     "match": "failed out of",
+     "kind": "phrasal verb",
+     "ko": "성적 미달로 그만두게 되다",
+     "en": "to be forced to leave a school because of bad grades",
+     "syn": [
+      "flunk out of",
+      "drop out of"
+     ],
+     "ex": "He almost failed out of his first semester.",
+     "t": 4082.8
+    },
+    {
+     "phrase": "talk my way in",
+     "match": "talking my way in",
+     "kind": "phrasal verb",
+     "ko": "말발(설득)로 기회를 얻어 들어가다",
+     "en": "to get access by persuading people",
+     "syn": [
+      "talk your way into",
+      "persuade your way in"
+     ],
+     "ex": "I talked my way into a meeting with the CTO.",
+     "t": 4088.6
+    },
+    {
+     "phrase": "get to + 동사",
+     "match": "I got to work on",
+     "kind": "collocation",
+     "ko": "~할 기회를 얻다, ~하게 되다",
+     "en": "to have the opportunity to do something",
+     "syn": [
+      "have the chance to",
+      "be able to"
+     ],
+     "ex": "In that role, I got to lead a team of five.",
+     "note": "면접에서 경험을 긍정적으로 말할 때 핵심 패턴.",
+     "t": 4096.9
+    },
+    {
+     "phrase": "qualifier",
+     "match": "qualifier",
+     "kind": "word",
+     "ko": "한정하는 말, 단서",
+     "en": "a word that limits or narrows the meaning of a statement",
+     "syn": [
+      "caveat",
+      "condition"
+     ],
+     "ex": "Let me add a qualifier: that only worked for small teams.",
+     "t": 4116.1
+    },
+    {
+     "phrase": "belabor",
+     "match": "belabor",
+     "kind": "word",
+     "ko": "(같은 얘기를) 필요 이상으로 늘어놓다",
+     "en": "to talk about something for too long",
+     "syn": [
+      "dwell on",
+      "harp on",
+      "overexplain"
+     ],
+     "ex": "I don't want to belabor the point, but timing really matters here.",
+     "note": "면접에서 길어질 때 ‘I don't want to belabor this, but…’로 정리하면 좋다.",
+     "t": 4157.8
+    },
+    {
+     "phrase": "safeguard",
+     "match": "safeguards",
+     "kind": "word",
+     "ko": "안전장치",
+     "en": "something that protects against risk",
+     "syn": [
+      "check",
+      "protection",
+      "guardrail"
+     ],
+     "ex": "We added safeguards so one bad deploy couldn't take everything down.",
+     "t": 4168.0
+    },
+    {
+     "phrase": "pull someone aside",
+     "match": "pulled me aside",
+     "kind": "phrasal verb",
+     "ko": "~를 따로 불러내다",
+     "en": "to take someone away from a group to talk privately",
+     "syn": [
+      "take someone aside",
+      "have a word with"
+     ],
+     "ex": "After the meeting, my manager pulled me aside.",
+     "t": 4180.7
+    },
+    {
+     "phrase": "to his credit",
+     "match": "to his credit",
+     "kind": "idiom",
+     "ko": "그의 칭찬할 점은, 그분 대단한 게",
+     "en": "used to say something good about someone",
+     "syn": [
+      "in fairness to him",
+      "I'll give him that"
+     ],
+     "ex": "To her credit, she admitted the mistake right away.",
+     "t": 4195.2
+    },
+    {
+     "phrase": "switch roles",
+     "match": "switch roles",
+     "kind": "collocation",
+     "ko": "역할을 바꾸다",
+     "en": "to exchange or change jobs/responsibilities",
+     "syn": [
+      "swap roles",
+      "change positions"
+     ],
+     "ex": "After a year, I switched roles from QA to product.",
+     "t": 4198.5
+    },
+    {
+     "phrase": "see something in someone",
+     "match": "saw something in me",
+     "kind": "idiom",
+     "ko": "~에게서 가능성을 보다",
+     "en": "to recognize potential in someone",
+     "syn": [
+      "believe in someone",
+      "spot potential"
+     ],
+     "ex": "My first manager saw something in me and gave me a shot.",
+     "t": 4231.1
+    },
+    {
+     "phrase": "set the tone",
+     "match": "set the tone",
+     "kind": "idiom",
+     "ko": "분위기·기준을 정하다",
+     "en": "to establish the general mood or standard",
+     "syn": [
+      "set the standard",
+      "lead the way"
+     ],
+     "ex": "The first week sets the tone for the whole project.",
+     "t": 4231.1
+    },
+    {
+     "phrase": "a ton of credit",
+     "match": "a ton of credit",
+     "kind": "collocation",
+     "ko": "엄청난 공로 인정",
+     "en": "a lot of praise or recognition",
+     "syn": [
+      "lots of recognition",
+      "a lot of praise"
+     ],
+     "ex": "The launch went well and our team got a ton of credit.",
+     "t": 4231.1
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "The Russia story",
+   "titleKo": "보너스: 러시아 세관이 게임을 폐기하고 ‘배송 완료’ 처리",
+   "start": 5587,
+   "end": 5663,
+   "context": "해외 배송이 얼마나 어려운지 이야기하다가 Elan이 꺼낸 일화.",
+   "why": "예상 못 한 문제를 추적한 경험 → “Tell me about a time you had to track down the cause of a problem.”",
+   "mission": {
+    "q": "Tell me about the strangest problem you've ever had to track down at work.",
+    "hint": "I have to tell you the … story. / We started getting these emails saying … / So I call up … / I never figured that one out."
+   },
+   "sentences": [
+    {
+     "t": 5588.3,
+     "spk": "Elan Lee",
+     "text": "All right."
+    },
+    {
+     "t": 5588.8,
+     "spk": "Elan Lee",
+     "text": "I have to tell you the Russia story, 'cause holy crap.",
+     "key": true,
+     "ko": "러시아 얘기를 꼭 해야겠어요, 진짜 어이없거든요.",
+     "pron": {
+      "stress": "i HAVE to TELL you the RUS-sia STO-ry, 'cause HO-ly CRAP",
+      "sound": [
+       "have to → 해프터 (hafta)",
+       "tell you → 텔류",
+       "'cause → 커즈 (because 줄임)"
+      ],
+      "tone": "↘",
+      "tip": "이야기를 시작할 때 쓰는 도입 문장. ‘holy crap’은 친구 사이에서만."
+     }
+    },
+    {
+     "t": 5591.8,
+     "spk": "Elan Lee",
+     "text": "All right."
+    },
+    {
+     "t": 5592.5,
+     "spk": "Elan Lee",
+     "text": "So we didn't have many, we had 16, maybe 20 orders in Russia, and we shipped them all out.",
+     "key": true,
+     "ko": "러시아 주문은 많지 않았어요. 16개, 많아야 20개쯤이었고 전부 발송했죠.",
+     "pron": {
+      "stress": "we SHIPPED them ALL OUT",
+      "sound": [
+       "shipped them all out → 쉽덤마라웃 (연음)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 5599.4,
+     "spk": "Elan Lee",
+     "text": "Then we started getting these emails from our Russian backers saying, \"I never got my game.\"",
+     "key": true,
+     "ko": "그런데 러시아 후원자들한테서 ‘게임을 못 받았다’는 이메일이 오기 시작했어요.",
+     "pron": {
+      "stress": "we STAR-ted GET-ting these E-mails … i NEV-er GOT my GAME",
+      "sound": [
+       "started getting → 스타릿게링 (flap T 두 번)",
+       "got my → 갓마이"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 5605.2,
+     "spk": "Elan Lee",
+     "text": "We're like, \"Wait, you definitely got your game."
+    },
+    {
+     "t": 5607.1,
+     "spk": "Elan Lee",
+     "text": "We've got the confirmation right here.\""
+    },
+    {
+     "t": 5608.6,
+     "spk": "Elan Lee",
+     "text": "They said, \"Nope, never got it.\""
+    },
+    {
+     "t": 5609.9,
+     "spk": "Elan Lee",
+     "text": "All of them, \"Nope, never got it.\""
+    },
+    {
+     "t": 5611.8,
+     "spk": "Elan Lee",
+     "text": "So I call up the customs, there's a special name for it, customs in Russia, essentially."
+    },
+    {
+     "t": 5617.2,
+     "spk": "Elan Lee",
+     "text": "All of them go through this one warehouse."
+    },
+    {
+     "t": 5618.9,
+     "spk": "Elan Lee",
+     "text": "I said, \"Hey, I'm trying to track down these 16 orders, what's going on?\"",
+     "key": true,
+     "ko": "‘이 16건 주문을 추적하고 있는데요, 어떻게 된 거죠?’",
+     "pron": {
+      "stress": "i'm TRY-ing to TRACK DOWN these six-TEEN OR-ders, what's GO-ing ON",
+      "sound": [
+       "trying to → 츄라잉투 / 츄라이너",
+       "what's going on → 왓츠고잉온"
+      ],
+      "tone": "↘ (wh 질문은 내림)"
+     }
+    },
+    {
+     "t": 5622.5,
+     "spk": "Elan Lee",
+     "text": "They said, \"Oh, yeah."
+    },
+    {
+     "t": 5623.8,
+     "spk": "Elan Lee",
+     "text": "Those were never delivered.\""
+    },
+    {
+     "t": 5625.4,
+     "spk": "Elan Lee",
+     "text": "I said, \"Well, I've got the confirmation right here that they were delivered.\""
+    },
+    {
+     "t": 5629.3,
+     "spk": "Elan Lee",
+     "text": "They said, \"Oh, it's illegal to import games into Russia, so our policy is to destroy them and then mark them as delivered.\"",
+     "key": true,
+     "ko": "‘러시아로 게임을 들여오는 건 불법이라서, 폐기하고 배송 완료로 처리하는 게 우리 방침이에요.’",
+     "pron": {
+      "stress": "our POL-i-cy is to de-STROY them and then MARK them as de-LIV-ered",
+      "sound": [
+       "mark them as → 마ㄹ껌애즈 (them → 엄)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 5638.5,
+     "spk": "Tim Ferriss",
+     "text": "Oh, wow."
+    },
+    {
+     "t": 5641.7,
+     "spk": "Elan Lee",
+     "text": "Yeah."
+    },
+    {
+     "t": 5643.2,
+     "spk": "Tim Ferriss",
+     "text": "Illegal to import games."
+    },
+    {
+     "t": 5645.0,
+     "spk": "Elan Lee",
+     "text": "Yeah."
+    },
+    {
+     "t": 5645.3,
+     "spk": "Elan Lee",
+     "text": "I never figured that one out.",
+     "key": true,
+     "ko": "그건 끝내 이해를 못 했어요.",
+     "pron": {
+      "stress": "i NEV-er FIG-ured THAT one OUT",
+      "sound": [
+       "figured that one out → 피겨댓워나웃 (연음)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 5646.6,
+     "spk": "Elan Lee",
+     "text": "Yeah."
+    },
+    {
+     "t": 5647.3,
+     "spk": "Tim Ferriss",
+     "text": "There must have been some very interesting political contest going on."
+    },
+    {
+     "t": 5652.1,
+     "spk": "Tim Ferriss",
+     "text": "Can you imagine?"
+    },
+    {
+     "t": 5653.9,
+     "spk": "Elan Lee",
+     "text": "I can't even begin to wrap my head around that one.",
+     "key": true,
+     "ko": "도무지 이해가 안 돼요.",
+     "pron": {
+      "stress": "i CAN'T E-ven be-GIN to WRAP my HEAD a-ROUND that one",
+      "sound": [
+       "can't even → 캔니븐 (t 거의 안 들림, can과 구분은 모음 길이)",
+       "wrap my head around → 랩마이헤러라운드 (flap)"
+      ],
+      "tone": "↘"
+     }
+    },
+    {
+     "t": 5656.8,
+     "spk": "Elan Lee",
+     "text": "Of all the things to consider a threat like this silly little kitten-based card game."
+    },
+    {
+     "t": 5662.3,
+     "spk": "Elan Lee",
+     "text": "Yeah."
+    }
+   ],
+   "expressions": [
+    {
+     "phrase": "ship out",
+     "match": "shipped them all out",
+     "kind": "phrasal verb",
+     "ko": "발송하다",
+     "en": "to send goods to customers",
+     "syn": [
+      "send out",
+      "dispatch"
+     ],
+     "ex": "We shipped out the first batch two weeks early.",
+     "t": 5592.5
+    },
+    {
+     "phrase": "track down",
+     "match": "track down",
+     "kind": "phrasal verb",
+     "ko": "추적해서 찾아내다",
+     "en": "to find something after searching hard",
+     "syn": [
+      "hunt down",
+      "trace",
+      "pin down"
+     ],
+     "ex": "It took two days to track down the root cause of the bug.",
+     "note": "개발 면접에서 디버깅 경험을 말할 때 자주 쓰는 동사.",
+     "t": 5618.9
+    },
+    {
+     "phrase": "figure out",
+     "match": "figured that one out",
+     "kind": "phrasal verb",
+     "ko": "알아내다, 이해하다",
+     "en": "to understand or solve something",
+     "syn": [
+      "work out",
+      "make sense of"
+     ],
+     "ex": "We never figured out why it only failed on Fridays.",
+     "t": 5645.3
+    },
+    {
+     "phrase": "wrap my head around",
+     "match": "wrap my head around",
+     "kind": "idiom",
+     "ko": "(어려운 걸) 이해하다, 머리로 받아들이다",
+     "en": "to understand something complicated or strange",
+     "syn": [
+      "get my head around",
+      "make sense of",
+      "grasp"
+     ],
+     "ex": "It took me a week to wrap my head around the new codebase.",
+     "t": 5653.9
+    },
+    {
+     "phrase": "of all the things",
+     "match": "Of all the things",
+     "kind": "idiom",
+     "ko": "하고많은 것 중에 (하필)",
+     "en": "used to show surprise at a choice",
+     "syn": [
+      "out of everything",
+      "of all things"
+     ],
+     "ex": "Of all the things to break, it had to be the login page.",
+     "t": 5656.8
+    }
+   ]
+  }
+ ]
+}
