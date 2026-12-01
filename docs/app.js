@@ -50,6 +50,7 @@
   /* 아이콘: 24px 격자, 선 굵기 2 (Lucide 모양을 참고해 직접 그림) */
   const ICONS = {
     play: '<path d="M7 4.5v15l12.5-7.5z"/>',
+    pause: '<rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/>',
     repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
@@ -136,6 +137,13 @@
     sheetEls.sheet.style.transform = ""; sheetEls.sheet.style.transition = "";
     const f = ES.openSheet.onClose; ES.openSheet.onClose = null;
     if (f) f();
+  };
+
+  /** 난이도 ⭐ 개수 → 글자 (★는 '저장' 표시에만 쓴다) */
+  ES.levelText = (lv) => {
+    if (!lv) return "";
+    const n = (String(lv).match(/⭐/g) || []).length;
+    return n ? `난이도 ${["", "쉬움", "보통", "어려움", "어려움"][Math.min(n, 4)]}` : String(lv);
   };
 
   /** 브라우저 내장 읽어주기 (미국 영어) */

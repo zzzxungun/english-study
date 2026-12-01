@@ -218,7 +218,7 @@ main.append(
 function lessonItem(l) {
   const done = !!l.meta?.done_at;
   const isNew = !done && Date.now() - new Date(l.created_at) < 24 * 3600e3;
-  const sub = [l.meta?.show, l.meta?.level, done ? `${l.meta.done_at.slice(5, 10).replace("-", "/")} 완료` : null].filter(Boolean).join(" · ");
+  const sub = [l.meta?.show, ES.levelText(l.meta?.level), done ? `${l.meta.done_at.slice(5, 10).replace("-", "/")} 완료` : null].filter(Boolean).join(" · ");
   const row = h("div", { class: "item" + (done ? " done" : "") },
     h("button", { class: "check", type: "button", "aria-label": done ? "학습 중으로 되돌리기" : "학습 완료로 표시", "aria-pressed": String(done),
       onclick: () => toggleDone(l, row) }, icon(done ? "done" : "circle")),
@@ -321,7 +321,7 @@ async function loadRecs() {
     if (openPreview === r.id) box.append(h("iframe", { src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`, title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true }));
     paintPv();
     return h("article", { class: "rec" },
-      h("div", { class: "meta" }, h("b", {}, r.category || ""), [r.level, r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"].filter(Boolean).map((x) => " · " + x).join("")),
+      h("div", { class: "meta" }, h("b", {}, r.category || ""), [ES.levelText(r.level), r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"].filter(Boolean).map((x) => " · " + x).join("")),
       h("h3", {}, r.title), r.show ? h("div", { class: "show" }, r.show) : null,
       r.reason ? h("p", { class: "reason" }, r.reason) : null,
       h("div", { class: "facts" },

@@ -22,7 +22,10 @@ body { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
 /* ── 아래 조작 바 ── */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .bar-in { max-width: 720px; margin: 0 auto; height: var(--bar-h); display: flex; align-items: center; gap: 6px; padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(6px, env(safe-area-inset-left, 0px)); }
-.bar .now { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+.bar .now { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.bar .now .ic { width: 22px; height: 22px; flex: none; color: var(--accent); }
+.bar .now span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.bar .now:disabled { color: var(--muted); }
 .bar .pill { min-height: 40px; padding: 0 12px; font-size: 14px; }
 .bar .star-pill { color: var(--star); border-color: var(--star); }
 .bar .star-pill .ic { width: 18px; height: 18px; }
@@ -64,7 +67,7 @@ header.lesson h1 { font-size: 24px; }
 .who { font-size: 13px; font-weight: 700; color: var(--muted); padding: 8px 0 2px 46px; }
 .turn.guest .who { color: var(--accent); }
 .row { border-radius: 12px; scroll-margin-top: calc(var(--sticky-h) + 12px); scroll-margin-bottom: calc(var(--bar-h) + 24px); }
-.row-main { display: grid; grid-template-columns: 42px 1fr 40px; gap: 4px; align-items: start; padding: 6px 0 6px 4px; cursor: pointer; border-radius: 12px; }
+.row-main { display: grid; grid-template-columns: 42px 1fr 44px; gap: 4px; align-items: start; padding: 6px 0 6px 4px; cursor: pointer; border-radius: 12px; }
 .row.now .row-main { background: var(--now); }
 .row.active { background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .06); }
 .t { font: 12px/2.2 var(--f-mono); color: var(--muted); }
@@ -76,7 +79,8 @@ header.lesson h1 { font-size: 24px; }
 .mk { background: var(--mk-bg); color: var(--mk-ink); padding: 0 3px; border-radius: 4px; }
 .row.active .w { border-radius: 4px; cursor: pointer; }
 .row.active .w:active { background: var(--accent-soft); }
-.star-btn { width: 40px; height: 40px; margin-top: -4px; border: 0; background: none; cursor: pointer; color: var(--line); border-radius: 10px; display: grid; place-items: center; }
+.star-btn { width: 44px; height: 44px; margin-top: -6px; border: 0; background: none; cursor: pointer; color: var(--muted); border-radius: 10px; display: grid; place-items: center; }
+.star-btn:not(.on) .ic { opacity: .75; }
 .star-btn .ic { width: 20px; height: 20px; }
 .star-btn.on { color: var(--star); }
 .panel { display: grid; gap: 12px; padding: 4px 12px 14px; }
@@ -127,7 +131,7 @@ header.lesson h1 { font-size: 24px; }
   <nav class="bar" id="bar" aria-label="재생 조작">
     <div class="bar-in">
       <a class="icon-btn" href="./" aria-label="홈으로" id="homeBtn"></a>
-      <span class="now" id="nowLabel">문장을 눌러 재생</span>
+      <button class="now" id="playBtn" type="button" aria-label="재생"><span id="nowLabel">문장을 눌러 재생</span></button>
       <button class="pill" id="rateBtn" aria-pressed="false" aria-label="재생 속도">1×</button>
       <button class="pill" id="followBtn" aria-pressed="true" title="재생 중인 문장 따라가기">따라가기</button>
       <button class="pill star-pill" id="starsBtn" aria-label="★ 모아보기"><span class="cnt" id="starCnt">0</span></button>
@@ -206,12 +210,21 @@ function loadPlayer() {
       videoId: L.videoId,
       playerVars: { playsinline: 1, rel: 0, start: Math.floor(startAt ?? (seg ? seg.start : 0)) },
       events: {
-        onReady: () => { ready = true; player.setPlaybackRate(rate); },
+        onReady: () => { ready = true; player.setPlaybackRate(rate); paintPlay(); },
+        onStateChange: () => paintPlay(),
         onError: () => toast("영상을 불러오지 못했어요"),
       },
     });
   };
   document.head.append(h("script", { src: "https://www.youtube.com/iframe_api" }));
+}
+/* 아래 바 재생/정지 버튼: 상태를 그대로 보여 준다 */
+function paintPlay() {
+  const b = $("#playBtn"); if (!b) return;
+  const playing = ready && player.getPlayerState() === 1;
+  b.querySelector(".ic")?.replaceWith(icon(playing ? "pause" : "play", { fill: true }));
+  b.setAttribute("aria-label", playing ? "일시정지" : "재생");
+  if (!playing && nowKey == null) $("#nowLabel").textContent = ready && player.getCurrentTime() > 1 ? `${fmt(player.getCurrentTime())} 에서 멈춤` : "구간 재생";
 }
 function seek(t, play = true) {
   if (!ready) { toast("플레이어 준비 중이에요"); return false; }
@@ -283,7 +296,7 @@ function render() {
   $("#main").replaceChildren(
     h("header", { class: "lesson" },
       h("h1", {}, L.title),
-      h("div", { class: "meta" }, [L.show, L.category, L.level, L.accent, L.duration].filter(Boolean).join(" · ")),
+      h("div", { class: "meta" }, [L.show, L.category, ES.levelText(L.level), L.accent, L.duration].filter(Boolean).join(" · ")),
       sum, more),
     h("nav", { class: "seg-tabs", role: "tablist", "aria-label": "구간", id: "tabs" }),
     h("section", { id: "seg" }),
@@ -411,10 +424,10 @@ function openActive(row, i) {
     s.pron.tone ? h("div", {}, "억양  " + s.pron.tone) : null,
     s.pron.tip ? h("div", { class: "tip" }, "💡 " + s.pron.tip) : null) : null;
   const acts = h("div", { class: "acts" },
-    h("button", { class: "pill", onclick: () => { if (seek(s.t)) loopEnd = next + 0.1; } }, icon("repeat", { size: 16 }), "반복"),
-    h("button", { class: "pill", onclick: () => speak(s.text, 0.85) }, icon("sound", { size: 16 }), "또박또박"),
+    h("button", { class: "pill", onclick: () => { if (seek(s.t)) loopEnd = next + 0.1; } }, "반복"),
+    h("button", { class: "pill", onclick: () => speak(s.text, 0.85) }, "또박또박"),
     koEl ? h("button", { class: "pill", "aria-pressed": "false", onclick: (e) => { koEl.hidden = !koEl.hidden; e.currentTarget.setAttribute("aria-pressed", String(!koEl.hidden)); } }, "해석") : null,
-    pronEl ? h("button", { class: "pill", "aria-pressed": "false", onclick: (e) => { pronEl.hidden = !pronEl.hidden; e.currentTarget.setAttribute("aria-pressed", String(!pronEl.hidden)); } }, "발음") : null);
+    pronEl ? h("button", { class: "pill", "aria-pressed": "false", onclick: (e) => { pronEl.hidden = !pronEl.hidden; e.currentTarget.setAttribute("aria-pressed", String(!pronEl.hidden)); } }, "발음 팁") : null);
   const closeBtn = h("button", { class: "icon-btn", "aria-label": "닫기", onclick: (e) => { e.stopPropagation(); activeKey = null; closeActive(); } }, icon("x"));
   row.append(h("div", { class: "panel" }, h("div", { class: "panel-top" }, acts, closeBtn), koEl,
     s.fix ? h("p", { class: "fix" }, "✎ " + s.fix) : null, pronEl,
@@ -441,11 +454,12 @@ const openSheet = (...kids) => ES.openSheet(kids);
 const closeSheet = ES.closeSheet;
 
 function wordStarBtn(k, data) {
-  const label = () => (stars.w[k] ? "★ 단어장에 저장됨" : "☆ 단어장에 저장");
-  const b = h("button", { class: "pill", style: "color:var(--star);border-color:var(--star)", disabled: !data || null }, label());
+  const paint = () => { const on = !!stars.w[k]; b.replaceChildren(icon("star", { fill: on, size: 16 }), on ? "단어장에 저장됨" : "단어장에 저장"); b.setAttribute("aria-pressed", String(on)); };
+  const b = h("button", { class: "pill", style: "color:var(--star);border-color:var(--star)", disabled: !data || null });
+  paint();
   b.addEventListener("click", async () => {
     await setStar("w", k, stars.w[k] ? null : { ...data, added: ES.todayKST() });
-    b.textContent = label();
+    paint();
     document.querySelectorAll(".ex-card").forEach((c, i) => c.classList.toggle("on", !!stars.w[seg.expressions?.[i]?.phrase.toLowerCase()]));
   });
   return b;
@@ -457,7 +471,7 @@ function openExpr(ei, fromSentence) {
     h("div", { class: "kind" }, e.kind),
     h("h3", {}, e.phrase),
     h("div", { class: "acts" },
-      h("button", { class: "pill", onclick: () => speak(e.phrase, 0.8) }, icon("sound", { size: 16 }), "발음"),
+      h("button", { class: "pill", onclick: () => speak(e.phrase, 0.8) }, icon("sound", { size: 16 }), "듣기"),
       h("button", { class: "pill", onclick: () => { closeSheet(); seek(e.t); } }, icon("play", { fill: true, size: 14 }), `${fmt(e.t)} 영상에서`),
       wordStarBtn(k, { phrase: e.phrase, kind: e.kind, ko: e.ko, en: e.en, syn: (e.syn || []).join(", "), ex: e.ex, t: e.t, seg: seg.id, ctx: ctx ? ctx.text : "" })),
     h("dl", {},
@@ -478,7 +492,7 @@ async function openWord(raw, s) {
   openSheet(
     h("div", { class: "kind" }, "단어"),
     h("h3", {}, word),
-    h("div", { class: "acts" }, h("button", { class: "pill", onclick: () => speak(word, 0.8) }, icon("sound", { size: 16 }), "발음"), starSlot),
+    h("div", { class: "acts" }, h("button", { class: "pill", onclick: () => speak(word, 0.8) }, icon("sound", { size: 16 }), "듣기"), starSlot),
     body,
     h("div", { class: "ctx" }, "영상 속 문장: " + s.text));
   try {
@@ -623,6 +637,13 @@ function openStars() {
 
 /* ── 상단 버튼 ── */
 $("#homeBtn").append(icon("back"));
+$("#playBtn").prepend(icon("play", { fill: true }));
+$("#playBtn").addEventListener("click", () => {
+  if (!ready) return toast("플레이어 준비 중이에요");
+  if (player.getPlayerState() === 1) { player.pauseVideo(); return; }
+  if (nowKey == null && seg && (player.getCurrentTime() < seg.start - 1 || player.getCurrentTime() > seg.end + 3)) player.seekTo(seg.start, true);
+  loopEnd = null; player.playVideo();
+});
 $("#starsBtn").prepend(icon("star", { fill: true }));
 $("#rateBtn").addEventListener("click", () => setRate(rate === 1 ? 0.75 : 1));
 $("#followBtn").addEventListener("click", (e) => { follow = !follow; e.currentTarget.setAttribute("aria-pressed", String(follow)); });

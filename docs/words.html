@@ -188,7 +188,7 @@ function detail(r) {
     isW && d.ctx ? h("div", { class: "ctx" }, "영상 속 문장: " + d.ctx) : null,
     h("div", { class: "src" }, [titles[r.lesson_id] || r.lesson_id, d.t != null ? fmt(d.t) : null, d.spk || null].filter(Boolean).join(" · ")),
     h("div", { class: "acts" },
-      h("button", { class: "pill", type: "button", onclick: () => ES.speak(isW ? d.phrase : d.text, isW ? 0.8 : 0.85) }, icon("sound", { size: 16 }), isW ? "발음" : "또박또박"),
+      h("button", { class: "pill", type: "button", onclick: () => ES.speak(isW ? d.phrase : d.text, isW ? 0.8 : 0.85) }, icon("sound", { size: 16 }), isW ? "듣기" : "또박또박"),
       h("a", { class: "pill", href: lessonLink(r) }, icon("play", { fill: true, size: 14 }), "영상에서"),
       del));
 }
