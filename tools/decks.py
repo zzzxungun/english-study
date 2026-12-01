@@ -35,8 +35,14 @@ DECKS = {
         "hint": "단어 뜻의 합과 다른 뜻을 갖는 자주 쓰는 표현. 괄호 안 설명은 어떤 뜻의 쓰임인지 알려 준다 — w 는 그대로 두고 그 뜻으로 카드를 만든다",
         "source": "PHRASE List — Martinez & Schmitt (2012)", "license": "연구자 공개 목록 · 개인 학습용",
     },
+    "us": {
+        "name": "미국식 일상·회사 표현", "sort": 3, "file": "tools/decks/us.json",
+        "description": "미국 사람들이 대화·회의에서 자주 쓰는 구어 표현 300개. 리액션 → 일상 → 회사·면접 순.",
+        "hint": "미국 구어 표현. 입력의 hint 는 분류(리액션/일상 구어/회사·회의/스포츠 유래/감정·평가/면접). note 에는 언제 쓰면 어색한지(친구끼리만, 격식 자리 X, 회사에서 OK 등)를 꼭 쓴다",
+        "source": "Claude가 고른 목록 (2026-12-01)", "license": "직접 만든 목록",
+    },
     "bsl": {
-        "name": "비즈니스 단어", "sort": 3, "file": "tools/decks/bsl.json",
+        "name": "비즈니스 단어", "sort": 4, "file": "tools/decks/bsl.json",
         "description": "업무·면접 영어에 자주 나오는 단어. 기초 2,800단어(NGSL)를 안다고 보고 그 위의 단어들.",
         "hint": "비즈니스 영어 빈출 단어. 업무·회의·면접 상황의 뜻과 예문 위주로",
         "source": "Business Service List 1.20 — Browne & Culligan", "license": NGSL,
@@ -80,7 +86,8 @@ def load_items(deck_id):
         if isinstance(x, str):
             items.append({"w": x})
         else:
-            items.append({"w": x["w"], **({"hint": x["ex"]} if x.get("ex") else {})})
+            hint = x.get("ex") or (f"분류: {x['cat']}" if x.get("cat") else "")
+            items.append({"w": x["w"], **({"hint": hint} if hint else {})})
     return items
 
 

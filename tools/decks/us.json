@@ -1,0 +1,1202 @@
+[
+{
+"w": "No way",
+"cat": "리액션"
+},
+{
+"w": "For real?",
+"cat": "리액션"
+},
+{
+"w": "I'm down",
+"cat": "일상 구어"
+},
+{
+"w": "Sounds good",
+"cat": "리액션"
+},
+{
+"w": "My bad",
+"cat": "일상 구어"
+},
+{
+"w": "No worries",
+"cat": "리액션"
+},
+{
+"w": "Totally",
+"cat": "리액션"
+},
+{
+"w": "I feel you",
+"cat": "리액션"
+},
+{
+"w": "Gotcha",
+"cat": "리액션"
+},
+{
+"w": "Hang out",
+"cat": "일상 구어"
+},
+{
+"w": "Same here",
+"cat": "리액션"
+},
+{
+"w": "Fair enough",
+"cat": "리액션"
+},
+{
+"w": "You bet",
+"cat": "리액션"
+},
+{
+"w": "No big deal",
+"cat": "감정·평가"
+},
+{
+"w": "Hang in there",
+"cat": "감정·평가"
+},
+{
+"w": "That makes sense",
+"cat": "리액션"
+},
+{
+"w": "Good call",
+"cat": "감정·평가"
+},
+{
+"w": "I'm good",
+"cat": "일상 구어"
+},
+{
+"w": "Long time no see",
+"cat": "일상 구어"
+},
+{
+"w": "Catch up",
+"cat": "일상 구어"
+},
+{
+"w": "Grab a bite",
+"cat": "일상 구어"
+},
+{
+"w": "Swing by",
+"cat": "일상 구어"
+},
+{
+"w": "Running late",
+"cat": "일상 구어"
+},
+{
+"w": "I'm beat",
+"cat": "감정·평가"
+},
+{
+"w": "Hit the hay",
+"cat": "일상 구어"
+},
+{
+"w": "Chill out",
+"cat": "일상 구어"
+},
+{
+"w": "Hang on",
+"cat": "일상 구어"
+},
+{
+"w": "Heads up",
+"cat": "일상 구어"
+},
+{
+"w": "Count me in",
+"cat": "리액션"
+},
+{
+"w": "Works for me",
+"cat": "리액션"
+},
+{
+"w": "You know what I mean?",
+"cat": "일상 구어"
+},
+{
+"w": "Big time",
+"cat": "일상 구어"
+},
+{
+"w": "Are you kidding me?",
+"cat": "리액션"
+},
+{
+"w": "That's wild",
+"cat": "리액션"
+},
+{
+"w": "Good for you",
+"cat": "리액션"
+},
+{
+"w": "Tell me about it",
+"cat": "리액션"
+},
+{
+"w": "You got it",
+"cat": "리액션"
+},
+{
+"w": "No kidding",
+"cat": "리액션"
+},
+{
+"w": "I hear you",
+"cat": "리액션"
+},
+{
+"w": "Beats me",
+"cat": "리액션"
+},
+{
+"w": "Never mind",
+"cat": "일상 구어"
+},
+{
+"w": "Whatever works",
+"cat": "일상 구어"
+},
+{
+"w": "Up to you",
+"cat": "일상 구어"
+},
+{
+"w": "Same old, same old",
+"cat": "일상 구어"
+},
+{
+"w": "What have you been up to?",
+"cat": "일상 구어"
+},
+{
+"w": "Can't complain",
+"cat": "일상 구어"
+},
+{
+"w": "Take it easy",
+"cat": "일상 구어"
+},
+{
+"w": "Catch you later",
+"cat": "일상 구어"
+},
+{
+"w": "Keep me posted",
+"cat": "일상 구어"
+},
+{
+"w": "Hit me up",
+"cat": "일상 구어"
+},
+{
+"w": "I'm starving",
+"cat": "감정·평가"
+},
+{
+"w": "I'm stuffed",
+"cat": "감정·평가"
+},
+{
+"w": "Rain check",
+"cat": "일상 구어"
+},
+{
+"w": "My treat",
+"cat": "일상 구어"
+},
+{
+"w": "Split the bill",
+"cat": "일상 구어"
+},
+{
+"w": "To go",
+"cat": "일상 구어"
+},
+{
+"w": "Just kidding",
+"cat": "일상 구어"
+},
+{
+"w": "Seriously?",
+"cat": "리액션"
+},
+{
+"w": "Oh, come on",
+"cat": "리액션"
+},
+{
+"w": "Here we go again",
+"cat": "리액션"
+},
+{
+"w": "That sucks",
+"cat": "감정·평가"
+},
+{
+"w": "Bummer",
+"cat": "감정·평가"
+},
+{
+"w": "Nailed it",
+"cat": "감정·평가"
+},
+{
+"w": "Way to go",
+"cat": "리액션"
+},
+{
+"w": "Not a fan",
+"cat": "감정·평가"
+},
+{
+"w": "Be into",
+"cat": "감정·평가"
+},
+{
+"w": "It's not my thing",
+"cat": "감정·평가"
+},
+{
+"w": "Hands down",
+"cat": "감정·평가"
+},
+{
+"w": "Worth it",
+"cat": "감정·평가"
+},
+{
+"w": "Overrated",
+"cat": "감정·평가"
+},
+{
+"w": "Freak out",
+"cat": "감정·평가"
+},
+{
+"w": "Stressed out",
+"cat": "감정·평가"
+},
+{
+"w": "Pumped",
+"cat": "감정·평가"
+},
+{
+"w": "Over the moon",
+"cat": "감정·평가"
+},
+{
+"w": "Fed up with",
+"cat": "감정·평가"
+},
+{
+"w": "Sick of",
+"cat": "감정·평가"
+},
+{
+"w": "Get on my nerves",
+"cat": "감정·평가"
+},
+{
+"w": "Blow my mind",
+"cat": "감정·평가"
+},
+{
+"w": "I can't wait",
+"cat": "감정·평가"
+},
+{
+"w": "Can't stand",
+"cat": "감정·평가"
+},
+{
+"w": "Out of my league",
+"cat": "스포츠 유래"
+},
+{
+"w": "Right off the bat",
+"cat": "스포츠 유래"
+},
+{
+"w": "Hit it off",
+"cat": "일상 구어"
+},
+{
+"w": "Get it together",
+"cat": "일상 구어"
+},
+{
+"w": "Figure it out",
+"cat": "일상 구어"
+},
+{
+"w": "Kill time",
+"cat": "일상 구어"
+},
+{
+"w": "Binge-watch",
+"cat": "일상 구어"
+},
+{
+"w": "Sleep on it",
+"cat": "일상 구어"
+},
+{
+"w": "Play it by ear",
+"cat": "일상 구어"
+},
+{
+"w": "Wing it",
+"cat": "일상 구어"
+},
+{
+"w": "Call it a day",
+"cat": "일상 구어"
+},
+{
+"w": "Bail on",
+"cat": "일상 구어"
+},
+{
+"w": "Flake",
+"cat": "일상 구어"
+},
+{
+"w": "Ghost",
+"cat": "일상 구어"
+},
+{
+"w": "What's the deal with...?",
+"cat": "일상 구어"
+},
+{
+"w": "Low-key",
+"cat": "일상 구어"
+},
+{
+"w": "Legit",
+"cat": "감정·평가"
+},
+{
+"w": "Sketchy",
+"cat": "감정·평가"
+},
+{
+"w": "Shady",
+"cat": "감정·평가"
+},
+{
+"w": "Cheesy",
+"cat": "감정·평가"
+},
+{
+"w": "Cringe",
+"cat": "감정·평가"
+},
+{
+"w": "A piece of cake",
+"cat": "감정·평가"
+},
+{
+"w": "No-brainer",
+"cat": "감정·평가"
+},
+{
+"w": "It's a long shot",
+"cat": "감정·평가"
+},
+{
+"w": "Long story short",
+"cat": "일상 구어"
+},
+{
+"w": "To be fair",
+"cat": "일상 구어"
+},
+{
+"w": "For what it's worth",
+"cat": "일상 구어"
+},
+{
+"w": "Speaking of which",
+"cat": "일상 구어"
+},
+{
+"w": "Come to think of it",
+"cat": "일상 구어"
+},
+{
+"w": "Out of the blue",
+"cat": "일상 구어"
+},
+{
+"w": "Under the weather",
+"cat": "일상 구어"
+},
+{
+"w": "On the go",
+"cat": "일상 구어"
+},
+{
+"w": "On my way",
+"cat": "일상 구어"
+},
+{
+"w": "Run errands",
+"cat": "일상 구어"
+},
+{
+"w": "Cut it close",
+"cat": "일상 구어"
+},
+{
+"w": "In a bit",
+"cat": "일상 구어"
+},
+{
+"w": "Get a kick out of",
+"cat": "감정·평가"
+},
+{
+"w": "Crack me up",
+"cat": "감정·평가"
+},
+{
+"w": "Gross",
+"cat": "리액션"
+},
+{
+"w": "Yikes",
+"cat": "리액션"
+},
+{
+"w": "Whoa",
+"cat": "리액션"
+},
+{
+"w": "Duh",
+"cat": "리액션"
+},
+{
+"w": "I'll pass",
+"cat": "리액션"
+},
+{
+"w": "Suit yourself",
+"cat": "리액션"
+},
+{
+"w": "Knock yourself out",
+"cat": "리액션"
+},
+{
+"w": "Go for it",
+"cat": "리액션"
+},
+{
+"w": "Don't sweat it",
+"cat": "리액션"
+},
+{
+"w": "Fingers crossed",
+"cat": "리액션"
+},
+{
+"w": "Knock on wood",
+"cat": "일상 구어"
+},
+{
+"w": "I owe you one",
+"cat": "일상 구어"
+},
+{
+"w": "Cut me some slack",
+"cat": "일상 구어"
+},
+{
+"w": "Give me a break",
+"cat": "리액션"
+},
+{
+"w": "Get out of here!",
+"cat": "리액션"
+},
+{
+"w": "I'm all ears",
+"cat": "리액션"
+},
+{
+"w": "You read my mind",
+"cat": "리액션"
+},
+{
+"w": "That's what I'm saying",
+"cat": "리액션"
+},
+{
+"w": "Right?",
+"cat": "리액션"
+},
+{
+"w": "Not gonna lie",
+"cat": "일상 구어"
+},
+{
+"w": "Just saying",
+"cat": "일상 구어"
+},
+{
+"w": "Hold your horses",
+"cat": "일상 구어"
+},
+{
+"w": "Sit tight",
+"cat": "일상 구어"
+},
+{
+"w": "Keep it down",
+"cat": "일상 구어"
+},
+{
+"w": "Get the hang of",
+"cat": "일상 구어"
+},
+{
+"w": "Learn the ropes",
+"cat": "일상 구어"
+},
+{
+"w": "Pull an all-nighter",
+"cat": "일상 구어"
+},
+{
+"w": "Sleep in",
+"cat": "일상 구어"
+},
+{
+"w": "Crash at",
+"cat": "일상 구어"
+},
+{
+"w": "Show up",
+"cat": "일상 구어"
+},
+{
+"w": "Get going",
+"cat": "일상 구어"
+},
+{
+"w": "Head out",
+"cat": "일상 구어"
+},
+{
+"w": "Slam dunk",
+"cat": "스포츠 유래"
+},
+{
+"w": "Home run",
+"cat": "스포츠 유래"
+},
+{
+"w": "Out of left field",
+"cat": "스포츠 유래"
+},
+{
+"w": "Throw a curveball",
+"cat": "스포츠 유래"
+},
+{
+"w": "Saved by the bell",
+"cat": "스포츠 유래"
+},
+{
+"w": "Below the belt",
+"cat": "스포츠 유래"
+},
+{
+"w": "Throw in the towel",
+"cat": "스포츠 유래"
+},
+{
+"w": "Monday morning quarterback",
+"cat": "스포츠 유래"
+},
+{
+"w": "Hail Mary",
+"cat": "스포츠 유래"
+},
+{
+"w": "Off base",
+"cat": "스포츠 유래"
+},
+{
+"w": "Over the top",
+"cat": "감정·평가"
+},
+{
+"w": "Hit or miss",
+"cat": "감정·평가"
+},
+{
+"w": "So-so",
+"cat": "감정·평가"
+},
+{
+"w": "On the fence",
+"cat": "감정·평가"
+},
+{
+"w": "Mixed feelings",
+"cat": "감정·평가"
+},
+{
+"w": "Second thoughts",
+"cat": "감정·평가"
+},
+{
+"w": "Cold feet",
+"cat": "감정·평가"
+},
+{
+"w": "On edge",
+"cat": "감정·평가"
+},
+{
+"w": "Burned out",
+"cat": "감정·평가"
+},
+{
+"w": "Rough day",
+"cat": "감정·평가"
+},
+{
+"w": "Over it",
+"cat": "감정·평가"
+},
+{
+"w": "Not the end of the world",
+"cat": "감정·평가"
+},
+{
+"w": "Could be worse",
+"cat": "감정·평가"
+},
+{
+"w": "Back to square one",
+"cat": "일상 구어"
+},
+{
+"w": "Last-minute",
+"cat": "일상 구어"
+},
+{
+"w": "The last straw",
+"cat": "감정·평가"
+},
+{
+"w": "Better late than never",
+"cat": "일상 구어"
+},
+{
+"w": "Ring a bell",
+"cat": "일상 구어"
+},
+{
+"w": "On the tip of my tongue",
+"cat": "일상 구어"
+},
+{
+"w": "Rule of thumb",
+"cat": "일상 구어"
+},
+{
+"w": "Touch base",
+"cat": "회사·회의"
+},
+{
+"w": "Circle back",
+"cat": "회사·회의"
+},
+{
+"w": "Loop in",
+"cat": "회사·회의"
+},
+{
+"w": "Follow up",
+"cat": "회사·회의"
+},
+{
+"w": "Ping",
+"cat": "회사·회의"
+},
+{
+"w": "On the same page",
+"cat": "회사·회의"
+},
+{
+"w": "Bandwidth",
+"cat": "회사·회의"
+},
+{
+"w": "Action items",
+"cat": "회사·회의"
+},
+{
+"w": "Take it offline",
+"cat": "회사·회의"
+},
+{
+"w": "Hop on a call",
+"cat": "회사·회의"
+},
+{
+"w": "Drop the ball",
+"cat": "스포츠 유래"
+},
+{
+"w": "The ball's in your court",
+"cat": "스포츠 유래"
+},
+{
+"w": "Get the ball rolling",
+"cat": "스포츠 유래"
+},
+{
+"w": "Game changer",
+"cat": "스포츠 유래"
+},
+{
+"w": "Call the shots",
+"cat": "스포츠 유래"
+},
+{
+"w": "Cover all the bases",
+"cat": "스포츠 유래"
+},
+{
+"w": "Ballpark figure",
+"cat": "스포츠 유래"
+},
+{
+"w": "Team player",
+"cat": "스포츠 유래"
+},
+{
+"w": "Jump the gun",
+"cat": "스포츠 유래"
+},
+{
+"w": "Down to the wire",
+"cat": "스포츠 유래"
+},
+{
+"w": "EOD",
+"cat": "회사·회의"
+},
+{
+"w": "Push back",
+"cat": "회사·회의"
+},
+{
+"w": "Sync up",
+"cat": "회사·회의"
+},
+{
+"w": "Run it by",
+"cat": "회사·회의"
+},
+{
+"w": "Go over",
+"cat": "회사·회의"
+},
+{
+"w": "Wrap up",
+"cat": "회사·회의"
+},
+{
+"w": "Get back to you",
+"cat": "회사·회의"
+},
+{
+"w": "Heads-down",
+"cat": "회사·회의"
+},
+{
+"w": "Low-hanging fruit",
+"cat": "회사·회의"
+},
+{
+"w": "Move the needle",
+"cat": "회사·회의"
+},
+{
+"w": "Big picture",
+"cat": "회사·회의"
+},
+{
+"w": "Deep dive",
+"cat": "회사·회의"
+},
+{
+"w": "Moving forward",
+"cat": "회사·회의"
+},
+{
+"w": "Buy-in",
+"cat": "회사·회의"
+},
+{
+"w": "Pivot",
+"cat": "회사·회의"
+},
+{
+"w": "Streamline",
+"cat": "회사·회의"
+},
+{
+"w": "Bring to the table",
+"cat": "회사·회의"
+},
+{
+"w": "Think outside the box",
+"cat": "회사·회의"
+},
+{
+"w": "Win-win",
+"cat": "회사·회의"
+},
+{
+"w": "Out of office",
+"cat": "회사·회의"
+},
+{
+"w": "Hit the ground running",
+"cat": "면접"
+},
+{
+"w": "Step up to the plate",
+"cat": "스포츠 유래"
+},
+{
+"w": "Hit it out of the park",
+"cat": "스포츠 유래"
+},
+{
+"w": "Level playing field",
+"cat": "스포츠 유래"
+},
+{
+"w": "Move the goalposts",
+"cat": "스포츠 유래"
+},
+{
+"w": "Par for the course",
+"cat": "스포츠 유래"
+},
+{
+"w": "Front-runner",
+"cat": "스포츠 유래"
+},
+{
+"w": "Play hardball",
+"cat": "스포츠 유래"
+},
+{
+"w": "On the ball",
+"cat": "스포츠 유래"
+},
+{
+"w": "Bring your A game",
+"cat": "스포츠 유래"
+},
+{
+"w": "In the home stretch",
+"cat": "스포츠 유래"
+},
+{
+"w": "Keep your eye on the ball",
+"cat": "스포츠 유래"
+},
+{
+"w": "Tag team",
+"cat": "스포츠 유래"
+},
+{
+"w": "Heavy hitter",
+"cat": "스포츠 유래"
+},
+{
+"w": "Game plan",
+"cat": "스포츠 유래"
+},
+{
+"w": "Full-court press",
+"cat": "스포츠 유래"
+},
+{
+"w": "Ahead of the curve",
+"cat": "회사·회의"
+},
+{
+"w": "Behind schedule",
+"cat": "회사·회의"
+},
+{
+"w": "On track",
+"cat": "회사·회의"
+},
+{
+"w": "Up to speed",
+"cat": "회사·회의"
+},
+{
+"w": "Pick someone's brain",
+"cat": "회사·회의"
+},
+{
+"w": "Touch on",
+"cat": "회사·회의"
+},
+{
+"w": "Flag",
+"cat": "회사·회의"
+},
+{
+"w": "Weigh in",
+"cat": "회사·회의"
+},
+{
+"w": "Table it",
+"cat": "회사·회의"
+},
+{
+"w": "Bottom line",
+"cat": "회사·회의"
+},
+{
+"w": "Red tape",
+"cat": "회사·회의"
+},
+{
+"w": "Cut corners",
+"cat": "회사·회의"
+},
+{
+"w": "Back-to-back",
+"cat": "회사·회의"
+},
+{
+"w": "Put out fires",
+"cat": "회사·회의"
+},
+{
+"w": "Get the green light",
+"cat": "회사·회의"
+},
+{
+"w": "Sign off on",
+"cat": "회사·회의"
+},
+{
+"w": "Hand off",
+"cat": "회사·회의"
+},
+{
+"w": "Take ownership",
+"cat": "면접"
+},
+{
+"w": "Go the extra mile",
+"cat": "면접"
+},
+{
+"w": "Wear many hats",
+"cat": "면접"
+},
+{
+"w": "Learning curve",
+"cat": "면접"
+},
+{
+"w": "Track record",
+"cat": "면접"
+},
+{
+"w": "Self-starter",
+"cat": "면접"
+},
+{
+"w": "Fast-paced environment",
+"cat": "면접"
+},
+{
+"w": "Hands-on experience",
+"cat": "면접"
+},
+{
+"w": "Walk me through",
+"cat": "면접"
+},
+{
+"w": "Tell me about a time when",
+"cat": "면접"
+},
+{
+"w": "Area for growth",
+"cat": "면접"
+},
+{
+"w": "Where do you see yourself in five years?",
+"cat": "면접"
+},
+{
+"w": "Culture fit",
+"cat": "면접"
+},
+{
+"w": "Think on my feet",
+"cat": "면접"
+},
+{
+"w": "Detail-oriented",
+"cat": "면접"
+},
+{
+"w": "Results-driven",
+"cat": "면접"
+},
+{
+"w": "Take initiative",
+"cat": "면접"
+},
+{
+"w": "Cross-functional",
+"cat": "면접"
+},
+{
+"w": "Manage expectations",
+"cat": "면접"
+},
+{
+"w": "Work well under pressure",
+"cat": "면접"
+},
+{
+"w": "Hit a deadline",
+"cat": "회사·회의"
+},
+{
+"w": "Exceed expectations",
+"cat": "면접"
+},
+{
+"w": "Lessons learned",
+"cat": "면접"
+},
+{
+"w": "Step out of my comfort zone",
+"cat": "면접"
+},
+{
+"w": "Quick learner",
+"cat": "면접"
+},
+{
+"w": "Passionate about",
+"cat": "면접"
+},
+{
+"w": "Add value",
+"cat": "면접"
+},
+{
+"w": "Room for growth",
+"cat": "면접"
+},
+{
+"w": "Make an impact",
+"cat": "면접"
+},
+{
+"w": "Lead by example",
+"cat": "면접"
+},
+{
+"w": "Juggle multiple priorities",
+"cat": "면접"
+},
+{
+"w": "Problem-solver",
+"cat": "면접"
+},
+{
+"w": "Data-driven",
+"cat": "면접"
+},
+{
+"w": "Transferable skills",
+"cat": "면접"
+},
+{
+"w": "Move up the ladder",
+"cat": "면접"
+},
+{
+"w": "Compensation package",
+"cat": "면접"
+},
+{
+"w": "Salary expectations",
+"cat": "면접"
+},
+{
+"w": "Reach out",
+"cat": "회사·회의"
+},
+{
+"w": "Do you have any questions for us?",
+"cat": "면접"
+},
+{
+"w": "Next steps",
+"cat": "면접"
+},
+{
+"w": "Hear back",
+"cat": "면접"
+},
+{
+"w": "Land a job",
+"cat": "면접"
+},
+{
+"w": "Get my foot in the door",
+"cat": "면접"
+},
+{
+"w": "Make the cut",
+"cat": "스포츠 유래"
+},
+{
+"w": "Thrive in",
+"cat": "면접"
+},
+{
+"w": "Bounce back",
+"cat": "면접"
+},
+{
+"w": "Ace the interview",
+"cat": "면접"
+}
+]
