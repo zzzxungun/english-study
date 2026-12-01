@@ -37,12 +37,125 @@
     const m = String(url).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/) || String(url).match(/^([A-Za-z0-9_-]{11})$/);
     return m ? m[1] : null;
   };
-  ES.toast = (msg) => {
+  /** 토스트. action = { label, fn } 을 주면 "되돌리기" 같은 버튼이 붙는다 */
+  ES.toast = (msg, action) => {
     let t = document.getElementById("toast");
-    if (!t) { t = ES.h("div", { id: "toast", class: "toast" }); document.body.append(t); }
-    t.textContent = msg; t.hidden = false;
-    clearTimeout(ES.toast._t); ES.toast._t = setTimeout(() => (t.hidden = true), 2400);
+    if (!t) { t = ES.h("div", { id: "toast", class: "toast", role: "status", "aria-live": "polite" }); document.body.append(t); }
+    t.replaceChildren(ES.h("span", {}, msg));
+    if (action) t.append(ES.h("button", { type: "button", onclick: () => { t.hidden = true; action.fn(); } }, action.label));
+    t.hidden = false;
+    clearTimeout(ES.toast._t); ES.toast._t = setTimeout(() => (t.hidden = true), action ? 5000 : 2400);
   };
+
+  /* 아이콘: 24px 격자, 선 굵기 2 (Lucide 모양을 참고해 직접 그림) */
+  const ICONS = {
+    play: '<path d="M7 4.5v15l12.5-7.5z"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    sound: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    circle: '<circle cx="12" cy="12" r="9"/>',
+    done: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.6"/>',
+    back: '<path d="m15 18-6-6 6-6"/>',
+    more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    spark: '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m6 6 2.5 2.5"/><path d="m15.5 15.5 2.5 2.5"/><path d="m6 18 2.5-2.5"/><path d="m15.5 8.5 2.5-2.5"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    restart: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    follow: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+  };
+  ES.icon = (name, { fill = false, size } = {}) => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    s.setAttribute("class", "ic" + (fill ? " fill" : ""));
+    if (size) { s.style.width = s.style.height = size + "px"; }
+    s.innerHTML = ICONS[name] || "";
+    return s;
+  };
+
+  /* ── 아래 시트: 열기/닫기, 끌어내려 닫기, Esc ── */
+  let sheetEls = null;
+  function sheetSetup() {
+    if (sheetEls) return sheetEls;
+    const scrim = ES.h("div", { class: "scrim", hidden: true });
+    const inner = ES.h("div", { class: "sheet-in" });
+    const grab = ES.h("div", { class: "grab", "aria-hidden": "true" });
+    const sheet = ES.h("div", { class: "sheet", hidden: true, role: "dialog", "aria-modal": "true" }, grab, inner);
+    document.body.append(scrim, sheet);
+    scrim.addEventListener("click", () => ES.closeSheet());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) ES.closeSheet(); });
+    // 끌어내려 닫기: 맨 위까지 스크롤된 상태에서 아래로 끌면 시트가 따라 내려오고, 충분히 끌면 닫힘
+    let y0 = null, t0 = 0, dy = 0, drag = false;
+    sheet.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest(".wh, input, textarea, iframe")) { y0 = null; return; }
+      if (sheet.scrollTop > 0 && !e.target.closest(".grab")) { y0 = null; return; }
+      y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false;
+    }, { passive: true });
+    sheet.addEventListener("touchmove", (e) => {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      if (!drag) {
+        if (dy > 6) { drag = true; sheet.style.transition = "none"; }
+        else if (dy < -6) { y0 = null; return; }
+      }
+      if (drag) { e.preventDefault(); sheet.style.transform = `translateY(${Math.max(0, dy)}px)`; }
+    }, { passive: false });
+    const end = () => {
+      if (y0 == null) return;
+      y0 = null;
+      if (!drag) return;
+      drag = false;
+      const fast = dy > 40 && Date.now() - t0 < 250;
+      sheet.style.transition = "transform .2s cubic-bezier(.2,.8,.2,1)";
+      if (dy > Math.min(140, sheet.offsetHeight * 0.3) || fast) {
+        sheet.style.transform = "translateY(100%)";
+        setTimeout(() => ES.closeSheet(), 190);
+      } else sheet.style.transform = "";
+    };
+    sheet.addEventListener("touchend", end);
+    sheet.addEventListener("touchcancel", end);
+    return (sheetEls = { scrim, sheet, inner });
+  }
+  /** kids를 시트에 그린다. opts.clear = 배경을 어둡게 하지 않음(뒤 영상을 보면서 고를 때) */
+  ES.openSheet = (kids, opts = {}) => {
+    const { scrim, sheet, inner } = sheetSetup();
+    inner.replaceChildren(...[kids].flat(Infinity).filter((k) => k != null && k !== false));
+    scrim.classList.toggle("clear", !!opts.clear);
+    sheet.style.transition = ""; sheet.style.transform = "";
+    sheet.scrollTop = 0;
+    sheet.hidden = false; scrim.hidden = false;
+    ES.openSheet.onClose = opts.onClose || null;
+    return inner;
+  };
+  ES.closeSheet = () => {
+    if (!sheetEls || sheetEls.sheet.hidden) return;
+    sheetEls.sheet.hidden = true; sheetEls.scrim.hidden = true;
+    sheetEls.sheet.style.transform = ""; sheetEls.sheet.style.transition = "";
+    const f = ES.openSheet.onClose; ES.openSheet.onClose = null;
+    if (f) f();
+  };
+
+  /** 레슨 학습 완료 표시 (meta.done_at). 성공하면 새 meta를 돌려준다 */
+  ES.setLessonDone = async (id, meta, done) => {
+    const next = { ...(meta || {}) };
+    if (done) next.done_at = new Date().toISOString(); else delete next.done_at;
+    const { data, error } = await ES.sb.from("lessons").update({ meta: next }).eq("id", id).select("id");
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error("저장되지 않았어요 (권한 확인 필요)");
+    return next;
+  };
+  /** 레슨 삭제: ★도 같이 지운다 */
+  ES.deleteLesson = async (id) => {
+    const r1 = await ES.sb.from("stars").delete().eq("lesson_id", id);
+    if (r1.error) throw new Error(r1.error.message);
+    const r2 = await ES.sb.from("lessons").delete().eq("id", id).select("id");
+    if (r2.error) throw new Error(r2.error.message);
+    if (!r2.data?.length) throw new Error("삭제되지 않았어요 (권한 확인 필요)");
+  };
+
   ES.ago = (iso) => {
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
     if (s < 60) return "방금";
@@ -208,7 +321,7 @@
     const emailIn = ES.h("input", { id: "login-email", type: "email", autocomplete: "email", required: true, value: email, placeholder: "me@example.com" });
     const codeIn = ES.h("input", { id: "login-code", inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]*", maxlength: "8", placeholder: "123456" });
     const codeBox = ES.h("label", { class: "field", hidden: true }, "메일에 코드가 있으면 입력 (없으면 메일의 링크를 누르세요)", codeIn);
-    const btn = ES.h("button", { class: "pill primary", type: "submit" }, "로그인 메일 받기");
+    const btn = ES.h("button", { class: "pill primary wide", type: "submit" }, "로그인 메일 받기");
     let sent = false;
     const form = ES.h("form", {}, ES.h("label", { class: "field" }, "이메일", emailIn), codeBox, btn, err);
     form.addEventListener("submit", async (e) => {
@@ -231,8 +344,7 @@
       } finally { btn.disabled = false; }
     });
     mount.replaceChildren(ES.h("div", { class: "login" },
-      ES.h("div", { class: "eyebrow" }, "English Study"),
-      ES.h("h1", {}, "로그인"),
+      ES.h("h1", {}, "Speaking 로그인"),
       ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 메일의 링크를 누르면 이 페이지로 돌아와 로그인돼요. 한 번 로그인하면 그 브라우저에 계속 유지돼요."),
       form));
   }

@@ -16,7 +16,6 @@ const Plan = z.object({
   titleKo: z.string(),
   context: z.string().describe("앞 내용을 모르는 사람을 위한 한국어 배경 1~2문장"),
   why: z.string().describe("면접 연결. 예: 비판을 받은 경험 → “Tell me about a time …”"),
-  mission: z.object({ q: z.string(), hint: z.string() }),
   sentences: z.array(z.object({
     i: z.number().int(),
     key: z.boolean(),
@@ -41,8 +40,7 @@ const SYSTEM = `너는 한국인 학습자를 위한 영어 스피킹 레슨을 
 학습자: 미국 유학 경험, 듣기·읽기는 되지만 말하기를 잊어버림. 목표는 영어 면접(메인)과 일상 대화.
 새 단어보다 덩어리 표현, 구동사, 담화 표지, 면접에 쓸 문장 구조를 우선한다. 한국어는 짧고 자연스럽게.
 - sentences: 핵심 문장에 key=true와 자연스러운 한국어 해석(ko). 절반 이상에 pron. 자막 오류는 fix에 "자막 오류: …"
-- expressions: 면접·일상에서 바로 쓸 덩어리. match는 그 문장에 글자 그대로 있어야 한다. phrase는 사전형.
-- mission.q: 이 구간 구조를 써서 1분 동안 답할 영어 면접 질문. hint: 구간에서 가져온 덩어리 3~4개를 " / "로.`;
+- expressions: 면접·일상에서 바로 쓸 덩어리. match는 그 문장에 글자 그대로 있어야 한다. phrase는 사전형.`;
 
 const client = new Anthropic();
 
@@ -89,7 +87,7 @@ Deno.serve(handle(async (req) => {
 
   const updated: Segment = {
     ...seg,
-    title: plan.title, titleKo: plan.titleKo, context: plan.context, why: plan.why, mission: plan.mission,
+    title: plan.title, titleKo: plan.titleKo, context: plan.context, why: plan.why,
     sentences: sents, expressions, annotated: true,
   };
   const next = segments.map((s) => (s.id === seg_id ? updated : s));

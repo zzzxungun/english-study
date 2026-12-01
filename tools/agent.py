@@ -401,7 +401,7 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
             "title": c["title"] or info.get("title"), "show": c.get("show") or info.get("channel"),
             "category": c.get("category"), "level": c.get("level"), "accent": c.get("accent"),
             "seg_start": int(c["seg_start"]), "seg_end": int(c["seg_end"]),
-            "reason": c.get("reason"), "preview": c.get("preview"), "mission": c.get("mission"), "subs": kind,
+            "reason": c.get("reason"), "preview": c.get("preview"), "subs": kind,
         })
         past_ids.add(info["id"])
     if not rows:

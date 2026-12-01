@@ -140,7 +140,6 @@ def assemble(plan, transcript):
             "end": round(end, 1),
             "context": sg.get("context", ""),
             "why": sg.get("why", ""),
-            "mission": sg.get("mission"),
             "sentences": sents,
             "expressions": exprs,
         })
@@ -172,7 +171,7 @@ PLAN_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["first", "last", "title", "titleKo", "context", "why", "mission", "sentences", "expressions"],
+                "required": ["first", "last", "title", "titleKo", "context", "why", "sentences", "expressions"],
                 "properties": {
                     "first": {"type": "integer"},
                     "last": {"type": "integer"},
@@ -180,11 +179,6 @@ PLAN_SCHEMA = {
                     "titleKo": {"type": "string"},
                     "context": {"type": "string"},
                     "why": {"type": "string"},
-                    "mission": {
-                        "type": "object",
-                        "required": ["q", "hint"],
-                        "properties": {"q": {"type": "string"}, "hint": {"type": "string"}},
-                    },
                     "sentences": {
                         "type": "array",
                         "items": {
@@ -232,7 +226,7 @@ RECOMMEND_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["url", "title", "show", "category", "level", "accent", "seg_start", "seg_end", "reason", "preview", "mission"],
+                "required": ["url", "title", "show", "category", "level", "accent", "seg_start", "seg_end", "reason", "preview"],
                 "properties": {
                     "url": {"type": "string"},
                     "title": {"type": "string"},
@@ -244,7 +238,6 @@ RECOMMEND_SCHEMA = {
                     "seg_end": {"type": "integer", "description": "추천 구간 끝(초)"},
                     "reason": {"type": "string"},
                     "preview": {"type": "string"},
-                    "mission": {"type": "string"},
                 },
             },
         }

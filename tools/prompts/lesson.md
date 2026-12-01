@@ -17,7 +17,6 @@
    - `titleKo`: 한국어 제목(내용이 보이게), `title`: 영어 한 줄
    - `context`: 앞 내용을 모르는 사람을 위한 한국어 1~2문장 배경
    - `why`: "면접 연결 → 질문"  예: `비판을 받은 경험 → “Tell me about a time you received critical feedback.”`
-   - `mission`: `q` = 이 구간 구조를 써서 1분 동안 답할 영어 면접 질문, `hint` = 구간에서 가져온 덩어리 3~4개를 ` / `로
    - `sentences`: **핵심 문장 6~12개**에 `key: true`, `ko`(자연스러운 한국어 해석), 그중 절반 이상에 `pron`
      - `pron.stress`: 강세 음절을 대문자로. 예 `we got FUND-ed in SEV-en MIN-utes`
      - `pron.sound`: 연음·축약·flap T·약화를 한글 발음으로. 예 `"out of → 아우러브 (flap T + 연음)"`, `"going to → 거나 (gonna)"`

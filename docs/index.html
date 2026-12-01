@@ -4,60 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Speaking Home</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<title>Speaking</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
-/* 레이아웃: 한 칼럼. 위에서부터 오늘 → 진행 중 작업 → 직접 추가 → 내 레슨 */
-main.wrap { padding-block: calc(24px + env(safe-area-inset-top, 0px)) 48px; display: grid; gap: 28px; }
-.top { display: grid; gap: 10px; }
-.top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.devices { display: flex; flex-wrap: wrap; gap: 6px; }
-.dev { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.dev.on .dot { background: var(--ok); }
-.dev.on { color: var(--ink); }
-.dev.busy .dot { background: var(--warn); }
+/* Home: 위에서부터 ① 하던 레슨 ② 진행 중 작업(있을 때만) ③ 새 레슨(추천·링크) ④ 학습 완료(접힘) */
+main.wrap { padding-block: calc(28px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 32px; }
+header.top h1 { font-size: 30px; }
+header.top .date { font-size: 15px; color: var(--muted); margin-top: 2px; }
 section { display: grid; gap: 12px; }
-h2 { font: 800 20px/1.2 var(--f-display); margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.cards { display: grid; gap: 12px; }
-.rec { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.rec.chosen { border-color: var(--accent); }
-.rec.skipped { opacity: .55; }
-.rec .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 12px var(--f-mono); color: var(--muted); }
-.rec .meta .cat { color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
-.rec h3 { font: 800 19px/1.25 var(--f-display); margin: 0; overflow-wrap: anywhere; }
-.rec .show { font-size: 14px; color: var(--muted); }
-.rec .reason { margin: 0; font-size: 15px; }
-.rec dl { display: grid; grid-template-columns: 72px 1fr; gap: 4px 8px; margin: 0; font-size: 14px; }
-.rec dt { color: var(--muted); }
-.rec dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.rec .acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-.preview { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border-radius: 10px; overflow: hidden; background: #000; }
-.preview iframe { width: 100%; height: 100%; border: 0; display: block; }
-.empty { padding: 18px; border-radius: 14px; border: 1px dashed var(--line); display: grid; gap: 10px; justify-items: start; color: var(--muted); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h2 .count { font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+
+/* 레슨 목록: 체크 | 제목 | 더보기 */
+.list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.item { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; min-height: 72px; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .check { width: 52px; height: 100%; min-height: 72px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 0 0 4px; }
+.item .check .ic { width: 26px; height: 26px; stroke-width: 1.8; }
+.item.done .check { color: var(--ok); }
+.item a.body { display: grid; gap: 2px; padding: 12px 4px 12px 0; color: inherit; text-decoration: none; min-width: 0; }
+.item a.body b { font-size: 16px; font-weight: 650; line-height: 1.35; }
+.item a.body span { font-size: 14px; color: var(--muted); }
+.item.done a.body b { color: var(--muted); }
+.item .new { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.item.leaving { opacity: 0; transform: translateX(16px); transition: opacity .2s, transform .2s; }
+.empty { padding: 20px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--muted); font-size: 15px; display: grid; gap: 12px; justify-items: start; }
+
+details.done-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+details.done-box > summary::-webkit-details-marker { display: none; }
+details.done-box > summary .ic { transition: transform .2s; color: var(--muted); }
+details.done-box[open] > summary .ic { transform: rotate(90deg); }
+details.done-box > .list { margin-top: 8px; }
+
+/* 진행 중 작업 */
 .jobs { display: grid; gap: 8px; }
-.job { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
-.job .what { min-width: 0; overflow-wrap: anywhere; }
-.job .what small { display: block; color: var(--muted); }
-.badge { font: 12px var(--f-mono); padding: 3px 8px; border-radius: 6px; background: var(--bg); white-space: nowrap; }
-.badge.running { background: var(--star-soft); color: var(--warn); }
-.badge.done { color: var(--ok); }
-.badge.error { color: var(--danger); }
-form.add { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.job { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 12px 12px 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-size: 15px; }
+.job .what { min-width: 0; font-weight: 600; }
+.job .sub { grid-column: 1; font-size: 14px; color: var(--muted); display: flex; align-items: flex-start; gap: 8px; }
+.job .sub .pulse { margin-top: 7px; }
+.job .act { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 4px; }
+.job.error { border-color: var(--danger); }
+.job.error .sub { color: var(--danger); }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+
+/* 새 레슨 */
+.makers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.makers .pill { min-height: 52px; }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.on { background: var(--ok); }
+.dot.busy { background: var(--warn); }
+
+.cards { display: grid; gap: 12px; }
+.rec { display: grid; gap: 10px; padding: 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.rec .meta { font-size: 13px; color: var(--muted); }
+.rec .meta b { color: var(--accent); font-weight: 700; }
+.rec h3 { font: 700 18px/1.35 var(--f-body); margin: 0; letter-spacing: -.01em; }
+.rec .show { font-size: 14px; color: var(--muted); margin-top: -6px; }
+.rec .reason { margin: 0; font-size: 15px; color: var(--ink-2); }
+.rec .facts { display: grid; gap: 4px; font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.rec .facts b { color: var(--ink); font-weight: 600; }
+.rec .acts .pill.primary { flex: 1; }
+.rec .acts .link-btn { margin-left: auto; padding-inline: 8px; }
+.preview { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
+.preview iframe, .preview > div { width: 100%; height: 100%; border: 0; display: block; }
+
+form.add { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
 form.add .url-row { display: flex; gap: 8px; }
 form.add .url-row input { flex: 1; min-width: 0; }
 .add-stage, .custom, .pick-list { display: grid; gap: 12px; }
-.pick { display: grid; gap: 8px; justify-items: start; }
-.pick .rp { width: 100%; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill.wide { width: 100%; min-height: 48px; font-size: 16px; }
-.lessons { display: grid; gap: 8px; }
-a.lesson { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
-a.lesson:hover, a.lesson:focus-visible { border-color: var(--accent); }
-a.lesson b { font-size: 16px; }
-a.lesson small { font: 12px var(--f-mono); color: var(--muted); }
-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.pick { display: grid; gap: 8px; }
+
+footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .item.leaving { transition: none; } }
 </style>
 </head>
 <body>
@@ -68,7 +92,7 @@ footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wr
 <script>
 (async () => {
 "use strict";
-const { h, fmt, toast } = ES;
+const { h, fmt, toast, icon } = ES;
 const app = document.getElementById("app");
 let session;
 try { session = await ES.requireOwner(app); } catch (e) { return; }
@@ -76,29 +100,37 @@ const sb = ES.sb;
 
 const main = h("main", { class: "wrap" });
 app.replaceChildren(main);
-const devicesEl = h("div", { class: "devices" });
+const activeEl = h("div", {});
+const activeCount = h("span", { class: "count" });
+const jobsSec = h("section", { hidden: true }, h("h2", {}, "진행 중"), h("div", { class: "jobs" }));
+const jobsEl = jobsSec.lastChild;
 const recsEl = h("div", { class: "cards" });
-const jobsEl = h("div", { class: "jobs" });
-const lessonsEl = h("div", { class: "lessons" });
-const recTitle = h("span", {}, "추천 후보");
-const today = ES.todayKST();
+const statusEl = h("div", { class: "status-line" });
+const doneBox = h("details", { class: "done-box", hidden: true });
 const dayName = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" }).format(new Date());
 
 let lessons = [], devices = [], jobs = [];
 
-/* ── 직접 추가 폼 ── */
-// 1) 링크 붙여넣기 → 2) 플레이어로 영상 확인 → 3) 구간: 자동 / 내가 정하기(슬라이더·버튼) → 4) 레슨 만들기
-const urlIn = h("input", { id: "add-url", type: "url", inputmode: "url", placeholder: "YouTube 링크 붙여넣기", required: true });
+/* ── 링크로 만들기 ── */
+// 1) 링크 붙여넣기 → 2) 영상 확인 → 3) 구간: 자동 / 내가 정하기(시간 휠) → 4) 학습 만들기
+const urlIn = h("input", { id: "add-url", type: "url", inputmode: "url", placeholder: "YouTube 링크 붙여넣기", autocomplete: "off" });
 const loadBtn = h("button", { class: "pill", type: "button" }, "불러오기");
 const stage = h("div", { class: "add-stage", hidden: true });
-const addForm = h("form", { class: "add" },
+const addForm = h("form", { class: "add", hidden: true },
   h("label", { class: "field" }, "YouTube 링크", h("div", { class: "url-row" }, urlIn, loadBtn)),
-  stage);
+  stage,
+  h("button", { class: "link-btn", type: "button", onclick: () => closeAdd() }, "닫기"));
 let add = null; // { vid, player, pickers: [], mode, loopEnd }
 
+function openAdd() {
+  addForm.hidden = false;
+  urlIn.focus();
+  addForm.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function closeAdd() { resetAdd(); addForm.hidden = true; }
 function resetAdd() {
   if (add?.player) try { add.player.destroy(); } catch (e) { /* 무시 */ }
-  add = null; stage.hidden = true; stage.replaceChildren(); addForm.reset();
+  add = null; stage.hidden = true; stage.replaceChildren(); urlIn.value = "";
 }
 async function loadVideo() {
   const vid = ES.videoIdFrom(urlIn.value);
@@ -108,7 +140,7 @@ async function loadVideo() {
   resetAdd(); urlIn.value = `https://www.youtube.com/watch?v=${vid}`;
   const holder = h("div", {});
   const pickList = h("div", { class: "pick-list" });
-  const moreBtn = h("button", { class: "pill", type: "button", onclick: () => addPicker() }, "+ 구간 하나 더");
+  const moreBtn = h("button", { class: "pill quiet", type: "button", onclick: () => addPicker() }, icon("plus"), "구간 하나 더");
   const custom = h("div", { class: "custom", hidden: true }, pickList, moreBtn);
   const autoChip = h("button", { class: "pill", type: "button", "aria-pressed": "true", onclick: () => setMode("auto") }, "자동으로 골라 줘");
   const mineChip = h("button", { class: "pill", type: "button", "aria-pressed": "false", onclick: () => setMode("mine") }, "내가 정할게");
@@ -117,22 +149,20 @@ async function loadVideo() {
   stage.replaceChildren(
     h("div", { class: "preview" }, holder),
     h("div", { class: "field" }, "공부할 구간", h("div", { class: "seg-choice" }, autoChip, mineChip)),
-    hint, custom,
-    submit, h("button", { class: "link-btn", type: "button", onclick: resetAdd }, "취소"));
+    hint, custom, submit);
   stage.hidden = false;
   add = { vid, player: null, pickers: [], mode: "auto", loopEnd: null };
   const host = {
     now: () => (add?.player ? add.player.getCurrentTime() : null),
     duration: () => (add?.player ? add.player.getDuration() : 0),
     seek: (t) => { if (add?.player) { add.player.seekTo(t, true); add.player.pauseVideo(); } },
-    playRange: (a, b) => { if (!add?.player) return; add.player.seekTo(a, true); add.player.playVideo(); add.loopEnd = b; },
   };
   function addPicker() {
     if (add.pickers.length >= 3) return toast("구간은 3개까지예요");
     const t = Math.floor(host.now() || 0);
     const p = ES.rangePicker(host, { start: t, end: t + 180, label: `구간 ${add.pickers.length + 1}` });
     const wrap = h("div", { class: "pick" }, p.el,
-      add.pickers.length ? h("button", { class: "pill danger", type: "button", onclick: () => { add.pickers = add.pickers.filter((x) => x !== p); wrap.remove(); moreBtn.hidden = false; } }, "이 구간 빼기") : null);
+      add.pickers.length ? h("button", { class: "link-btn", type: "button", onclick: () => { add.pickers = add.pickers.filter((x) => x !== p); wrap.remove(); moreBtn.hidden = false; } }, "이 구간 빼기") : null);
     add.pickers.push(p); pickList.append(wrap);
     moreBtn.hidden = add.pickers.length >= 3;
   }
@@ -142,7 +172,7 @@ async function loadVideo() {
     custom.hidden = m !== "mine";
     hint.textContent = m === "auto"
       ? "Claude가 영상 전체에서 면접에 쓸 만한 구간 3~5개를 골라요."
-      : "숫자를 굴려서 시작과 끝을 고르세요. 멈추면 영상이 그 시점으로 가요. 이 구간들로만 학습을 만들어요.";
+      : "숫자를 굴려서 시작과 끝을 고르세요. 멈추면 영상이 그 시점으로 가요.";
     if (m === "mine" && !add.pickers.length) addPicker();
   }
   setMode("auto");
@@ -154,28 +184,94 @@ async function loadVideo() {
 loadBtn.addEventListener("click", loadVideo);
 urlIn.addEventListener("paste", () => setTimeout(loadVideo, 0));
 urlIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadVideo(); } });
-setInterval(() => { // "이 구간 재생"이 끝나면 멈춤
-  if (add?.player && add.loopEnd != null && add.player.getCurrentTime() >= add.loopEnd) { add.player.pauseVideo(); add.loopEnd = null; }
-}, 250);
 addForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!add) return loadVideo();
   const payload = { url: `https://www.youtube.com/watch?v=${add.vid}`, video_id: add.vid };
   if (add.mode === "mine") payload.segments = add.pickers.map((p) => p.value()).sort((x, y) => x.start - y.start);
-  if (await queueBuild(payload)) resetAdd();
+  if (await queueBuild(payload)) closeAdd();
 });
 
+/* ── 화면 뼈대 ── */
+const recBtn = h("button", { class: "pill", type: "button", onclick: requestRecs }, icon("spark"), "추천 받기");
+const linkBtn = h("button", { class: "pill", type: "button", onclick: () => (addForm.hidden ? openAdd() : closeAdd()) }, icon("link"), "링크로 만들기");
+
 main.append(
-  h("header", { class: "top" },
-    h("div", { class: "top-row" }, h("div", {}, h("div", { class: "eyebrow" }, dayName), h("h1", {}, "Speaking"))),
-    devicesEl),
-  h("section", {}, h("h2", {}, recTitle, h("button", { class: "pill", onclick: requestRecs }, "추천 받기")),
-    h("div", { class: "small muted" }, "[추천 받기]를 누르면 영상 3개를 찾아 와요. 미리 보고 고르면 레슨을 만들어요 (5~15분)."),
+  h("header", { class: "top" }, h("h1", {}, "Speaking"), h("div", { class: "date" }, dayName)),
+  h("section", {}, h("div", { class: "sec-head" }, h("h2", {}, "학습 중", activeCount)), activeEl),
+  jobsSec,
+  h("section", {},
+    h("h2", {}, "새 레슨"),
+    statusEl,
+    h("div", { class: "makers" }, recBtn, linkBtn),
+    addForm,
     recsEl),
-  h("section", {}, h("h2", {}, "작업"), jobsEl),
-  h("section", {}, h("h2", {}, "링크로 레슨 만들기"), addForm),
-  h("section", {}, h("h2", {}, "내 레슨"), lessonsEl),
-  h("footer", {}, h("span", {}, session.user.email), h("button", { class: "pill", onclick: async () => { await sb.auth.signOut(); location.reload(); } }, "로그아웃")));
+  doneBox,
+  h("footer", {}, h("span", {}, session.user.email),
+    h("button", { class: "link-btn", onclick: async () => { await sb.auth.signOut(); location.reload(); } }, "로그아웃")));
+
+/* ── 레슨 목록 ── */
+function lessonItem(l) {
+  const done = !!l.meta?.done_at;
+  const isNew = !done && Date.now() - new Date(l.created_at) < 24 * 3600e3;
+  const sub = [l.meta?.show, l.meta?.level, done ? `${l.meta.done_at.slice(5, 10).replace("-", "/")} 완료` : null].filter(Boolean).join(" · ");
+  const row = h("div", { class: "item" + (done ? " done" : "") },
+    h("button", { class: "check", type: "button", "aria-label": done ? "학습 중으로 되돌리기" : "학습 완료로 표시", "aria-pressed": String(done),
+      onclick: () => toggleDone(l, row) }, icon(done ? "done" : "circle")),
+    h("a", { class: "body", href: `lesson.html?id=${encodeURIComponent(l.id)}` },
+      h("b", {}, l.title, isNew ? h("span", { class: "new" }, "NEW") : null), h("span", {}, sub || " ")),
+    h("button", { class: "icon-btn", type: "button", "aria-label": "레슨 메뉴", onclick: () => lessonMenu(l) }, icon("more")));
+  return row;
+}
+function renderLessons() {
+  const active = lessons.filter((l) => !l.meta?.done_at);
+  const done = lessons.filter((l) => l.meta?.done_at).sort((a, b) => b.meta.done_at.localeCompare(a.meta.done_at));
+  activeCount.textContent = active.length ? String(active.length) : "";
+  activeEl.replaceChildren(active.length
+    ? h("div", { class: "list" }, active.map(lessonItem))
+    : h("div", { class: "empty" }, lessons.length ? "모두 끝냈어요! 아래에서 새 레슨을 만들어 보세요." : "아직 레슨이 없어요. 아래 [추천 받기]나 [링크로 만들기]로 시작해요."));
+  doneBox.hidden = !done.length;
+  const wasOpen = doneBox.open;
+  doneBox.replaceChildren(
+    h("summary", {}, h("h2", {}, "학습 완료", h("span", { class: "count" }, String(done.length))), icon("chevron")),
+    h("div", { class: "list" }, done.map(lessonItem)));
+  doneBox.open = wasOpen;
+}
+async function toggleDone(l, row) {
+  const done = !l.meta?.done_at;
+  try {
+    l.meta = await ES.setLessonDone(l.id, l.meta, done);
+  } catch (e) { return toast("저장하지 못했어요: " + e.message); }
+  row.classList.add("leaving");
+  setTimeout(renderLessons, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
+  toast(done ? "학습 완료로 옮겼어요" : "학습 중으로 되돌렸어요", { label: "되돌리기", fn: async () => {
+    try { l.meta = await ES.setLessonDone(l.id, l.meta, !done); renderLessons(); } catch (e) { toast("되돌리지 못했어요: " + e.message); }
+  } });
+}
+function lessonMenu(l) {
+  const done = !!l.meta?.done_at;
+  const del = h("button", { class: "pill danger wide", type: "button" }, icon("trash"), "레슨 삭제");
+  let armed = false;
+  del.addEventListener("click", async () => {
+    if (!armed) { armed = true; del.classList.add("solid"); del.replaceChildren(icon("trash"), "한 번 더 누르면 삭제돼요"); return; }
+    del.disabled = true;
+    try {
+      await ES.deleteLesson(l.id);
+      lessons = lessons.filter((x) => x !== l);
+      ES.closeSheet(); renderLessons(); toast("삭제했어요");
+    } catch (e) { del.disabled = false; toast("삭제하지 못했어요: " + e.message); }
+  });
+  ES.openSheet([
+    h("div", { class: "kind" }, done ? "학습 완료" : "학습 중"),
+    h("h3", { style: "font-size:21px" }, l.title),
+    h("a", { class: "pill primary wide", href: `lesson.html?id=${encodeURIComponent(l.id)}` }, "열기"),
+    h("button", { class: "pill wide", type: "button", onclick: () => { ES.closeSheet(); const row = [...document.querySelectorAll(".item")].find((r) => r.querySelector(`a[href="lesson.html?id=${encodeURIComponent(l.id)}"]`)); toggleDone(l, row || h("div")); } },
+      icon(done ? "restart" : "check"), done ? "학습 중으로 되돌리기" : "학습 완료로 표시"),
+    del,
+    h("div", { class: "small muted" }, "삭제하면 이 레슨의 ★ 표시도 같이 지워져요. 되돌릴 수 없어요."),
+    h("button", { class: "link-btn", type: "button", onclick: ES.closeSheet }, "취소"),
+  ]);
+}
 
 /* ── 데이터 ── */
 const onlineDevices = () => devices.filter((d) => Date.now() - new Date(d.last_seen) < 120e3);
@@ -183,65 +279,57 @@ const onlineDevices = () => devices.filter((d) => Date.now() - new Date(d.last_s
 async function loadDevices() {
   const { data } = await sb.from("devices").select("*").order("name");
   devices = data || [];
-  const on = new Set(onlineDevices().map((d) => d.name));
-  devicesEl.replaceChildren(...(devices.length ? devices.map((d) =>
-    h("span", { class: "dev" + (on.has(d.name) ? " on" : "") + (on.has(d.name) && d.current_job ? " busy" : ""), title: d.platform || "" },
-      h("span", { class: "dot" }), d.name, " · ", on.has(d.name) ? (d.current_job ? "작업 중" : "대기 중") : ES.ago(d.last_seen)))
-    : [h("span", { class: "dev" }, h("span", { class: "dot" }), "아직 연결된 기기가 없어요")]));
+  const on = onlineDevices();
+  if (!devices.length) statusEl.replaceChildren(h("span", { class: "dot" }), "연결된 기기가 없어요. 집 PC나 맥북에 에이전트를 설치해 주세요.");
+  else if (!on.length) statusEl.replaceChildren(h("span", { class: "dot" }), `켜진 기기가 없어요 (${devices.map((d) => `${d.name} ${ES.ago(d.last_seen)}`).join(", ")}). 요청은 기기가 켜지면 시작돼요.`);
+  else statusEl.replaceChildren(h("span", { class: "dot " + (on.some((d) => d.current_job) ? "busy" : "on") }),
+    on.map((d) => `${d.name} ${d.current_job ? "작업 중" : "켜짐"}`).join(", "));
 }
 
 async function loadLessons() {
-  const { data } = await sb.from("lessons").select("id,title,meta,created_at").order("created_at", { ascending: false }).limit(100);
+  const { data } = await sb.from("lessons").select("id,title,meta,created_at").order("created_at", { ascending: false }).limit(200);
   lessons = data || [];
-  lessonsEl.replaceChildren(...(lessons.length ? lessons.map((l) => h("a", { class: "lesson", href: `lesson.html?id=${encodeURIComponent(l.id)}` },
-    h("small", {}, [l.created_at.slice(0, 10), l.meta?.category, l.meta?.level, l.meta?.accent].filter(Boolean).join(" · ")),
-    h("b", {}, l.title), h("span", { class: "small muted" }, l.meta?.show || "")))
-    : [h("div", { class: "empty" }, "아직 레슨이 없어요. 추천에서 [학습]을 누르거나 영상을 직접 추가해 보세요.")]));
+  renderLessons();
 }
 
 let openPreview = null; // 새로고침해도 보던 미리 보기는 유지
 async function loadRecs() {
   const { data } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(12);
-  recTitle.textContent = `추천 후보${data?.length ? ` ${data.length}개` : ""}`;
-  if (!data?.length) {
-    const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
-    recsEl.replaceChildren(h("div", { class: "empty" },
-      finding ? (onlineDevices().length ? "후보를 찾고 있어요. 몇 분 걸려요." : "요청했어요. 집 PC나 맥북이 켜지면 찾기 시작해요.")
-        : "추천 후보가 없어요. 버튼을 누르면 Claude가 영상 3개를 찾아 와요.",
-      finding ? null : h("button", { class: "pill primary", onclick: requestRecs }, "추천 받기")));
-    return;
-  }
+  const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
+  recBtn.disabled = finding || null;
+  recBtn.replaceChildren(icon("spark"), finding ? "찾는 중…" : data?.length ? "더 받기" : "추천 받기");
+  if (!data?.length) { recsEl.replaceChildren(); loadRecs.lastKey = ""; return; }
   const recKey = data.map((r) => r.id).join(",") + "|" + lessons.length;
-  if (openPreview != null && recKey === loadRecs.lastKey) return; // 미리 보기 재생 중엔 같은 목록을 다시 그리지 않음
+  if (recKey === loadRecs.lastKey) return; // 같은 목록이면 다시 그리지 않음 (미리 보기 유지)
   loadRecs.lastKey = recKey;
   const have = new Set(lessons.map((l) => l.id));
-  recsEl.replaceChildren(...data.map((r) => {
+  recsEl.replaceChildren(h("div", { class: "small muted" }, `추천 후보 ${data.length}개 · 미리 보고 마음에 들면 [이걸로 학습]`), ...data.map((r) => {
     const ready = have.has(r.video_id);
     const box = h("div", { class: "preview", hidden: openPreview !== r.id });
-    const showPreview = () => {
+    const pv = h("button", { class: "pill", type: "button" });
+    const paintPv = () => pv.replaceChildren(box.hidden ? icon("play") : icon("x"), box.hidden ? "미리 보기" : "닫기");
+    pv.addEventListener("click", () => {
       if (!box.firstChild) box.append(h("iframe", {
         src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`,
         title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, loading: "lazy" }));
-      box.hidden = !box.hidden; openPreview = box.hidden ? null : r.id;
-      pv.textContent = box.hidden ? "▶ 미리 보기" : "미리 보기 닫기";
-    };
-    const pv = h("button", { class: "pill", onclick: showPreview }, openPreview === r.id ? "미리 보기 닫기" : "▶ 미리 보기");
-    if (openPreview === r.id) { box.hidden = true; showPreview(); }
+      box.hidden = !box.hidden; openPreview = box.hidden ? null : r.id; paintPv();
+    });
+    if (openPreview === r.id) box.append(h("iframe", { src: `https://www.youtube-nocookie.com/embed/${r.video_id}?start=${r.seg_start}&end=${r.seg_end}&playsinline=1&rel=0`, title: r.title, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true }));
+    paintPv();
     return h("article", { class: "rec" },
-      h("div", { class: "meta" }, h("span", { class: "cat" }, r.category || ""), r.level, r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"),
-      h("h3", {}, r.title), h("div", { class: "show" }, r.show || ""),
-      h("p", { class: "reason" }, r.reason || ""),
-      h("dl", {},
-        h("dt", {}, "구간"), h("dd", {}, `${fmt(r.seg_start)}–${fmt(r.seg_end)} (${Math.round((r.seg_end - r.seg_start) / 60)}분)`),
-        r.preview ? [h("dt", {}, "미리 볼 표현"), h("dd", {}, r.preview)] : null,
-        r.mission ? [h("dt", {}, "말하기 미션"), h("dd", {}, r.mission)] : null),
+      h("div", { class: "meta" }, h("b", {}, r.category || ""), [r.level, r.accent, r.subs === "manual" ? "사람 자막" : "자동 자막"].filter(Boolean).map((x) => " · " + x).join("")),
+      h("h3", {}, r.title), r.show ? h("div", { class: "show" }, r.show) : null,
+      r.reason ? h("p", { class: "reason" }, r.reason) : null,
+      h("div", { class: "facts" },
+        h("div", {}, "구간 ", h("b", { class: "mono" }, `${fmt(r.seg_start)}–${fmt(r.seg_end)}`), ` · ${Math.round((r.seg_end - r.seg_start) / 60)}분`),
+        r.preview ? h("div", {}, "나올 표현 ", h("b", {}, r.preview)) : null),
       box,
       h("div", { class: "acts" },
-        pv,
         ready
           ? h("a", { class: "pill primary", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
-          : h("button", { class: "pill primary", onclick: () => choose(r) }, "이걸로 학습"),
-        h("button", { class: "pill", onclick: async () => {
+          : h("button", { class: "pill primary", type: "button", onclick: () => choose(r) }, "이걸로 학습"),
+        pv,
+        h("button", { class: "link-btn", type: "button", onclick: async () => {
           await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id);
           if (openPreview === r.id) openPreview = null;
           toast("뺐어요. 비슷한 영상은 덜 추천할게요."); refresh();
@@ -253,28 +341,32 @@ async function choose(r) {
   if (ok) { await sb.from("recommendations").update({ status: "chosen" }).eq("id", r.id); if (openPreview === r.id) openPreview = null; refresh(); }
 }
 
-const KIND = { build_lesson: "레슨 만들기", recommend: "추천 후보 찾기" };
+const KIND = { build_lesson: "레슨 만드는 중", recommend: "추천 찾는 중" };
 async function loadJobs() {
   const since = new Date(Date.now() - 36 * 3600e3).toISOString();
-  const { data } = await sb.from("jobs").select("*").or(`status.in.(queued,running),created_at.gte.${since}`).order("created_at", { ascending: false }).limit(15);
-  jobs = data || [];
+  const { data } = await sb.from("jobs").select("*").or(`status.in.(queued,running),and(status.eq.error,created_at.gte.${since})`).order("created_at", { ascending: false }).limit(10);
+  jobs = (data || []).filter((j) => ["queued", "running", "error"].includes(j.status));
+  // 끝난 작업은 목록에 레슨으로 나타나므로 여기선 진행 중과 실패만
+  jobsSec.hidden = !jobs.length;
   const anyOn = onlineDevices().length > 0;
-  if (!jobs.length) { jobsEl.replaceChildren(h("div", { class: "small muted" }, "최근 작업이 없어요.")); return; }
   jobsEl.replaceChildren(...jobs.map((j) => {
     const p = j.payload || {};
-    const label = j.kind === "recommend" ? `${p.need || 3}개${p.auto ? " (자동)" : ""}` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
-    let sub = "";
-    if (j.status === "queued") sub = anyOn ? "곧 시작해요" : "켜진 기기가 없어요. 집 PC나 맥북을 켜면 시작돼요.";
-    else if (j.status === "running") sub = `${j.device} · ${j.progress || "처리 중"}`;
-    else if (j.status === "error") sub = j.error || "실패";
-    else if (j.status === "done") sub = `${j.device || ""} · ${ES.ago(j.finished_at)}`;
-    const badge = { queued: "대기", running: "진행 중", done: "완료", error: "오류", cancelled: "취소" }[j.status];
-    let act = null;
-    if (j.status === "done" && j.kind === "build_lesson" && j.result?.lesson_id) act = h("a", { class: "pill primary", href: `lesson.html?id=${j.result.lesson_id}` }, "열기");
-    else if (j.status === "error") act = h("button", { class: "pill", onclick: () => retry(j) }, "다시 시도");
-    else if (j.status === "queued") act = h("button", { class: "pill", onclick: async () => { await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id).eq("status", "queued"); refresh(); } }, "취소");
-    return h("div", { class: "job" }, h("span", { class: "badge " + j.status }, badge),
-      h("div", { class: "what" }, `${KIND[j.kind] || j.kind}: ${label}`, h("small", {}, sub)), act);
+    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : (lessons.find((l) => l.id === p.video_id)?.title || p.video_id || p.url);
+    let sub = "", act = null;
+    if (j.status === "queued") {
+      sub = anyOn ? "곧 시작해요" : "켜진 기기를 기다리는 중";
+      act = h("button", { class: "link-btn", type: "button", onclick: async () => { await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id).eq("status", "queued"); refresh(); } }, "취소");
+    } else if (j.status === "running") {
+      sub = `${j.device} · ${j.progress || "처리 중"}`;
+    } else if (j.status === "error") {
+      sub = "실패: " + (j.error || "알 수 없는 오류");
+      act = [h("button", { class: "pill", type: "button", onclick: () => retry(j) }, "다시 시도"),
+        h("button", { class: "icon-btn", type: "button", "aria-label": "닫기", onclick: async () => { await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id); refresh(); } }, icon("x"))];
+    }
+    return h("div", { class: "job " + j.status },
+      h("div", { class: "what" }, j.status === "error" ? (j.kind === "recommend" ? "추천 찾기" : "레슨 만들기") + ": " + what : `${KIND[j.kind] || j.kind}: ${what}`),
+      h("div", { class: "sub" }, j.status !== "error" ? h("span", { class: "pulse" }) : null, sub),
+      act ? h("div", { class: "act" }, act) : null);
   }));
 }
 
@@ -296,12 +388,15 @@ async function requestRecs() {
 async function retry(j) {
   const { auto, ...payload } = j.payload || {};
   const { error } = await sb.from("jobs").insert({ kind: j.kind, payload });
-  if (error) toast("요청 실패: " + error.message); else refresh();
+  if (error) return toast("요청 실패: " + error.message);
+  await sb.from("jobs").update({ status: "cancelled" }).eq("id", j.id);
+  refresh();
 }
 
 async function refresh() {
   await Promise.all([loadDevices(), loadLessons()]);
-  await Promise.all([loadRecs(), loadJobs()]);
+  await loadJobs();
+  await loadRecs();
   clearTimeout(refresh._t);
   const busy = jobs.some((j) => ["queued", "running"].includes(j.status));
   refresh._t = setTimeout(refresh, busy ? 8000 : 60000);

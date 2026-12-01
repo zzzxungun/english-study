@@ -18,7 +18,6 @@
 - 후보끼리 채널·주제가 겹치지 않게. 억양 표시(🇺🇸/🇬🇧/기타)
 - `reason`: 왜 이 구간인지 한국어 1문장 (면접 질문과 연결)
 - `preview`: 구간에 나올 만한 표현 3개, 쉼표로
-- `mission`: 이 구간을 보고 1분 동안 답할 영어 면접 질문
 
 ## 채널 예시 (여기에 없어도 됨)
 Tech: Lenny's Podcast, Big Technology Podcast, Lex Fridman, Decoder, Hard Fork, Acquired
