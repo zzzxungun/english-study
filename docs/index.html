@@ -67,13 +67,17 @@ details.done-box > .list { margin-top: 8px; }
 .rec { display: grid; gap: 10px; padding: 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
 .rec .meta { font-size: 13px; color: var(--muted); }
 .rec .meta b { color: var(--accent); font-weight: 700; }
-.rec h3 { font: 700 18px/1.35 var(--f-body); margin: 0; letter-spacing: -.01em; }
+.rec h3 { font: 700 18px/1.35 var(--f-body); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+.rec .acts .pill.go { flex: 1; color: var(--accent); border-color: var(--accent); }
+.resume-btn { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 14px 18px; min-height: 64px; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.resume-btn b { font-size: 17px; display: flex; align-items: center; gap: 6px; }
+.resume-btn span { font-size: 14px; opacity: .9; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.load-err { padding: 16px; border-radius: var(--r); border: 1px solid var(--danger); background: var(--danger-soft); display: grid; gap: 10px; justify-items: start; font-size: 15px; }
 .rec .show { font-size: 14px; color: var(--muted); margin-top: -6px; }
 .rec .reason { margin: 0; font-size: 15px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rec .facts { font-size: 14px; color: var(--muted); }
 .rec .expr { font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .rec .facts b { color: var(--ink); font-weight: 600; }
-.rec .acts .pill.primary { flex: 1; }
 .rec .acts .link-btn { margin-left: auto; padding-inline: 8px; }
 .preview { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
 .preview iframe, .preview > div { width: 100%; height: 100%; border: 0; display: block; }
@@ -106,6 +110,8 @@ const main = h("main", { class: "wrap" });
 app.replaceChildren(main);
 const activeEl = h("div", {});
 const activeCount = h("span", { class: "count" });
+const resumeEl = h("div", {});
+let loadFailed = false;
 const jobsSec = h("section", { hidden: true }, h("h2", {}, "진행 중"), h("div", { class: "jobs" }));
 const jobsEl = jobsSec.lastChild;
 const recsEl = h("div", { class: "cards" });
@@ -204,7 +210,7 @@ const linkBtn = h("button", { class: "pill", type: "button", onclick: () => (add
 main.append(
   h("header", { class: "top" }, h("div", {}, h("h1", {}, "Speaking"), h("div", { class: "date" }, dayName)),
     h("a", { class: "pill words", href: "words.html" }, icon("star", { fill: true }), "단어장")),
-  h("section", {}, h("div", { class: "sec-head" }, h("h2", {}, "학습 중", activeCount)), activeEl),
+  h("section", {}, h("div", { class: "sec-head" }, h("h2", {}, "학습 중", activeCount)), resumeEl, activeEl),
   jobsSec,
   h("section", {},
     h("h2", {}, "새 레슨"),
@@ -235,8 +241,20 @@ function lessonItem(l) {
     h("button", { class: "icon-btn", type: "button", "aria-label": "레슨 메뉴", onclick: () => lessonMenu(l) }, icon("more")));
   return row;
 }
+const posOf = (id) => { try { return JSON.parse(localStorage.getItem("es-pos:" + id) || "null"); } catch (e) { return null; } };
 function renderLessons() {
   const active = lessons.filter((l) => !l.meta?.done_at);
+  // 하루의 주 버튼: 가장 최근에 듣던 레슨 이어서 하기 (이 기기 기록)
+  const last = active.map((l) => ({ l, p: posOf(l.id) })).filter((x) => x.p).sort((a, b) => b.p.at - a.p.at)[0];
+  resumeEl.replaceChildren(last ? h("a", { class: "resume-btn", href: `lesson.html?id=${encodeURIComponent(last.l.id)}&t=${Math.floor(last.p.t)}#${last.p.seg}` },
+    h("b", {}, icon("play", { fill: true, size: 18 }), "이어서 하기"),
+    h("span", {}, `${last.l.title} · 구간 ${last.p.n} · ${fmt(last.p.t)}`)) : "");
+  if (loadFailed && !lessons.length) {
+    activeEl.replaceChildren(h("div", { class: "load-err", role: "alert" }, "레슨 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",
+      h("button", { class: "pill", type: "button", onclick: () => refresh() }, "다시 시도")));
+    doneBox.hidden = true; activeCount.textContent = "";
+    return;
+  }
   const done = lessons.filter((l) => l.meta?.done_at).sort((a, b) => b.meta.done_at.localeCompare(a.meta.done_at));
   activeCount.textContent = active.length ? String(active.length) : "";
   activeEl.replaceChildren(active.length
@@ -289,7 +307,8 @@ function lessonMenu(l) {
 const onlineDevices = () => devices.filter((d) => Date.now() - new Date(d.last_seen) < 120e3);
 
 async function loadDevices() {
-  const { data } = await sb.from("devices").select("*").order("name");
+  const { data, error } = await sb.from("devices").select("*").order("name");
+  if (error) { statusEl.replaceChildren(h("span", { class: "dot" }), "기기 상태를 불러오지 못했어요"); return; }
   devices = data || [];
   const on = onlineDevices();
   if (!devices.length) statusEl.replaceChildren(h("span", { class: "dot" }), "연결된 기기가 없어요. 집 PC나 맥북에 에이전트를 설치해 주세요.");
@@ -299,14 +318,25 @@ async function loadDevices() {
 }
 
 async function loadLessons() {
-  const { data } = await sb.from("lessons").select("id,title,meta,created_at").order("created_at", { ascending: false }).limit(200);
+  const { data, error } = await sb.from("lessons").select("id,title,meta,created_at").order("created_at", { ascending: false }).limit(200);
+  if (error) {
+    // 실패하면 "레슨이 없어요"가 아니라: 마지막으로 받은 목록 + 안내
+    loadFailed = true;
+    if (!lessons.length) try { lessons = JSON.parse(localStorage.getItem("es-lessons") || "[]"); } catch (e) { lessons = []; }
+    renderLessons();
+    if (lessons.length) toast("최신 목록을 불러오지 못했어요. 저장된 목록을 보여 줘요", { label: "다시 시도", fn: refresh });
+    return;
+  }
+  loadFailed = false;
   lessons = data || [];
+  try { localStorage.setItem("es-lessons", JSON.stringify(lessons)); } catch (e) { /* 무시 */ }
   renderLessons();
 }
 
 let openPreview = null; // 새로고침해도 보던 미리 보기는 유지
 async function loadRecs() {
-  const { data } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(12);
+  const { data, error } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(12);
+  if (error) return; // 지난 목록을 그대로 둔다
   const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
   recBtn.disabled = finding || null;
   recBtn.replaceChildren(icon("spark"), finding ? "찾는 중…" : data?.length ? "더 받기" : "추천 받기");
@@ -338,13 +368,17 @@ async function loadRecs() {
       box, expr,
       h("div", { class: "acts" },
         ready
-          ? h("a", { class: "pill primary", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
-          : h("button", { class: "pill primary", type: "button", onclick: () => choose(r) }, "이걸로 학습"),
+          ? h("a", { class: "pill go", href: `lesson.html?id=${r.video_id}` }, "학습 페이지 열기")
+          : h("button", { class: "pill go", type: "button", onclick: () => choose(r) }, "이걸로 학습"),
         pv,
         h("button", { class: "link-btn", type: "button", onclick: async () => {
-          await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id);
+          const { error } = await sb.from("recommendations").update({ status: "skipped" }).eq("id", r.id);
+          if (error) return toast("빼지 못했어요: " + ES.errText(error));
           if (openPreview === r.id) openPreview = null;
-          toast("뺐어요. 비슷한 영상은 덜 추천할게요."); refresh();
+          refresh();
+          toast("뺐어요. 비슷한 영상은 덜 추천할게요.", { label: "되돌리기", fn: async () => {
+            await sb.from("recommendations").update({ status: "new" }).eq("id", r.id); loadRecs.lastKey = ""; refresh();
+          } });
         } }, "별로예요")));
   }));
 }
@@ -356,7 +390,8 @@ async function choose(r) {
 const KIND = { build_lesson: "레슨 만드는 중", recommend: "추천 찾는 중" };
 async function loadJobs() {
   const since = new Date(Date.now() - 36 * 3600e3).toISOString();
-  const { data } = await sb.from("jobs").select("*").or(`status.in.(queued,running),and(status.eq.error,created_at.gte.${since})`).order("created_at", { ascending: false }).limit(10);
+  const { data, error } = await sb.from("jobs").select("*").or(`status.in.(queued,running),and(status.eq.error,created_at.gte.${since})`).order("created_at", { ascending: false }).limit(10);
+  if (error) return; // 지난 상태를 그대로 둔다
   jobs = (data || []).filter((j) => ["queued", "running", "error"].includes(j.status));
   // 끝난 작업은 목록에 레슨으로 나타나므로 여기선 진행 중과 실패만
   jobsSec.hidden = !jobs.length;

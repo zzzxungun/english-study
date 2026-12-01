@@ -68,8 +68,12 @@ header.lesson h1 { font-size: 24px; }
 .who { font-size: 13px; font-weight: 700; color: var(--muted); padding: 8px 0 2px 46px; }
 .turn.guest .who { color: var(--accent); }
 .row { border-radius: 12px; scroll-margin-top: calc(var(--sticky-h) + 12px); scroll-margin-bottom: calc(var(--bar-h) + 24px); }
-.row-main { display: grid; grid-template-columns: 42px 1fr 44px; gap: 4px; align-items: start; padding: 6px 0 6px 4px; cursor: pointer; border-radius: 12px; }
-.row.now .row-main { background: var(--now); }
+.row-line { display: grid; grid-template-columns: 1fr 44px; align-items: start; border-radius: 12px; }
+.row-main { display: grid; grid-template-columns: 42px 1fr; gap: 4px; align-items: start; padding: 6px 0 6px 4px; cursor: pointer; border-radius: 12px; }
+.row.now .row-line { background: var(--now); }
+.next-seg { margin-top: 24px; display: grid; gap: 2px; justify-items: start; text-align: left; width: 100%; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--accent); background: var(--surface); color: var(--ink); cursor: pointer; }
+.next-seg small { color: var(--accent); font-weight: 700; font-size: 13px; }
+.next-seg b { font-size: 16px; }
 .row.active { background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .06); }
 .t { font: 12px/2.2 var(--f-mono); color: var(--muted); }
 .tx { min-width: 0; font-size: 17px; line-height: 1.6; word-break: normal; }
@@ -79,17 +83,15 @@ header.lesson h1 { font-size: 24px; }
 .ex { border-bottom: 2px dotted var(--accent); cursor: pointer; }
 .mk { background: var(--mk-bg); color: var(--mk-ink); padding: 0 3px; border-radius: 4px; }
 .row.active .w { border-radius: 4px; cursor: pointer; }
-.row.active .w:focus-visible, .ex:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .row.active .w:active { background: var(--accent-soft); }
 .star-btn { width: 44px; height: 44px; margin-top: -6px; border: 0; background: none; cursor: pointer; color: var(--muted); border-radius: 10px; display: grid; place-items: center; }
 .star-btn:not(.on) .ic { opacity: .75; }
 .star-btn .ic { width: 20px; height: 20px; }
 .star-btn.on { color: var(--star); }
 .panel { display: grid; gap: 12px; padding: 4px 12px 14px; }
-.panel .acts { gap: 6px; }
+.panel .acts { gap: 5px; }
 .panel .acts .pill { min-height: 44px; padding: 0 11px; font-size: 14px; gap: 4px; }
-.panel-top { display: grid; grid-template-columns: 1fr 40px; gap: 6px; align-items: start; }
-.panel-top .icon-btn { width: 40px; height: 40px; }
+.panel-top { display: grid; grid-template-columns: 1fr 44px; gap: 4px; align-items: start; }
 .ko { margin: 0; font-size: 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .fix { margin: 0; font-size: 13px; color: var(--muted); }
 .pron { display: grid; gap: 6px; font-size: 15px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
@@ -134,8 +136,8 @@ header.lesson h1 { font-size: 24px; }
     <div class="bar-in">
       <a class="icon-btn" href="./" aria-label="홈으로" id="homeBtn"></a>
       <button class="now" id="playBtn" type="button" aria-label="재생"><span id="nowLabel">문장을 눌러 재생</span></button>
-      <button class="pill" id="rateBtn" aria-pressed="false" aria-label="재생 속도">1×</button>
-      <button class="pill" id="followBtn" aria-pressed="true" title="재생 중인 문장 따라가기">따라가기</button>
+      <button class="pill" id="rateBtn" aria-pressed="false" aria-label="재생 속도 1배">1×</button>
+      <button class="pill" id="followBtn" aria-pressed="true" aria-label="자동 스크롤: 재생 중인 문장 따라가기">따라가기</button>
       <button class="pill star-pill" id="starsBtn" aria-label="★ 모아보기"><span class="cnt" id="starCnt">0</span></button>
     </div>
   </nav>
@@ -235,11 +237,18 @@ function seek(t, play = true) {
   return true;
 }
 const curTime = () => (ready && typeof player.getCurrentTime === "function" ? player.getCurrentTime() : null);
+/* 구간 끝에서 멈추고 다음 구간을 권한다 (문장 반복은 그 문장 끝에서 멈춤) */
+let loopKind = null;
+function armSegEnd() { if (seg) { loopEnd = seg.end + 0.3; loopKind = "seg"; } }
+function segEnded() {
+  const ni = L.segments.indexOf(seg) + 1, nx = L.segments[ni];
+  toast(nx ? "구간 끝" : "마지막 구간 끝", nx ? { label: `다음: ${tabLabel(nx, ni)}`, fn: () => { selectSeg(ni, true); if (seek(L.segments[ni].start)) armSegEnd(); } } : undefined);
+}
 setInterval(() => {
   if (!ready || !seg || typeof player.getPlayerState !== "function") return;
   if (player.getPlayerState() !== 1) return;
   const ct = player.getCurrentTime();
-  if (loopEnd != null && ct >= loopEnd) { player.pauseVideo(); loopEnd = null; return; }
+  if (loopEnd != null && ct >= loopEnd) { player.pauseVideo(); const k = loopKind; loopEnd = null; loopKind = null; if (k === "seg") segEnded(); return; }
   let k = null;
   if (ct >= seg.start - 1 && ct <= seg.end + 3) seg.sentences.forEach((s, i) => { if (s.t <= ct + 0.15) k = i; });
   if (k !== nowKey) setNow(k);
@@ -303,12 +312,18 @@ function render() {
       h("div", { class: "meta" }, [L.show, L.category, ES.levelText(L.level), ES.accentText(L.accent), L.duration ? "영상 " + L.duration : null].filter(Boolean).join(" · ")),
       sum, more),
     h("nav", { class: "seg-tabs", role: "tablist", "aria-label": "구간", id: "tabs" }),
-    h("section", { id: "seg" }),
+    h("section", { id: "seg", role: "tabpanel", "aria-label": "선택한 구간" }),
     h("section", { id: "finish" }),
     h("p", { class: "note" }, `대본 출처: ${L.transcriptSource || "YouTube 자막"}. ★와 직접 추가한 구간은 내 계정에 저장돼요.`));
   renderTabs();
   renderSeg();
   renderFinish();
+  $("#tabs").addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+    e.preventDefault();
+    const n = L.segments.length, i = (L.segments.indexOf(seg) + d + n) % n;
+    selectSeg(i, false); $("#tabs").children[i].focus();
+  });
   // 요약이 3줄 안에 들어가면 "더 보기"는 필요 없음
   requestAnimationFrame(() => { if (sum && sum.scrollHeight <= sum.clientHeight + 2) more.hidden = true; });
 }
@@ -333,7 +348,7 @@ function renderFinish() {
 function renderTabs() {
   $("#tabs").replaceChildren(
     ...L.segments.map((s, i) => h("button", {
-      class: "seg-tab", role: "tab", "aria-selected": String(s === seg), onclick: () => selectSeg(i, true),
+      class: "seg-tab", role: "tab", "aria-selected": String(s === seg), "aria-controls": "seg", tabindex: s === seg ? "0" : "-1", onclick: () => selectSeg(i, true),
     }, h("b", {}, tabLabel(s, i)), h("small", {}, `${fmt(s.start)}–${fmt(s.end)}`))),
     h("button", { class: "seg-tab add", onclick: openAddSegment, "aria-label": "구간 직접 추가" }, icon("plus"), "구간"));
 }
@@ -346,7 +361,7 @@ function renderSeg() {
     h("h2", {}, seg.titleKo || `내 구간 ${fmt(seg.start)}–${fmt(seg.end)}`),
     seg.title ? h("div", { class: "en" }, seg.title) : null,
     h("div", { class: "range" }, h("span", {}, h("span", { class: "mono" }, `${fmt(seg.start)}–${fmt(seg.end)}`), ` · ${Math.floor(dur / 60)}분 ${dur % 60}초`),
-      h("button", { class: "pill primary", onclick: () => { activeKey = null; closeActive(); seek(seg.start); } }, icon("play", { fill: true, size: 16 }), "구간 재생")),
+      h("button", { class: "pill primary", onclick: () => { activeKey = null; closeActive(); if (seek(seg.start)) armSegEnd(); } }, icon("play", { fill: true, size: 16 }), "구간 재생")),
     seg.context ? h("p", { class: "context" }, seg.context) : null,
     seg.why ? h("div", { class: "why" }, h("b", {}, "면접 연결"), h("span", {}, seg.why)) : null,
     h("div", { class: "legend", "aria-label": "표시 안내" },
@@ -368,13 +383,14 @@ function renderSeg() {
     }
     const key = `${seg.id}:${i}`;
     turn.append(h("div", { class: "row" + (s.key ? " key" : ""), id: "r" + i, "data-i": i },
-      h("div", { class: "row-main", tabindex: "0" },
-        h("span", { class: "t" }, fmt(s.t), s.key ? h("span", { class: "key-tag" }, "핵심") : null),
-        h("span", { class: "tx" }, decorate(s.text, seg.expressions)),
-        h("button", { class: "star-btn" + (stars.s[key] ? " on" : ""), "aria-label": "문장 ★ 저장", "aria-pressed": String(!!stars.s[key]) }, icon("star", { fill: !!stars.s[key] })))));
+      h("div", { class: "row-line" },
+        h("div", { class: "row-main", role: "button", tabindex: "0" },
+          h("span", { class: "t" }, h("span", { class: "sr-only" }, "재생 "), fmt(s.t), s.key ? h("span", { class: "key-tag" }, "핵심") : null),
+          h("span", { class: "tx" }, decorate(s.text, seg.expressions))),
+        h("button", { class: "star-btn" + (stars.s[key] ? " on" : ""), "aria-label": `${fmt(s.t)} 문장 ★ 저장`, "aria-pressed": String(!!stars.s[key]) }, icon("star", { fill: !!stars.s[key] })))));
   });
   script.addEventListener("click", onScriptClick);
-  script.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".w, .ex, .row-main")) { e.preventDefault(); e.target.click(); } });
+  script.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".row-main")) { e.preventDefault(); e.target.click(); } });
   box.append(script);
 
   if (seg.expressions?.length) {
@@ -383,6 +399,10 @@ function renderSeg() {
       h("button", { class: "ex-card" + (stars.w[e.phrase.toLowerCase()] ? " on" : ""), onclick: () => openExpr(ei) },
         h("span", { class: "kind" }, ES.kindText(e.kind)), h("b", {}, e.phrase), h("span", {}, e.ko)))));
   }
+
+  const ni = L.segments.indexOf(seg) + 1, nx = L.segments[ni];
+  if (nx) box.append(h("button", { class: "next-seg", type: "button", onclick: () => selectSeg(ni, true) },
+    h("small", {}, `다음 · ${tabLabel(nx, ni)}`), h("b", {}, nx.titleKo || `${fmt(nx.start)}–${fmt(nx.end)}`)));
 
   nowKey = null; activeKey = null;
 }
@@ -408,10 +428,9 @@ function onScriptClick(ev) {
   if (ex) return openExpr(+ex.dataset.ei, s);
   const w = ev.target.closest(".w");
   if (w && row.classList.contains("active")) return openWord(w.textContent, s);
-  if (activeKey === key) { seek(s.t); return; }
+  if (activeKey === key) { if (seek(s.t)) armSegEnd(); return; }
   openActive(row, i);
-  loopEnd = null;
-  seek(s.t);
+  if (seek(s.t)) armSegEnd();
 }
 function closeActive() {
   document.querySelectorAll(".row.active").forEach((r) => { r.classList.remove("active"); r.querySelector(".panel")?.remove(); });
@@ -421,7 +440,6 @@ function openActive(row, i) {
   const s = seg.sentences[i];
   activeKey = `${seg.id}:${i}`;
   row.classList.add("active");
-  row.querySelectorAll(".w, .ex").forEach((x) => x.setAttribute("tabindex", "0"));
   const next = seg.sentences[i + 1] ? seg.sentences[i + 1].t : seg.end;
   const koEl = s.ko ? h("p", { class: "ko", hidden: true }, s.ko) : null;
   const pronEl = s.pron ? h("div", { class: "pron", hidden: true },
@@ -430,7 +448,7 @@ function openActive(row, i) {
     s.pron.tone ? h("div", {}, "억양  " + s.pron.tone) : null,
     s.pron.tip ? h("div", { class: "tip" }, "팁 · " + s.pron.tip) : null) : null;
   const acts = h("div", { class: "acts" },
-    h("button", { class: "pill", onclick: () => { if (seek(s.t)) loopEnd = next + 0.1; } }, "반복"),
+    h("button", { class: "pill", onclick: () => { if (seek(s.t)) { loopEnd = next + 0.1; loopKind = "s"; } } }, "반복"),
     h("button", { class: "pill", onclick: () => speak(s.text, 0.85) }, "또박또박"),
     koEl ? h("button", { class: "pill", "aria-pressed": "false", onclick: (e) => { koEl.hidden = !koEl.hidden; e.currentTarget.setAttribute("aria-pressed", String(!koEl.hidden)); } }, "해석") : null,
     pronEl ? h("button", { class: "pill", "aria-pressed": "false", onclick: (e) => { pronEl.hidden = !pronEl.hidden; e.currentTarget.setAttribute("aria-pressed", String(!pronEl.hidden)); } }, "발음 팁") : null);
@@ -451,7 +469,7 @@ async function toggleSentenceStar(i, row) {
 }
 function setRate(r) {
   rate = r; if (ready) player.setPlaybackRate(r);
-  $("#rateBtn").setAttribute("aria-pressed", String(r !== 1)); $("#rateBtn").textContent = r === 1 ? "1×" : "0.75×";
+  $("#rateBtn").setAttribute("aria-pressed", String(r !== 1)); $("#rateBtn").textContent = r === 1 ? "1×" : "0.75×"; $("#rateBtn").setAttribute("aria-label", r === 1 ? "재생 속도 1배" : "재생 속도 0.75배");
   toast(r === 1 ? "보통 속도" : "0.75배속");
 }
 
@@ -461,7 +479,7 @@ const closeSheet = ES.closeSheet;
 
 function wordStarBtn(k, data) {
   const paint = () => { const on = !!stars.w[k]; b.replaceChildren(icon("star", { fill: on, size: 16 }), on ? "단어장에 저장됨" : "단어장에 저장"); b.setAttribute("aria-pressed", String(on)); };
-  const b = h("button", { class: "pill", style: "color:var(--star);border-color:var(--star)", disabled: !data || null });
+  const b = h("button", { class: "pill wide star-save", type: "button", disabled: !data || null });
   paint();
   b.addEventListener("click", async () => {
     await setStar("w", k, stars.w[k] ? null : { ...data, added: ES.todayKST() });
@@ -478,8 +496,8 @@ function openExpr(ei, fromSentence) {
     h("h3", {}, e.phrase),
     h("div", { class: "acts" },
       h("button", { class: "pill", onclick: () => speak(e.phrase, 0.8) }, icon("sound", { size: 16 }), "듣기"),
-      h("button", { class: "pill", onclick: () => { closeSheet(); seek(e.t); } }, icon("play", { fill: true, size: 14 }), `${fmt(e.t)} 영상에서`),
-      wordStarBtn(k, { phrase: e.phrase, kind: e.kind, ko: e.ko, en: e.en, syn: (e.syn || []).join(", "), ex: e.ex, t: e.t, seg: seg.id, ctx: ctx ? ctx.text : "" })),
+      h("button", { class: "pill", onclick: () => { closeSheet(); if (seek(e.t)) armSegEnd(); } }, icon("play", { fill: true, size: 14 }), `${fmt(e.t)} 영상에서`)),
+    wordStarBtn(k, { phrase: e.phrase, kind: e.kind, ko: e.ko, en: e.en, syn: (e.syn || []).join(", "), ex: e.ex, t: e.t, seg: seg.id, ctx: ctx ? ctx.text : "" }),
     h("dl", {},
       h("dt", {}, "한글 뜻"), h("dd", {}, e.ko),
       h("dt", {}, "영어 뜻"), h("dd", {}, e.en),
@@ -492,13 +510,13 @@ async function openWord(raw, s) {
   const word = raw.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "");
   if (!word) return;
   const body = h("div", { class: "loading" }, "뜻을 찾는 중…");
-  const starSlot = h("span", {}, wordStarBtn(word.toLowerCase(), null));
+  const starSlot = h("div", { style: "display:grid" }, wordStarBtn(word.toLowerCase(), null));
   const sheetToken = {};
   openWord.current = sheetToken;
   openSheet(
     h("div", { class: "kind" }, "단어"),
     h("h3", {}, word),
-    h("div", { class: "acts" }, h("button", { class: "pill", onclick: () => speak(word, 0.8) }, icon("sound", { size: 16 }), "듣기"), starSlot),
+    h("div", { class: "acts" }, h("button", { class: "pill", onclick: () => speak(word, 0.8) }, icon("sound", { size: 16 }), "듣기")), starSlot,
     body,
     h("div", { class: "ctx" }, "영상 속 문장: " + s.text));
   try {
@@ -648,7 +666,7 @@ $("#playBtn").addEventListener("click", () => {
   if (!ready) return toast("플레이어 준비 중이에요");
   if (player.getPlayerState() === 1) { player.pauseVideo(); return; }
   if (nowKey == null && seg && (player.getCurrentTime() < seg.start - 1 || player.getCurrentTime() > seg.end + 3)) player.seekTo(seg.start, true);
-  loopEnd = null; player.playVideo();
+  armSegEnd(); player.playVideo();
 });
 $("#starsBtn").prepend(icon("star", { fill: true }));
 $("#rateBtn").addEventListener("click", () => setRate(rate === 1 ? 0.75 : 1));

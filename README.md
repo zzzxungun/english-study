@@ -240,6 +240,7 @@ Supabase (무료 플랜)
 
 ## 8. 결정 사항
 
+- 2026-12-01 impeccable 검토 2회 (25 → 29/40) 후 수정. 로그인은 메일 링크만 (코드 입력 없음)
 - 2026-12-01 UI 정리 (impeccable 기준 검토): 서체 Pretendard 하나 + 시간만 고정폭, 이모지 아이콘 → SVG, 학습 페이지 조작 바를 아래(엄지 영역)로, 터치 영역 44px, 말하기 미션 제거, 레슨 완료/삭제 추가
 - 서비스 출시는 하지 않음 → 개인 학습용
 - 구성: **GitHub Pages(화면) + Supabase(로그인·DB·Edge Function) + 기기 에이전트(Claude Code) + Notion**

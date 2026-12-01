@@ -365,38 +365,61 @@
     return data.session;
   };
 
+  /* 로그인: 이메일 → 로그인 링크 메일 → 링크를 누르면 이 페이지로 돌아와 로그인 (코드 입력 없음) */
   function renderLogin(mount) {
     let email = "";
     try { email = localStorage.getItem("es-email") || ""; } catch (e) { /* 저장소 없음 */ }
     const err = ES.h("div", { class: "err", role: "alert" });
-    const emailIn = ES.h("input", { id: "login-email", type: "email", autocomplete: "email", required: true, value: email, placeholder: "me@example.com" });
-    const codeIn = ES.h("input", { id: "login-code", inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]*", maxlength: "8", placeholder: "123456" });
-    const codeBox = ES.h("label", { class: "field", hidden: true }, "메일에 코드가 있으면 입력 (없으면 메일의 링크를 누르세요)", codeIn);
-    const btn = ES.h("button", { class: "pill primary wide", type: "submit" }, "로그인 메일 받기");
-    let sent = false;
-    const form = ES.h("form", {}, ES.h("label", { class: "field" }, "이메일", emailIn), codeBox, btn, err);
+    const emailIn = ES.h("input", { id: "login-email", type: "email", inputmode: "email", autocomplete: "email", required: true, value: email, placeholder: "me@example.com" });
+    const btn = ES.h("button", { class: "pill primary wide", type: "submit" }, "로그인 링크 받기");
+    const form = ES.h("form", {}, ES.h("label", { class: "field" }, "이메일", emailIn), btn, err);
+    const box = ES.h("div", { class: "login" });
+    const intro = [ES.h("h1", {}, "Speaking 로그인"),
+      ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 한 번 로그인하면 이 브라우저에서 계속 유지돼요.")];
+
+    async function send(em) {
+      const { error } = await ES.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href.split("#")[0] } });
+      if (error) throw error;
+    }
+    function sentView(em) {
+      let left = 60, timer = null;
+      const again = ES.h("button", { class: "pill wide", type: "button", disabled: true });
+      const err2 = ES.h("div", { class: "err", role: "alert" });
+      const tick = () => {
+        again.textContent = left > 0 ? `다시 보내기 (${left}초 뒤)` : "메일 다시 보내기";
+        again.disabled = left > 0 || null;
+        if (left-- <= 0) clearInterval(timer);
+      };
+      timer = setInterval(tick, 1000); tick();
+      again.addEventListener("click", async () => {
+        err2.textContent = ""; again.disabled = true;
+        try { await send(em); left = 60; clearInterval(timer); timer = setInterval(tick, 1000); tick(); ES.toast("다시 보냈어요"); }
+        catch (ex) { err2.textContent = /rate|seconds/i.test(ex.message) ? "잠시 후 다시 시도해 주세요 (메일은 1분에 한 번)" : `보내지 못했어요: ${ES.errText(ex)}`; again.disabled = false; }
+      });
+      box.replaceChildren(
+        ES.h("h1", {}, "메일을 확인해 주세요"),
+        ES.h("p", {}, ES.h("b", { style: "color:var(--ink)" }, em), " 으로 로그인 링크를 보냈어요."),
+        ES.h("ol", { class: "steps" },
+          ES.h("li", {}, "메일 앱에서 ‘Your sign-in link’ 메일을 열고"),
+          ES.h("li", {}, "‘Log In’ 링크를 누르면"),
+          ES.h("li", {}, "이 페이지가 열리면서 로그인돼요")),
+        ES.h("p", { class: "small" }, "메일이 안 보이면 스팸함도 확인해 주세요. 링크는 이 폰의 Safari에서 열어야 로그인이 유지돼요."),
+        again, err2,
+        ES.h("button", { class: "link-btn", type: "button", onclick: () => { clearInterval(timer); box.replaceChildren(...intro, form); emailIn.focus(); } }, "다른 이메일로"));
+    }
     form.addEventListener("submit", async (e) => {
-      e.preventDefault(); err.textContent = ""; btn.disabled = true;
+      e.preventDefault(); err.textContent = ""; btn.disabled = true; btn.textContent = "보내는 중…";
+      const em = emailIn.value.trim();
       try {
-        if (!sent) {
-          const em = emailIn.value.trim();
-          try { localStorage.setItem("es-email", em); } catch (e2) { /* 무시 */ }
-          const { error } = await ES.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href.split("#")[0] } });
-          if (error) throw error;
-          sent = true; codeBox.hidden = false; emailIn.readOnly = true; btn.textContent = "코드로 로그인";
-          ES.toast("메일을 보냈어요. 메일의 링크를 누르면 로그인돼요.");
-        } else {
-          const { error } = await ES.sb.auth.verifyOtp({ email: emailIn.value.trim(), token: codeIn.value.trim(), type: "email" });
-          if (error) throw error;
-          location.reload();
-        }
+        try { localStorage.setItem("es-email", em); } catch (e2) { /* 무시 */ }
+        await send(em);
+        sentView(em);
       } catch (ex) {
-        err.textContent = /signups not allowed|not found/i.test(ex.message) ? "등록되지 않은 이메일이에요." : `로그인 실패: ${ES.errText(ex)}`;
-      } finally { btn.disabled = false; }
+        err.textContent = /signups not allowed|not found|otp_disabled/i.test(ex.message) ? "등록되지 않은 이메일이에요."
+          : /rate|seconds/i.test(ex.message) ? "잠시 후 다시 시도해 주세요 (메일은 1분에 한 번)" : `보내지 못했어요: ${ES.errText(ex)}`;
+      } finally { btn.disabled = false; btn.textContent = "로그인 링크 받기"; }
     });
-    mount.replaceChildren(ES.h("div", { class: "login" },
-      ES.h("h1", {}, "Speaking 로그인"),
-      ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 메일의 링크를 누르면 이 페이지로 돌아와 로그인돼요. 한 번 로그인하면 그 브라우저에 계속 유지돼요."),
-      form));
+    box.replaceChildren(...intro, form);
+    mount.replaceChildren(box);
   }
 })();

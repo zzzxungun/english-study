@@ -33,7 +33,9 @@ body { overflow: hidden; overscroll-behavior: none; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
   box-shadow: 0 12px 32px rgb(20 28 36 / .10); display: grid; grid-template-rows: auto 1fr auto; padding: 18px 20px 16px; overflow: hidden; }
 .face.back { transform: rotateY(180deg); }
-.face .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -6px -8px 0 0; }
+.face .top { display: flex; align-items: center; min-height: 44px; margin-top: -6px; padding-right: 44px; }
+.card-hit { position: absolute; inset: 0; border-radius: 22px; }
+.card-say { position: absolute; top: 12px; right: 12px; z-index: 3; }
 .face .label { font-size: 13px; font-weight: 700; color: var(--accent); }
 .face .body { display: grid; align-content: center; gap: 14px; text-align: center; min-height: 0; overflow-y: auto; padding-block: 8px; }
 .face .big { font-size: 34px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -58,7 +60,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .cs-act .undo { padding: 0; color: var(--muted); }
 
 /* 끝 화면 */
-.done { align-self: stretch; justify-self: stretch; width: 100%; display: grid; align-content: start; gap: 16px; padding-top: 20px; overflow-y: auto; }
+.done { align-self: stretch; justify-self: stretch; width: 100%; display: flex; flex-direction: column; gap: 16px; padding-top: 20px; overflow-y: auto; }
 .done h1 { font-size: 28px; }
 .score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .score div { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
@@ -70,7 +72,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .miss div { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; }
 .miss div:first-child { border-top: 0; }
 .miss small { display: block; color: var(--muted); font-size: 14px; }
-.done-acts { display: grid; gap: 8px; padding-bottom: 8px; }
+.done-acts { display: grid; gap: 8px; padding-bottom: 4px; margin-top: auto; } /* 엄지 영역 */
 .msg { align-self: center; text-align: center; color: var(--muted); display: grid; gap: 14px; justify-items: center; }
 @media (prefers-reduced-motion: reduce) { .card-in, .card.fly, .bar > i { transition: none; } }
 </style>
@@ -100,6 +102,7 @@ const rows = st.data || [];
 let name = "카드", picked = [];
 if (setId === "w") { name = "단어·표현 전체"; picked = rows.filter((r) => r.kind === "w"); }
 else if (setId === "s") { name = "문장 전체"; picked = rows.filter((r) => r.kind === "s"); }
+else if (setId === "miss") { name = "최근 모르겠어요"; picked = rows.filter((r) => r.data?.review?.ok === false).sort((a, b) => b.data.review.at.localeCompare(a.data.review.at)); }
 else if (setId.startsWith("l:")) {
   const lid = setId.slice(2);
   picked = rows.filter((r) => r.lesson_id === lid);
@@ -117,7 +120,7 @@ if (!picked.length) return message("이 세트에 카드가 없어요.");
 
 const toCard = (r) => {
   const d = r.data || {}, w = r.kind === "w";
-  return { id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? ES.kindText(d.kind) || "표현" : "문장",
+  return { r, id: rid(r), w, en: w ? d.phrase : d.text, ko: d.ko || "", def: w ? d.en || "" : "", kind: w ? ES.kindText(d.kind) || "표현" : "문장",
     ex: w ? d.ex || "" : "", ctx: w ? d.ctx || "" : "", pron: w ? "" : d.pron || "" };
 };
 const all = picked.map(toCard);
@@ -174,7 +177,6 @@ function paintTop() {
 }
 
 function face(side, c) {
-  const say = h("button", { class: "icon-btn", type: "button", "aria-label": "듣기", onclick: (e) => { e.stopPropagation(); ES.speak(c.en, c.w ? 0.8 : 0.85); } }, icon("sound"));
   const enSide = side === (frontKo ? "back" : "front");
   let body;
   if (enSide) {
@@ -195,7 +197,7 @@ function face(side, c) {
   }
   const isFront = side === "front";
   return h("div", { class: "face " + side },
-    h("div", { class: "top" }, h("span", { class: "label" }, isFront ? c.kind : "뜻"), enSide ? say : h("span")),
+    h("div", { class: "top" }, h("span", { class: "label" }, isFront ? c.kind : "뜻")),
     h("div", { class: "body" }, body),
     h("div", { class: "hint" }, isFront ? "눌러서 뒤집기" : "알면 → 오른쪽 · 모르면 ← 왼쪽"));
 }
@@ -206,12 +208,15 @@ function show() {
   const c = deck[i];
   flipped = false;
   const tintY = h("div", { class: "tint yes" }, "알아요"), tintN = h("div", { class: "tint no" }, "모르겠어요");
-  cardEl = h("div", { class: "card", role: "button", tabindex: "0", "aria-roledescription": "카드", "aria-describedby": "card-help" },
-    h("div", { class: "card-in" }, face("front", c), face("back", c)), tintY, tintN);
+  const hit = h("div", { class: "card-hit", role: "button", tabindex: "0", "aria-roledescription": "카드", "aria-describedby": "card-help" },
+    h("div", { class: "card-in" }, face("front", c), face("back", c)));
+  const say = h("button", { class: "icon-btn card-say", type: "button", "aria-label": "영어 듣기", onclick: (e) => { e.stopPropagation(); ES.speak(c.en, c.w ? 0.8 : 0.85); } }, icon("sound"));
+  cardEl = h("div", { class: "card" }, hit, say, tintY, tintN);
   cardEl.querySelector(".face.back").setAttribute("aria-hidden", "true");
   swipe(cardEl, tintY, tintN);
+  hit.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
   stage.replaceChildren(cardEl, h("span", { id: "card-help", class: "sr-only" }, "누르면 뒤집혀요. 오른쪽 화살표는 알아요, 왼쪽은 모르겠어요."));
-  cardEl.focus({ preventScroll: true });
+  hit.focus({ preventScroll: true });
 }
 function flip() {
   if (!cardEl) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped);
@@ -223,6 +228,7 @@ function answer(ok, dir) {
   if (i >= deck.length || !cardEl) return;
   const c = deck[i], el = cardEl;
   past.push({ i, id: c.id, ok });
+  saveReview(c, ok);
   (ok ? known : unknown).add(c.id); (ok ? unknown : known).delete(c.id);
   cardEl = null; i++;
   if (reduce) { show(); return; }
@@ -230,6 +236,14 @@ function answer(ok, dir) {
   el.classList.add("fly");
   el.style.transform = `translateX(${x}px) rotate(${ok ? 12 : -12}deg)`; el.style.opacity = "0";
   setTimeout(show, 200);
+}
+/* 카드마다 마지막 결과를 ★ 줄에 남긴다 → 단어장 "최근 모르겠어요" 세트, 목록의 '모름' 표시 */
+function saveReview(c, ok) {
+  const prev = c.r.data?.review || {};
+  const review = { ok, at: new Date().toISOString(), misses: (prev.misses || 0) + (ok ? 0 : 1), hits: (prev.hits || 0) + (ok ? 1 : 0) };
+  c.r.data = { ...(c.r.data || {}), review };
+  sb.from("stars").update({ data: c.r.data }).match({ lesson_id: c.r.lesson_id, kind: c.r.kind, key: c.r.key })
+    .then(({ error }) => { if (error && !saveReview.warned) { saveReview.warned = true; toast("결과를 저장하지 못했어요: " + ES.errText(error)); } });
 }
 function undo() {
   const last = past.pop(); if (!last) return;
@@ -260,7 +274,6 @@ function swipe(el, tY, tN) {
   };
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", () => { x0 = null; el.style.transform = ""; tY.style.opacity = tN.style.opacity = 0; });
-  el.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } });
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") answer(true);

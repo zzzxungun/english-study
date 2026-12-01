@@ -20,7 +20,7 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .tools { position: sticky; top: 0; z-index: 10; display: grid; gap: 10px; padding-block: 8px 10px; margin-inline: -16px; padding-inline: 16px; background: var(--bg); border-bottom: 1px solid transparent; }
 .tools.stuck { border-bottom-color: var(--line); }
 .seg-ctl { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 3px; border-radius: 12px; background: var(--surface-2); }
-.seg-ctl button { min-height: 40px; border: 0; border-radius: 10px; background: none; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg-ctl button { min-height: 44px; border: 0; border-radius: 10px; background: none; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .seg-ctl button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .filter { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .filter input { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 16px; width: 100%; min-width: 0; }
@@ -31,6 +31,7 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .wi:first-child { border-top: 0; }
 .wi-main { width: 100%; display: grid; grid-template-columns: 1fr 24px; gap: 4px 10px; align-items: center; text-align: left; padding: 14px 12px 14px 16px; border: 0; background: none; cursor: pointer; min-height: 64px; }
 .wi-main b { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.wi-main .miss { font-size: 12px; font-weight: 700; color: var(--warn); background: var(--star-soft); border-radius: 5px; padding: 0 5px; margin-left: 6px; vertical-align: 1px; }
 .wi-main .kind { font-size: 12px; font-weight: 700; color: var(--accent); margin-left: 6px; vertical-align: 1px; }
 .wi-main .mean { grid-column: 1; font-size: 15px; color: var(--ink-2); }
 .wi-main .ic { grid-row: 1 / span 2; grid-column: 2; color: var(--muted); transition: transform .2s; }
@@ -48,7 +49,7 @@ main.wrap { padding-block: calc(12px + env(safe-area-inset-top, 0px)) calc(40px 
 .wi-detail dd { margin: 0; min-width: 0; }
 .wi-detail .ctx { font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .wi-detail .src { font-size: 13px; color: var(--muted); }
-.wi-detail .acts .pill { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.wi-detail .acts .pill { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .wi-detail .acts .del { margin-left: auto; color: var(--muted); }
 .say { display: inline-flex; vertical-align: middle; width: 44px; height: 44px; margin: -10px 0; }
 
@@ -178,7 +179,8 @@ function item(r) {
     if (hide && !open && !revealed.has(k)) { revealed.add(k); el.classList.add("shown"); return; }
     openKey = open ? null : k; render();
   } },
-    h("div", {}, h("b", {}, isW ? d.phrase : d.text), isW && d.kind ? h("span", { class: "kind" }, ES.kindText(d.kind)) : null),
+    h("div", {}, h("b", {}, isW ? d.phrase : d.text), isW && d.kind ? h("span", { class: "kind" }, ES.kindText(d.kind)) : null,
+      d.review?.ok === false ? h("span", { class: "miss", title: "카드에서 마지막에 모르겠어요" }, "모름") : null),
     h("div", { class: "mean" }, d.ko || (isW ? "(뜻 없음)" : "(해석 없음)")),
     icon("chevron"));
   el.append(main);
@@ -247,11 +249,13 @@ const cardsUrl = (id, front, shuffle) => `cards.html?set=${encodeURIComponent(id
 
 function renderSets() {
   const nW = rows.filter((r) => r.kind === "w").length, nS = rows.length - nW;
+  const nMiss = rows.filter((r) => r.data?.review?.ok === false).length;
   const perLesson = {};
   rows.forEach((r) => { perLesson[r.lesson_id] = (perLesson[r.lesson_id] || 0) + 1; });
   const row = (name, n, onclick) => h("button", { class: "set-row", type: "button", onclick, disabled: !n || null },
     h("b", {}, name), h("span", { class: "n" }, `${n}장`), icon("chevron"));
   const auto = [
+    nMiss ? row("최근 모르겠어요", nMiss, () => startSheet({ id: "miss", name: "최근 모르겠어요", n: nMiss })) : null,
     nW ? row("단어·표현 전체", nW, () => startSheet({ id: "w", name: "단어·표현 전체", n: nW })) : null,
     nS ? row("문장 전체", nS, () => startSheet({ id: "s", name: "문장 전체", n: nS })) : null,
     ...Object.entries(perLesson).map(([lid, n]) => row(titles[lid] || lid, n, () => startSheet({ id: "l:" + lid, name: titles[lid] || lid, n }))),
