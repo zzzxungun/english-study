@@ -403,7 +403,13 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
             log("  후보 탈락(자막/중복/구간):", info.get("title"))
             return None
         past_ids.add(info["id"])
+        up = info.get("upload_date") or ""  # YYYYMMDD
+        try:
+            age = (dt.date.today() - dt.date(int(up[:4]), int(up[4:6]), int(up[6:8]))).days
+        except ValueError:
+            age = 9999
         return {
+            "_recent": age <= 365,
             "for_date": today, "video_id": info["id"], "url": f"https://www.youtube.com/watch?v={info['id']}",
             "title": c["title"] or info.get("title"), "show": c.get("show") or info.get("channel"),
             "category": c.get("category"), "level": c.get("level"), "accent": c.get("accent"),
@@ -411,26 +417,25 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
             "reason": c.get("reason"), "preview": c.get("preview"), "subs": kind,
         }
 
-    # 1) 유명인 후보 하나를 먼저 확보 → 2) 나머지는 원래 순서대로 채운다 (유명인이 다 떨어지면 일반 후보만)
-    rows, used, famous_ok = [], set(), False
+    # 후보를 모두 확인한 뒤 고른다: 1) 유명인 1개 확보 2) 나머지는 최근 1년 영상을 조금 우선 (없으면 오래된 것도 OK)
+    ok = []
     for k, c in enumerate(cands):
-        if is_famous(c):
-            progress(f"유명인 후보 확인 중 ({c['famous']})")
-            row = check(c)
-            used.add(k)
-            if row:
-                rows.append(row)
-                famous_ok = True
-                break
-    for k, c in enumerate(cands):
-        if len(rows) >= need:
-            break
-        if k in used:
-            continue
-        progress(f"후보 확인 중 ({len(rows)}/{need})")
+        progress(f"후보 확인 중 ({k + 1}/{len(cands)})")
         row = check(c)
         if row:
-            rows.append(row)
+            ok.append((k, row, is_famous(c), row.pop("_recent")))
+    rank = lambda x: (not x[3], x[0])  # noqa: E731  최근 영상 먼저, 그다음 Claude가 준 순서
+    rows, famous_ok = [], False
+    fam = sorted((x for x in ok if x[2]), key=rank)
+    if fam:
+        rows.append(fam[0]); famous_ok = True
+    for x in sorted(ok, key=rank):
+        if len(rows) >= need:
+            break
+        if x not in rows:
+            rows.append(x)
+    log(f"  최근 1년 영상 {sum(1 for x in rows if x[3])}개 / {len(rows)}개")
+    rows = [x[1] for x in rows]
     log(f"  유명인 후보 포함: {'예' if famous_ok else '아니오 (확인된 유명인 영상이 없었음)'}")
     if not rows:
         raise RuntimeError("확인된 후보가 없어요")
