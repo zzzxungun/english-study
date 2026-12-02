@@ -162,3 +162,8 @@ h2 { font: 700 19px/1.3 var(--f-body); margin: 0; letter-spacing: -.015em; }
   .pill { transition: none; }
   .pill:active { transform: none; }
 }
+
+/* 로그인이 유지되지 않는 브라우저 안내 */
+.warn-box { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--star-soft); color: var(--ink); border: 1px solid var(--warn); font-size: 14px; line-height: 1.5; }
+.warn-box b { font-weight: 700; color: var(--warn); }
+.warn-box.top { margin: calc(8px + env(safe-area-inset-top, 0px)) 16px 0; }

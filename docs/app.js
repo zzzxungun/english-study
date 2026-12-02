@@ -8,6 +8,24 @@
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "implicit" } })
     : null;
 
+  /* 로그인 정보를 저장할 수 있는 브라우저인지 (저장이 막히면 페이지를 옮길 때마다 로그인이 풀린다) */
+  ES.storageOk = (() => { try { localStorage.setItem("es-t", "1"); localStorage.removeItem("es-t"); return true; } catch (e) { return false; } })();
+  ES.inApp = (() => {
+    const ua = navigator.userAgent;
+    return /KAKAOTALK/i.test(ua) ? "카카오톡" : /NAVER/i.test(ua) ? "네이버 앱" : /Instagram/i.test(ua) ? "인스타그램" : /FBAN|FBAV/i.test(ua) ? "페이스북" : /Line\//i.test(ua) ? "라인" : /GSA\//i.test(ua) ? "구글 앱" : "";
+  })();
+  /** 로그인이 유지되지 않는 브라우저면 이유와 해결 방법 (아니면 null) */
+  ES.storageWarning = () => {
+    if (ES.storageOk && !ES.inApp) return null;
+    const why = !ES.storageOk
+      ? "이 브라우저는 로그인 정보를 저장하지 못해요. 그래서 다른 화면으로 넘어갈 때마다 다시 로그인해야 해요."
+      : `${ES.inApp} 안에서 열린 화면이에요. 앱 안 브라우저는 로그인이 자주 풀려요.`;
+    const fix = !ES.storageOk
+      ? "Safari: 설정 → 앱 → Safari → ‘모든 쿠키 차단’ 끄기. 또는 Chrome 일반 창(시크릿 X)에서 열어 주세요."
+      : "오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’(Safari·Chrome)를 눌러 주세요.";
+    return ES.h("div", { class: "warn-box", role: "alert" }, ES.h("b", {}, why), ES.h("span", {}, fix));
+  };
+
   /* 로그인이 풀리면(다른 곳에서 로그아웃, 계정 삭제, 토큰 갱신 실패) 지금 화면을 그대로 두지 말고 다시 열어 로그인 화면을 보인다 */
   if (ES.sb) {
     ES.sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" && ES.uid) location.reload(); });
@@ -430,6 +448,8 @@
     }
     ES.role = me.role;
     ES.uid = data.session.user.id;
+    const w = ES.storageWarning();
+    if (w) { w.classList.add("top"); document.body.prepend(w); }
     return data.session;
   };
 
@@ -454,7 +474,8 @@
     const form = ES.h("form", {}, ES.h("label", { class: "field" }, "이메일", emailIn), btn, err);
     const box = ES.h("div", { class: "login" });
     const intro = [ES.h("h1", {}, "Speaking 로그인"),
-      ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 한 번 로그인하면 이 브라우저에서 계속 유지돼요.")];
+      ES.h("p", {}, "등록된 이메일로 로그인 링크를 보내 드려요. 한 번 로그인하면 이 브라우저에서 계속 유지돼요."),
+      ES.storageWarning()].filter(Boolean);
 
     async function send(em) {
       const { error } = await ES.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href.split("#")[0] } });
