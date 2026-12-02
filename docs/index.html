@@ -362,7 +362,7 @@ function paintPickBar() {
     h("button", { class: "pill primary", type: "button", onclick: buildPicked }, `레슨 만들기 (${picked.size}개)`));
 }
 async function loadRecs() {
-  const { data, error } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(12);
+  const { data, error } = await sb.from("recommendations").select("*").eq("status", "new").order("id", { ascending: false }).limit(10);
   if (error) return; // 지난 목록을 그대로 둔다
   const finding = jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status));
   recBtn.disabled = finding || null;
@@ -448,7 +448,7 @@ async function loadJobs() {
   const anyOn = onlineDevices().length > 0;
   jobsEl.replaceChildren(...jobs.map((j) => {
     const p = j.payload || {};
-    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 3}개` : j.kind === "build_deck" ? `단어 카드 만들기 · ${p.name || p.deck} Day ${p.days}` : (lessons.find((l) => l.id === p.video_id)?.title || p.title || "YouTube 영상");
+    const what = j.kind === "recommend" ? `추천 후보 ${p.need || 5}개` : j.kind === "build_deck" ? `단어 카드 만들기 · ${p.name || p.deck} Day ${p.days}` : (lessons.find((l) => l.id === p.video_id)?.title || p.title || "YouTube 영상");
     let sub = "", act = null;
     if (j.status === "queued") {
       sub = anyOn ? "곧 시작해요" : "켜진 기기를 기다리는 중";
@@ -478,7 +478,7 @@ async function queueBuild(payload) {
 }
 async function requestRecs() {
   if (jobs.some((j) => j.kind === "recommend" && ["queued", "running"].includes(j.status))) return toast("후보를 이미 찾는 중이에요");
-  const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { need: 3 } });
+  const { error } = await sb.from("jobs").insert({ kind: "recommend", payload: { need: 5 } });
   if (error) toast("요청 실패: " + ES.errText(error));
   else { toast(onlineDevices().length ? "추천을 찾고 있어요. 몇 분 걸려요." : "요청했어요. 기기가 켜지면 찾기 시작해요."); refresh(); }
 }

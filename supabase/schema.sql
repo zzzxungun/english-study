@@ -66,7 +66,7 @@ create policy "learners update lessons" on public.lessons for update using (publ
 create policy "owner deletes lessons" on public.lessons for delete using (public.has_role('owner'));
 
 -- ───────── 추천 후보 ─────────
--- status: new(고를 수 있음) → chosen(레슨으로 만듦) / skipped(별로예요). Home의 [추천 받기]로만 채운다
+-- status: new(고를 수 있음) → chosen(레슨으로 만듦) / skipped(별로예요) / expired(후보가 10개를 넘어 오래된 순으로 정리). Home의 [추천 받기]로만 채운다
 create table if not exists public.recommendations (
   id bigint generated always as identity primary key,
   for_date date not null,
@@ -83,7 +83,7 @@ create table if not exists public.recommendations (
   preview text,                        -- 미리 볼 표현
   mission text,                        -- 말하기 미션
   subs text,                           -- manual / auto
-  status text not null default 'new' check (status in ('new', 'chosen', 'skipped')),
+  status text not null default 'new' check (status in ('new', 'chosen', 'skipped', 'expired')),
   created_at timestamptz not null default now()
 );
 create index if not exists recommendations_date on public.recommendations (for_date desc);
@@ -97,6 +97,11 @@ create policy "members read recs" on public.recommendations for select using (pu
 create policy "agent writes recs" on public.recommendations for insert with check (public.has_role('agent'));
 create policy "learners update recs" on public.recommendations for update using (public.is_learner());
 create policy "owner deletes recs" on public.recommendations for delete using (public.has_role('owner'));
+-- 예전 표: expired 상태 추가 + 에이전트가 오래된 후보를 expired 로 바꿀 수 있게
+alter table public.recommendations drop constraint if exists recommendations_status_check;
+alter table public.recommendations add constraint recommendations_status_check check (status in ('new', 'chosen', 'skipped', 'expired'));
+drop policy if exists "agent expires recs" on public.recommendations;
+create policy "agent expires recs" on public.recommendations for update using (public.has_role('agent')) with check (status = 'expired');
 
 -- ───────── 작업 대기열 ─────────
 -- build_lesson : {url, video_id, start?, end?, rec_id?}  → 레슨 생성

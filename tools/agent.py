@@ -351,7 +351,8 @@ def sanitize(plan, tr):
 
 
 # ───────── 작업: 추천 후보 찾기 (Home의 [추천 받기] 버튼으로만) ─────────
-POOL_SIZE = 3  # 한 번에 찾는 후보 수
+POOL_SIZE = 5  # 한 번에 찾는 후보 수
+POOL_MAX = 10  # 고를 수 있는 후보는 최대 이만큼. 넘으면 오래된 것부터 expired
 
 
 def make_recommendations(env, db, need=POOL_SIZE, progress=print):
@@ -372,6 +373,7 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
     level = "⭐⭐ 위주, 가끔 ⭐⭐⭐" if len(lessons) < 20 else "⭐⭐⭐ 위주, 가끔 ⭐⭐⭐⭐"
     # 유명인 영상: 한 번에 받는 후보 중 최소 1개 (확인에서 떨어질 것을 대비해 2개 이상 찾게 한다)
     famous_rule = f"후보 중 최소 2개는 유명인이 나오는 영상으로 (최종 {need}개 중 1개 이상이 유명인이 되도록). 나머지는 유명인이 아니어도 된다."
+    # 분야 섞기: 5개면 3:2
     past_ids = {x["id"] for x in lessons} | {x["video_id"] for x in recs}
     past = "; ".join(f"{x['title']} ({x['id']})" for x in lessons[:40]) or "아직 없음"
     pool_txt = "; ".join(f"{r['title']} [{r.get('show')}]" for r in pool) or "없음"
@@ -440,7 +442,13 @@ def make_recommendations(env, db, need=POOL_SIZE, progress=print):
     if not rows:
         raise RuntimeError("확인된 후보가 없어요")
     db.rest("POST", "recommendations", body=rows, prefer="return=minimal")
-    return {"count": len(rows)}
+    # 고를 수 있는 후보는 최대 POOL_MAX개: 넘치면 오래된 것부터 expired (기록은 남아 다시 추천되지 않음)
+    pool_now = db.rest("GET", "recommendations", "select=id&status=eq.new&order=id.desc") or []
+    old = [r["id"] for r in pool_now[POOL_MAX:]]
+    if old:
+        db.rest("PATCH", "recommendations", f"id=in.({','.join(map(str, old))})", {"status": "expired"}, "return=minimal")
+        log(f"  오래된 후보 {len(old)}개 정리")
+    return {"count": len(rows), "expired": len(old)}
 
 
 # ───────── 상주 루프 ─────────
