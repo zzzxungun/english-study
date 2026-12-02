@@ -22,7 +22,8 @@
 - `preview`: 구간에 나올 만한 표현 3개, 쉼표로
 
 ## 채널 예시 (여기에 없어도 됨)
-Tech: Lenny's Podcast, Big Technology Podcast, Lex Fridman, Decoder, Hard Fork, Acquired
-Business: How I Built This, HBR IdeaCast, Planet Money, The Diary of a CEO, Masters of Scale, The Tim Ferriss Show
-일상: Hidden Brain, Armchair Expert, Conan O'Brien Needs a Friend, Hot Ones, 심야 토크쇼 클립
-유명인 게스트가 많은 곳: The Diary of a CEO, Hot Ones, Conan O'Brien Needs a Friend, Armchair Expert, New Heights, SmartLess, Jay Shetty Podcast
+Tech: Lenny's Podcast, Hard Fork, The Vergecast, Waveform (MKBHD), Decoder, Big Technology Podcast, Lex Fridman, Acquired
+Business: Morning Brew Daily, How I Built This, WorkLife with Adam Grant (TED), The Prof G Pod, My First Million, HBR IdeaCast, Planet Money, The Diary of a CEO, Masters of Scale, The Tim Ferriss Show
+일상: Conan O'Brien Needs a Friend (Team Coco), Good Hang with Amy Poehler, The Moth (5~10분 경험 이야기 → 면접 답변 구조), Hot Ones, Armchair Expert, Hidden Brain, 심야 토크쇼 클립
+영어 표현: All Ears English (미국 표현을 직접 가르침, 쉬움 — 가끔만)
+유명인 게스트가 많은 곳: The Diary of a CEO, Hot Ones, Conan O'Brien Needs a Friend, Good Hang, Armchair Expert, New Heights, SmartLess, Jay Shetty Podcast

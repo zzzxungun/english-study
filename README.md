@@ -246,6 +246,13 @@ Supabase (무료 플랜)
 | 일상 | Conan O'Brien Needs a Friend | ⭐⭐⭐⭐ | |
 | 일상 | SmartLess | ⭐⭐⭐⭐⭐ | |
 | 일상 | Hot Ones / 심야 토크쇼 클립 | ⭐⭐⭐ | 짧은 클립 |
+| Tech | Hard Fork / The Vergecast / Waveform (MKBHD) | ⭐⭐⭐ | 수다형 테크 뉴스·리뷰 (2026-12-02 추가) |
+| Business | Morning Brew Daily | ⭐⭐⭐ | 25~30분 경제 뉴스 수다, 매일 |
+| Business | WorkLife with Adam Grant (TED) | ⭐⭐ | 직장 심리, 또박또박 |
+| Business | The Prof G Pod | ⭐⭐⭐ | 직설적인 의견 화법 |
+| 일상 | Good Hang with Amy Poehler | ⭐⭐⭐ | 유명인 게스트 |
+| 일상 | The Moth | ⭐⭐ | 5~10분 경험 이야기 → 면접 답변 구조 |
+| 표현 | All Ears English | ⭐ | 미국 표현 강의형 |
 
 ### 검토한 영상
 - ✅ **첫 레슨** [Elan Lee (Exploding Kittens) — The Tim Ferriss Show](https://www.youtube.com/watch?v=C1H3d4V655I) (2:05:50, 사람이 단 자막 + 화자 표시, 공식 대본 tim.blog). 🇺🇸 둘 다. 구간 5개: 혹평 피드백 / 러시안 룰렛 설명 / 킥스타터 7분 펀딩 / "넌 최악의 프로듀서야" / 러시아 세관
