@@ -502,8 +502,13 @@ class Agent:
                 self.set_progress("저장 중")
                 self.db.rest("POST", "lessons?on_conflict=id", body={**lesson, "updated_at": now_iso()},
                              prefer="resolution=merge-duplicates,return=minimal")
+                # 추천 후보 표시는 폰에서 이미 chosen 으로 바꾼다. 에이전트 쪽 표시는 덤이라 실패해도 레슨은 성공으로 둔다
+                # (에이전트는 후보를 expired 로만 바꿀 수 있다 — RLS)
                 if p.get("rec_id"):
-                    self.db.rest("PATCH", "recommendations", f"id=eq.{int(p['rec_id'])}", {"status": "chosen"}, "return=minimal")
+                    try:
+                        self.db.rest("PATCH", "recommendations", f"id=eq.{int(p['rec_id'])}&status=eq.new", {"status": "chosen"}, "return=minimal")
+                    except SupaError as e:
+                        log("  추천 후보 표시 건너뜀:", str(e)[:120])
                 result = {"lesson_id": lesson["id"], "segments": len(lesson["segments"])}
             elif job["kind"] == "recommend":
                 result = make_recommendations(self.env, self.db, p.get("need"), self.set_progress)
