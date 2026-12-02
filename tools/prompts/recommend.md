@@ -10,7 +10,7 @@
 - 분야 섞기: {{MIX_RULE}}
 - **최신성(가중치만)**: 가능하면 최근 1년 안에 올라온 영상을 조금 우선한다 (후보의 절반 이상). 다만 오래됐어도 내용이 아주 좋은 영상(명강연·명인터뷰)은 괜찮다. 시사·뉴스성 주제는 최근 것만
 - **유명인**: {{FAMOUS_RULE}} 유명인 = 한국 사람도 이름을 들어 봤을 배우·가수·운동선수·코미디언·유명 CEO·정치인 등. 그 사람이 직접 길게 말하는 영상(게스트 인터뷰, 팟캐스트, 토크쇼)이어야 한다. `famous`에 그 사람 이름을 쓰고, 아니면 빈 문자열
-- 영상 전체가 아니라 **5~10분 구간**을 고른다 (`seg_start`, `seg_end` 초 단위). 경험 이야기·의견 설명처럼 면접 답변에 가까운 부분
+- 영상 전체가 아니라 **5~7분 구간**을 고른다 (7분을 넘으면 레슨 검사에서 걸린다) (`seg_start`, `seg_end` 초 단위). 경험 이야기·의견 설명처럼 면접 답변에 가까운 부분
 - 난이도: {{LEVEL_RULE}}
 - **영어 자막이 있는 영상만** (공식 채널 업로드 우선, 사람이 단 자막이 있으면 더 좋음). 한국어 요약·리액션 영상 X
 - 팟캐스트 공식 YouTube 채널의 풀 에피소드나 공식 클립. URL은 `https://www.youtube.com/watch?v=...` 형식
@@ -25,6 +25,6 @@
 ## 채널 예시 (여기에 없어도 됨)
 Tech: Lenny's Podcast, Hard Fork, The Vergecast, Waveform (MKBHD), Decoder, Big Technology Podcast, Lex Fridman, Acquired
 Business: Morning Brew Daily, How I Built This, WorkLife with Adam Grant (TED), The Prof G Pod, My First Million, HBR IdeaCast, Planet Money, The Diary of a CEO, Masters of Scale, The Tim Ferriss Show
-일상: Conan O'Brien Needs a Friend (Team Coco), Good Hang with Amy Poehler, The Moth (5~10분 경험 이야기 → 면접 답변 구조), Hot Ones, Armchair Expert, Hidden Brain, 심야 토크쇼 클립
+일상: Conan O'Brien Needs a Friend (Team Coco), Good Hang with Amy Poehler, The Moth (5~10분짜리 경험 이야기 → 면접 답변 구조), Hot Ones, Armchair Expert, Hidden Brain, 심야 토크쇼 클립
 영어 표현: All Ears English (미국 표현을 직접 가르침, 쉬움 — 가끔만)
 유명인 게스트가 많은 곳: The Diary of a CEO, Hot Ones, Conan O'Brien Needs a Friend, Good Hang, Armchair Expert, New Heights, SmartLess, Jay Shetty Podcast

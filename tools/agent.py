@@ -174,7 +174,11 @@ def run_claude(env, prompt, stdin_text, schema, tools="", timeout=1800):
     bin_ = find_claude(env)
     if not bin_:
         raise RuntimeError("Claude Code를 찾지 못함. .env에 CLAUDE_BIN=경로 를 넣어 주세요")
-    cmd = [bin_, "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(schema, ensure_ascii=False), "--tools", tools]
+    # 지시문은 명령줄이 아니라 표준 입력으로 보낸다. Windows 명령줄은 약 3만 2천 자가 한계라,
+    # 이전 결과를 붙여 "고쳐 줘"라고 다시 부를 때 넘쳐서 실패했었다 (WinError 206).
+    stdin_text = prompt + "\n\n===== 입력 =====\n" + stdin_text
+    cmd = [bin_, "-p", "표준 입력의 지시를 따르고, 그 아래 '입력'을 재료로 답하세요.",
+           "--output-format", "json", "--json-schema", json.dumps(schema, ensure_ascii=False), "--tools", tools]
     if tools:
         cmd += ["--allowedTools", *tools.split(",")]
     work = CACHE / "claude-work"
