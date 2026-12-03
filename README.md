@@ -246,6 +246,7 @@ Supabase (무료 플랜)
 | 일상 | Conan O'Brien Needs a Friend | ⭐⭐⭐⭐ | |
 | 일상 | SmartLess | ⭐⭐⭐⭐⭐ | |
 | 일상 | Hot Ones / 심야 토크쇼 클립 | ⭐⭐⭐ | 짧은 클립 |
+| Tech | **AI Engineer** (컨퍼런스 강연) | ⭐⭐⭐⭐ | AI·데이터 실무 강연 20~30분. 사용자가 특히 유용하다고 함 (2026-12-03) → Tech 추천에 자주 |
 | Tech | Hard Fork / The Vergecast / Waveform (MKBHD) | ⭐⭐⭐ | 수다형 테크 뉴스·리뷰 (2026-12-02 추가) |
 | Business | Morning Brew Daily | ⭐⭐⭐ | 25~30분 경제 뉴스 수다, 매일 |
 | Business | WorkLife with Adam Grant (TED) | ⭐⭐ | 직장 심리, 또박또박 |

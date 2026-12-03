@@ -23,7 +23,7 @@
 - `preview`: 구간에 나올 만한 표현 3개, 쉼표로
 
 ## 채널 예시 (여기에 없어도 됨)
-Tech: Lenny's Podcast, Hard Fork, The Vergecast, Waveform (MKBHD), Decoder, Big Technology Podcast, Lex Fridman, Acquired
+Tech: **AI Engineer (컨퍼런스 강연: 실무자·창업자가 AI·데이터 도입 경험을 20~30분에 설명 — 학습자가 특히 유용하다고 함, Tech 후보에 자주 넣기)**, Lenny's Podcast, Hard Fork, The Vergecast, Waveform (MKBHD), Decoder, Big Technology Podcast, Lex Fridman, Acquired
 Business: Morning Brew Daily, How I Built This, WorkLife with Adam Grant (TED), The Prof G Pod, My First Million, HBR IdeaCast, Planet Money, The Diary of a CEO, Masters of Scale, The Tim Ferriss Show
 일상: Conan O'Brien Needs a Friend (Team Coco), Good Hang with Amy Poehler, The Moth (5~10분짜리 경험 이야기 → 면접 답변 구조), Hot Ones, Armchair Expert, Hidden Brain, 심야 토크쇼 클립
 영어 표현: All Ears English (미국 표현을 직접 가르침, 쉬움 — 가끔만)
